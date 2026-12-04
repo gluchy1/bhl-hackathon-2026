@@ -1,0 +1,14 @@
+# Install once per clone with `mise run hooks` (or `lefthook install`)
+pre-commit:
+  parallel: true
+  commands:
+    gitleaks:
+      run: gitleaks protect --staged --redact --no-banner
+    ruff-check:
+      glob: "*.py"
+      run: ruff check {staged_files}
+
+commit-msg:
+  commands:
+    conventional-commit:
+      run: python scripts/check_commit_msg.py {1}

@@ -1,0 +1,63 @@
+# .gitignore — secrets ALWAYS LAST so no negation above can override them
+
+# Raw inputs, caches, intermediates, and model weights
+data/
+*.zip
+*.tar.gz
+*.tgz
+*.parquet
+*.csv.gz
+*.sqlite
+*.sqlite3
+*.db
+*.part
+*.h5
+*.hdf5
+*.npy
+*.npz
+*.pt
+*.pth
+*.ckpt
+*.onnx
+*.safetensors
+*.bin
+*.gguf
+
+# Explicit safe fixture formats ONLY (must sit outside ignored data/ directories)
+!**/demo-data/**/*.json
+!**/demo-data/**/*.json.gz
+!**/demo-data/**/*.csv
+!**/demo-data/**/*.parquet
+!**/demo-data/**/*.txt
+
+# Local environments, caches, build artifacts, and editor/agent user preferences
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.ipynb_checkpoints/
+node_modules/
+dist/
+build/
+.coverage
+coverage/
+mise.local.toml
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
+.cursor/
+.claude/
+.codex/
+
+# SECRETS LAST — no negation above can ever override these
+.env
+.env.*
+!/.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*credentials*.json

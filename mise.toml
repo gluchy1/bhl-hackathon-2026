@@ -1,0 +1,61 @@
+min_version = "2026.9.0"
+monorepo_root = true
+
+[monorepo]
+config_roots = ["examples/*", "solution*"]
+
+[tools]
+python = "3.14.10"
+uv = "0.13.9"
+ruff = "0.17.6"
+git-lfs = "3.8.1"
+gitleaks = "8.30.1"
+lefthook = "2.2.4"
+
+[env]
+UV_PYTHON_PREFERENCE = "only-system"
+UV_PYTHON_DOWNLOADS = "never"
+_.file = { path = ".env", redact = true }
+
+[task_templates."py:test"]
+description = "Run offline pytest suite (deselects @pytest.mark.network)"
+run = 'uv run --locked pytest -m "not network"'
+
+[tasks.lint]
+description = "Lint all Python files"
+run = "ruff check"
+
+[tasks.fmt]
+description = "Format Python and all subprojects"
+depends = [
+  { task = "//examples/...:fmt", optional = true },
+  { task = "//solution/...:fmt", optional = true },
+]
+run = ["ruff format", "ruff check --fix"]
+
+[tasks."check:docs"]
+description = "Verify Markdown links/anchors, doc line budgets, and data-ledger coverage"
+run = "python scripts/check_docs.py"
+
+[tasks."test:scripts"]
+description = "Run unit tests for repo maintenance scripts"
+run = 'python -m unittest discover -s scripts -p "test_*.py"'
+
+[tasks.doctor]
+description = "Verify local environment, mise pins, Git LFS, hooks, and .env keys"
+run = "python scripts/doctor.py"
+
+[tasks.hooks]
+description = "Install local Git hooks via lefthook"
+run = "lefthook install"
+
+[tasks.check]
+description = "Run all CI checks locally"
+depends = [
+  "lint",
+  "check:docs",
+  "test:scripts",
+  { task = "//examples/...:test", optional = true },
+  { task = "//solution/...:test", optional = true },
+]
+run = "ruff format --check"
