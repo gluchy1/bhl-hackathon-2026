@@ -30,6 +30,9 @@ jobs:
         with:
           fetch-depth: 0
       - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
+        with:
+          monorepo: false
+          cache_save_post: true
       - run: gitleaks detect --no-banner --redact
       - run: mise run check:docs
 
@@ -38,6 +41,11 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
+        with:
+          monorepo: false
+          cache_save_post: true
+      - name: Install subproject tools when present
+        run: python -c "import glob, shutil, subprocess, sys; roots = glob.glob('examples/*/mise.toml') + glob.glob('solution*/mise.toml'); mise = shutil.which('mise') or 'mise'; sys.exit(subprocess.call([mise, 'install', '--monorepo']) if roots else 0)"
       - run: git lfs pull --include "solution/**,examples/**/demo-data/**"
       - run: mise run doctor
       - run: mise run check
@@ -51,5 +59,10 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
+        with:
+          monorepo: false
+          cache_save_post: true
+      - name: Install subproject tools when present
+        run: python -c "import glob, shutil, subprocess, sys; roots = glob.glob('examples/*/mise.toml') + glob.glob('solution*/mise.toml'); mise = shutil.which('mise') or 'mise'; sys.exit(subprocess.call([mise, 'install', '--monorepo']) if roots else 0)"
       - run: mise run doctor
       - run: mise run check

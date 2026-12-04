@@ -71,10 +71,11 @@ def check_tool_pins(tools: dict[str, str]) -> list[str]:
     errors: list[str] = []
     for tool, expected in tools.items():
         cmd = TOOL_VERSION_CMDS.get(tool, [tool, "--version"])
-        if shutil.which(cmd[0]) is None:
+        resolved = shutil.which(cmd[0])
+        if resolved is None:
             errors.append(f"missing tool on PATH: {tool} (expected {expected}). Run: mise install")
             continue
-        proc = subprocess.run(cmd, capture_output=True, text=True, check=False)
+        proc = subprocess.run([resolved, *cmd[1:]], capture_output=True, text=True, check=False)
         output = f"{proc.stdout}\n{proc.stderr}".strip()
         if proc.returncode != 0 or expected not in output:
             errors.append(f"tool {tool} version mismatch: expected {expected!r}, got {output!r}")
