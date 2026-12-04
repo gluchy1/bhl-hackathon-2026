@@ -35,17 +35,10 @@ class CheckCommitMsgTests(unittest.TestCase):
                 self.assertTrue(check_commit_msg.validate_subject(subject))
 
     def test_rejects_ai_banner_but_allows_human_coauthor(self) -> None:
-        msg_with_banner = (
-            "feat: add endpoint\n\n"
-            "# comment ignored\n"
-            "🤖 Generated with Claude Code\n"
-        )
+        msg_with_banner = "feat: add endpoint\n\n# comment ignored\n🤖 Generated with Claude Code\n"
         self.assertTrue(check_commit_msg.validate_commit_message(msg_with_banner))
 
-        msg_with_human = (
-            "feat: add endpoint\n\n"
-            "Co-authored-by: Anna Nowak <anna@example.com>\n"
-        )
+        msg_with_human = "feat: add endpoint\n\nCo-authored-by: Anna Nowak <anna@example.com>\n"
         self.assertEqual(check_commit_msg.validate_commit_message(msg_with_human), [])
 
 
@@ -91,7 +84,9 @@ class CheckDocsTests(unittest.TestCase):
     def test_data_ledger_enforcement_and_opt_out(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            self._write(root, "submission/data-ledger.md", "| Source |\n|---|\n| https://api.ok.dev |\n")
+            self._write(
+                root, "submission/data-ledger.md", "| Source |\n|---|\n| https://api.ok.dev |\n"
+            )
             self._write(
                 root,
                 "solution/app.py",

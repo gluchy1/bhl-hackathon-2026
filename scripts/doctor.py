@@ -77,9 +77,7 @@ def check_tool_pins(tools: dict[str, str]) -> list[str]:
         proc = subprocess.run(cmd, capture_output=True, text=True, check=False)
         output = f"{proc.stdout}\n{proc.stderr}".strip()
         if proc.returncode != 0 or expected not in output:
-            errors.append(
-                f"tool {tool} version mismatch: expected {expected!r}, got {output!r}"
-            )
+            errors.append(f"tool {tool} version mismatch: expected {expected!r}, got {output!r}")
     return errors
 
 

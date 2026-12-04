@@ -192,11 +192,14 @@ def check_line_budgets(root: Path, md_files: list[Path]) -> list[str]:
             errors.append(
                 f"CONTRIBUTING.md has {line_count} lines (max {CONTRIBUTING_MAX_LINES}). Prune details."
             )
-        elif rel.name == "AGENTS.md" and rel != Path("AGENTS.md"):
-            if line_count > NESTED_AGENTS_MAX_LINES:
-                errors.append(
-                    f"{rel} has {line_count} lines (max {NESTED_AGENTS_MAX_LINES}). Prune details."
-                )
+        elif (
+            rel.name == "AGENTS.md"
+            and rel != Path("AGENTS.md")
+            and line_count > NESTED_AGENTS_MAX_LINES
+        ):
+            errors.append(
+                f"{rel} has {line_count} lines (max {NESTED_AGENTS_MAX_LINES}). Prune details."
+            )
     return errors
 
 
