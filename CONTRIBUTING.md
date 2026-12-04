@@ -9,6 +9,7 @@
 ## Large files
 
 - Keep raw data, caches, and model weights in ignored `data/` dirs; share small fixtures and media via Git LFS ([.gitattributes](.gitattributes)).
+- Host large final demo recordings externally and commit the link.
 
 ## Secrets
 

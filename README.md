@@ -1,34 +1,38 @@
-# BHL Hackathon 2026
+<div align="center">
 
-Collaborative 3-person hackathon workspace built for parallel human + AI-agent development with clean Git/PR hygiene.
+# ⚡ BHL Hackathon 2026
+
+**Build fast together — 3 teammates, parallel agents, clean Git.**
+
+Our team's workspace for BHL Hackathon 2026
+
+![Team](https://img.shields.io/badge/Team-3%20builders-0b4ea2?style=flat-square)
+![Workflow](https://img.shields.io/badge/Workflow-PRs%20%2B%20Agents-0b4ea2?style=flat-square)
+![Toolchain](https://img.shields.io/badge/Toolchain-mise%20%2B%20uv%20%2B%20ruff-0b4ea2?style=flat-square)
+
+</div>
 
 ## Repository
 
 | Path | Contents |
 |---|---|
-| [solution/](solution/) | Production application (stack chosen at hackathon kickoff) |
-| [submission/](submission/) | Deliverables, external data ledger, and team roles |
-| [prep/](prep/) | Problem brief, external API notes, architecture decisions, and ownership plan |
-| [examples/](examples/) | Runnable experiments, API spikes, and throwaway prototypes |
-| [scripts/](scripts/) | Repo health, doc/ledger verification, and commit-title checks |
+| [`solution/`](solution/) | Production application (stack chosen at hackathon kickoff) |
+| [`submission/`](submission/) | Pitch outline, portal submission draft, data ledger, and team roles |
+| [`prep/`](prep/) | Event rules, challenges, idea scoring, data sources, methods, and ownership plan |
+| [`examples/`](examples/) | Reference prototypes and quick spikes (not part of `solution/`) |
+| [`scripts/`](scripts/) | Environment health, doc/ledger verification, and commit-title checks |
 
 ## Get started
 
-1. Install [mise](https://mise.jdx.dev/getting-started.html), then bootstrap the pinned team environment:
+1. Install [mise](https://mise.jdx.dev/getting-started.html) (with shell activation or shims on `PATH` so Git hooks find `git-lfs`), then run:
    ```sh
-   mise trust --all
-   mise install
-   mise exec -- git lfs install
-   mise exec -- git lfs pull
-   mise run hooks
-   mise run doctor
+   mise trust --all && mise install && mise exec -- git lfs install && mise exec -- git lfs pull && mise run hooks && mise run doctor
    ```
-2. If the project requires API keys, copy `.env.example` to `.env` and fill in the keys.
-3. Verify everything locally with `mise run check`.
-4. Read [CONTRIBUTING.md](CONTRIBUTING.md) for the Git/PR workflow and [AGENTS.md](AGENTS.md) for agent rules and the knowledge index.
+2. Copy `.env.example` to `.env` when external keys are needed, and verify with `mise run check`.
+3. Everything else — rules, plan, ownership, and deliverables — is indexed in [AGENTS.md](AGENTS.md) and [CONTRIBUTING.md](CONTRIBUTING.md).
 
-## 3-person workflow
+## Team workflow
 
-- Claim your file/directory slice in [prep/plan.md](prep/plan.md#active-ownership) before starting parallel work or launching agents.
-- Work on a short-lived `<type>/<topic>` branch (or sibling `git worktree`) so teammates and agents never collide on the same files.
-- Before opening a PR, run `mise run fmt` and `mise run check`, request a quick teammate review, and squash-merge on green CI.
+- Claim your file/directory slice in [prep/plan.md](prep/plan.md#active-ownership) before launching parallel work or agents.
+- Work on a short-lived `<type>/<topic>` branch (or sibling `git worktree`) so teammates never collide on shared files.
+- Run `mise run fmt` and `mise run check`, open a PR with a Conventional Commit title, get a quick teammate review, and squash-merge on green CI.

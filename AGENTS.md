@@ -2,7 +2,8 @@
 
 ## Decision rules
 
-- **Priority:** Prefer changes that satisfy the highest-priority unmet invariant in [product brief](prep/brief.md#invariants).
+- **Scoring:** Prioritize what maximizes jury score ([judging criteria](prep/event.md#judging)) and unmet [product invariants](prep/brief.md#invariants).
+- **Freeze:** Between the feature freeze and submission deadline ([schedule](prep/plan.md#hackathon-schedule)), only fix bugs and polish.
 - **Claims:** Every published accuracy, latency, or benchmark figure traces to [approved claims](prep/brief.md#approved-claims) or `solution/docs/data.md`.
 - **Ledger:** Add every external dataset, API, or pretrained model that `solution/` starts using to [the data ledger](submission/data-ledger.md) in the same PR; `examples/` stay out of it.
 
@@ -15,10 +16,9 @@
 
 ## Where to look
 
-- [product brief](prep/brief.md) — before proposing features or writing public copy.
-- [data sources](prep/data-sources.md) — before integrating external APIs or datasets.
-- [methods](prep/methods.md) — before choosing the stack, architecture, or evaluation baseline.
-- [plan](prep/plan.md) — for active ownership, milestones, and open decisions.
-- [feedback](prep/feedback.md) — for raw mentor/jury notes (opinions, not decisions).
+- [event rules](prep/event.md), [challenges](prep/challenges.md), [ideas](prep/ideas.md) — before selecting a track or proposing features.
+- [product brief](prep/brief.md) — before writing public copy or changing core UX/product invariants.
+- [data sources](prep/data-sources.md) & [methods](prep/methods.md) — before integrating external APIs, datasets, or choosing the stack/baseline.
+- [plan](prep/plan.md) & [feedback](prep/feedback.md) — for active ownership, milestones, and raw mentor/jury notes.
 - [archive](prep/archive/README.md) — when asked why an earlier direction was dropped.
-- [team](submission/team.md) — for teammate roles (never edit human placeholders).
+- [submission](submission/submission.md), [pitch](submission/pitch.md), [team](submission/team.md) — for deliverables (never edit human placeholders).
