@@ -16,3 +16,5 @@ Agent research input for choosing and shaping our idea. Run 2026-12-05: 6 parall
    - [05-innovative-stack.md](05-innovative-stack.md): novel but shippable stack options.
    - [06-judging-fit.md](06-judging-fit.md): aligning pitch and demo with the jury.
    - [07-cassini-lessons.md](07-cassini-lessons.md): CER law, rivals, pitch and Q&A lessons from our CASSINI 2026 notes (Markdown only, no code reuse).
+
+Second, divergent swarm (2026-12-05, 29 + 7 + 8 ideas, scored and red-teamed, research input only): [divergent/README.md](divergent/README.md).
