@@ -1,6 +1,6 @@
 # Idea tests (2026-12-05)
 
-Kill-tests of five candidate ideas, run in parallel on separate `test/idea-*` branches and then judged independently. **Research input only. These are NOT team decisions and NOT approved claims.** All backtest data is synthetic. Public figures stay sourced from [brief.md#approved-claims](../../brief.md#approved-claims) (or `solution/docs/data.md`); decided facts go to [brief.md#decisions](../../brief.md#decisions).
+Kill-tests of five candidate ideas, run in parallel on separate `test/idea-*` branches and then judged independently. **Research input only. These are NOT team decisions and NOT approved claims.** All backtest data is synthetic, except floodroute (real EMS/ISOK/IMGW/OSM data, fetched into ignored `data/`). Public figures stay sourced from [brief.md#approved-claims](../../brief.md#approved-claims) (or `solution/docs/data.md`); decided facts go to [brief.md#decisions](../../brief.md#decisions).
 
 ## What was tested and how
 
@@ -19,6 +19,7 @@ Kill-tests of five candidate ideas, run in parallel on separate `test/idea-*` br
 | lifeclock_drill | **no-go** standalone; only as a fuel-request scenario inside handoff | 56 (61) | Gates G1 and G2 fail, G3 holds by construction (single issuer); gates were defined after the run. | [lifeclock_drill.md](lifeclock_drill.md) |
 | pukpuk | **no-go** | 60 (61) | Pre-registered gate failed: +5.9 pp 12 h detection (needed +10), +61% false escalations. One more volunteer beats the software. | [pukpuk.md](pukpuk.md) |
 | reachcheck | **no-go** | 52 (52) | 1046 vs 1051 unwarned households (0.5% gain); an online form gives 1042, so offline adds nothing. 28 false "reached". | [reachcheck.md](reachcheck.md) |
+| floodroute (flood-aware road passability) | **no-go** (standalone and as add-on to handoff); self-score, not judged | — (47) | Real-data backtest (EMSR756, Sep 2024, 5,610 OSM segments): gauge layer blind at image time (43/43 flooded left passable); static ISOK zones cut off 45/80 responder pairs needlessly. Pre-registered gate fails G1, G3, G4. | [floodroute.md](floodroute.md) |
 
 Judge ranking: 1 handoff, 2 pieczec, 3 lifeclock_drill, 4 pukpuk, 5 reachcheck. The judge's build recommendation ("Pokwitowanie" = handoff with forward-to obligations) is **pending team decision**; see [ideas.md](../../ideas.md#current-status-2026-12-05-2100).
 
