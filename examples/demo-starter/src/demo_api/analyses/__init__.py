@@ -9,6 +9,7 @@ from typing import Any
 
 from fastapi import APIRouter
 
+from demo_api.analyses import aegisdispatch
 from demo_api.analyses.sample.pipeline import SamplePipeline
 from demo_api.analyses.sample.router import router as sample_router
 from demo_api.analyses.tarczapass.pipeline import TarczaPassPipeline
@@ -25,6 +26,7 @@ class Analysis:
 
 
 ANALYSES: list[Analysis] = [
+    Analysis(aegisdispatch.AegisDispatchPipeline(), aegisdispatch.router),
     Analysis(SamplePipeline(), sample_router),
     Analysis(TarczaPassPipeline(), tarczapass_router),
 ]
