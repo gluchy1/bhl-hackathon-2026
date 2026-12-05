@@ -11,6 +11,8 @@ from fastapi import APIRouter
 
 from demo_api.analyses.sample.pipeline import SamplePipeline
 from demo_api.analyses.sample.router import router as sample_router
+from demo_api.analyses.tarczapass.pipeline import TarczaPassPipeline
+from demo_api.analyses.tarczapass.router import router as tarczapass_router
 from demo_api.jobs import Pipeline
 
 
@@ -24,4 +26,5 @@ class Analysis:
 
 ANALYSES: list[Analysis] = [
     Analysis(SamplePipeline(), sample_router),
+    Analysis(TarczaPassPipeline(), tarczapass_router),
 ]

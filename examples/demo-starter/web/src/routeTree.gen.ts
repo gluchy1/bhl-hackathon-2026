@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as SampleRouteImport } from './routes/sample'
+import { Route as TarczapassRouteImport } from './routes/tarczapass'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -22,31 +23,40 @@ const SampleRoute = SampleRouteImport.update({
   path: '/sample',
   getParentRoute: () => rootRouteImport,
 } as any)
+const TarczapassRoute = TarczapassRouteImport.update({
+  id: '/tarczapass',
+  path: '/tarczapass',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/sample': typeof SampleRoute
+  '/tarczapass': typeof TarczapassRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/sample': typeof SampleRoute
+  '/tarczapass': typeof TarczapassRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/sample': typeof SampleRoute
+  '/tarczapass': typeof TarczapassRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/sample'
+  fullPaths: '/' | '/sample' | '/tarczapass'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/sample'
-  id: '__root__' | '/' | '/sample'
+  to: '/' | '/sample' | '/tarczapass'
+  id: '__root__' | '/' | '/sample' | '/tarczapass'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   SampleRoute: typeof SampleRoute
+  TarczapassRoute: typeof TarczapassRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -65,12 +75,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SampleRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/tarczapass': {
+      id: '/tarczapass'
+      path: '/tarczapass'
+      fullPath: '/tarczapass'
+      preLoaderRoute: typeof TarczapassRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   SampleRoute: SampleRoute,
+  TarczapassRoute: TarczapassRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

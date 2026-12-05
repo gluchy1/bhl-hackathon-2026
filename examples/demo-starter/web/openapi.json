@@ -108,10 +108,202 @@
           }
         }
       }
+    },
+    "/api/tarczapass-jobs": {
+      "post": {
+        "tags": [
+          "tarczapass"
+        ],
+        "summary": "Create Tarczapass Job",
+        "operationId": "createTarczapassJob",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TarczaPassRequest",
+                "default": {
+                  "scenario": "blackout_90s",
+                  "insulin_stock": 20,
+                  "offline_floor_limit_pln": 300,
+                  "evacuees_szkola": 600,
+                  "evacuees_hala": 300,
+                  "bloom_bytes": 1024,
+                  "bloom_hashes": 6
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TarczaPassJob"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/tarczapass-jobs/{job_id}": {
+      "get": {
+        "tags": [
+          "tarczapass"
+        ],
+        "summary": "Get Tarczapass Job",
+        "operationId": "getTarczapassJob",
+        "parameters": [
+          {
+            "name": "job_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Job Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TarczaPassJob"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
     "schemas": {
+      "ClearingRow": {
+        "properties": {
+          "serial_hex": {
+            "type": "string",
+            "title": "Serial Hex"
+          },
+          "voucher": {
+            "type": "string",
+            "title": "Voucher"
+          },
+          "device": {
+            "type": "string",
+            "title": "Device"
+          },
+          "shop": {
+            "type": "string",
+            "title": "Shop"
+          },
+          "clock": {
+            "type": "string",
+            "title": "Clock"
+          },
+          "value_pln": {
+            "type": "number",
+            "title": "Value Pln"
+          },
+          "verdict": {
+            "type": "string",
+            "enum": [
+              "settled",
+              "original",
+              "duplicate"
+            ],
+            "title": "Verdict"
+          },
+          "merchant_paid": {
+            "type": "boolean",
+            "title": "Merchant Paid"
+          },
+          "note": {
+            "type": "string",
+            "title": "Note"
+          }
+        },
+        "type": "object",
+        "required": [
+          "serial_hex",
+          "voucher",
+          "device",
+          "shop",
+          "clock",
+          "value_pln",
+          "verdict",
+          "merchant_paid",
+          "note"
+        ],
+        "title": "ClearingRow"
+      },
+      "FamilyCheck": {
+        "properties": {
+          "relative": {
+            "type": "string",
+            "title": "Relative"
+          },
+          "family_code": {
+            "type": "string",
+            "title": "Family Code"
+          },
+          "found_in": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Found In"
+          },
+          "truly_in": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Truly In"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message"
+          }
+        },
+        "type": "object",
+        "required": [
+          "relative",
+          "family_code",
+          "found_in",
+          "truly_in",
+          "message"
+        ],
+        "title": "FamilyCheck"
+      },
       "HTTPValidationError": {
         "properties": {
           "detail": {
@@ -166,6 +358,64 @@
           "state"
         ],
         "title": "JobStep"
+      },
+      "PosEvent": {
+        "properties": {
+          "clock": {
+            "type": "string",
+            "title": "Clock",
+            "description": "Local POS time (HH:MM) during the blackout"
+          },
+          "device": {
+            "type": "string",
+            "title": "Device"
+          },
+          "shop": {
+            "type": "string",
+            "title": "Shop"
+          },
+          "actor": {
+            "type": "string",
+            "title": "Actor"
+          },
+          "voucher": {
+            "type": "string",
+            "title": "Voucher"
+          },
+          "item": {
+            "type": "string",
+            "title": "Item"
+          },
+          "decision": {
+            "type": "string",
+            "enum": [
+              "accepted",
+              "rejected"
+            ],
+            "title": "Decision"
+          },
+          "reason": {
+            "type": "string",
+            "title": "Reason"
+          },
+          "signature_ok": {
+            "type": "boolean",
+            "title": "Signature Ok"
+          }
+        },
+        "type": "object",
+        "required": [
+          "clock",
+          "device",
+          "shop",
+          "actor",
+          "voucher",
+          "item",
+          "decision",
+          "reason",
+          "signature_ok"
+        ],
+        "title": "PosEvent"
       },
       "SampleJob": {
         "properties": {
@@ -319,6 +569,449 @@
         ],
         "title": "SampleResult"
       },
+      "ShelterRoster": {
+        "properties": {
+          "shelter": {
+            "type": "string",
+            "title": "Shelter"
+          },
+          "entrances": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Entrances"
+          },
+          "checked_in": {
+            "type": "integer",
+            "title": "Checked In"
+          },
+          "filter_bytes": {
+            "type": "integer",
+            "title": "Filter Bytes"
+          },
+          "bits_set": {
+            "type": "integer",
+            "title": "Bits Set"
+          },
+          "fill_pct": {
+            "type": "number",
+            "title": "Fill Pct"
+          },
+          "estimated_count": {
+            "type": "integer",
+            "title": "Estimated Count",
+            "description": "Occupancy estimated from set bits alone, no PII"
+          },
+          "packet_bytes": {
+            "type": "integer",
+            "title": "Packet Bytes"
+          },
+          "wire_bytes": {
+            "type": "integer",
+            "title": "Wire Bytes",
+            "description": "QR payload: zlib-compressed packet when smaller, else raw"
+          },
+          "wire_encoding": {
+            "type": "string",
+            "enum": [
+              "raw",
+              "zlib"
+            ],
+            "title": "Wire Encoding"
+          },
+          "base45_chars": {
+            "type": "integer",
+            "title": "Base45 Chars"
+          },
+          "theoretical_fpr_pct": {
+            "type": "number",
+            "title": "Theoretical Fpr Pct"
+          },
+          "measured_fpr_pct": {
+            "type": "number",
+            "title": "Measured Fpr Pct"
+          },
+          "or_merge_exact": {
+            "type": "boolean",
+            "title": "Or Merge Exact",
+            "description": "OR of entrance filters == filter of all check-ins"
+          }
+        },
+        "type": "object",
+        "required": [
+          "shelter",
+          "entrances",
+          "checked_in",
+          "filter_bytes",
+          "bits_set",
+          "fill_pct",
+          "estimated_count",
+          "packet_bytes",
+          "wire_bytes",
+          "wire_encoding",
+          "base45_chars",
+          "theoretical_fpr_pct",
+          "measured_fpr_pct",
+          "or_merge_exact"
+        ],
+        "title": "ShelterRoster"
+      },
+      "StockRow": {
+        "properties": {
+          "shop": {
+            "type": "string",
+            "title": "Shop"
+          },
+          "item": {
+            "type": "string",
+            "title": "Item"
+          },
+          "initial": {
+            "type": "integer",
+            "title": "Initial"
+          },
+          "sold_per_till": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Sold Per Till"
+          },
+          "crdt_remaining": {
+            "type": "integer",
+            "title": "Crdt Remaining",
+            "description": "PN-Counter merge of every till"
+          },
+          "lww_remaining": {
+            "type": "integer",
+            "title": "Lww Remaining",
+            "description": "Naive last-writer-wins snapshot sync"
+          },
+          "oversold": {
+            "type": "boolean",
+            "title": "Oversold"
+          }
+        },
+        "type": "object",
+        "required": [
+          "shop",
+          "item",
+          "initial",
+          "sold_per_till",
+          "crdt_remaining",
+          "lww_remaining",
+          "oversold"
+        ],
+        "title": "StockRow"
+      },
+      "SyncPacket": {
+        "properties": {
+          "source": {
+            "type": "string",
+            "title": "Source"
+          },
+          "kind": {
+            "type": "string",
+            "title": "Kind"
+          },
+          "binary_bytes": {
+            "type": "integer",
+            "title": "Binary Bytes"
+          },
+          "json_bytes": {
+            "type": "integer",
+            "title": "Json Bytes",
+            "description": "Same content serialized as compact JSON"
+          },
+          "base45_chars": {
+            "type": "integer",
+            "title": "Base45 Chars"
+          },
+          "hex_preview": {
+            "type": "string",
+            "title": "Hex Preview"
+          }
+        },
+        "type": "object",
+        "required": [
+          "source",
+          "kind",
+          "binary_bytes",
+          "json_bytes",
+          "base45_chars",
+          "hex_preview"
+        ],
+        "title": "SyncPacket"
+      },
+      "TarczaPassJob": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "queued",
+              "running",
+              "done",
+              "failed"
+            ],
+            "title": "State"
+          },
+          "steps": {
+            "items": {
+              "$ref": "#/components/schemas/JobStep"
+            },
+            "type": "array",
+            "title": "Steps"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          },
+          "request": {
+            "$ref": "#/components/schemas/TarczaPassRequest"
+          },
+          "result": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TarczaPassResult"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "state",
+          "steps",
+          "error",
+          "request"
+        ],
+        "title": "TarczaPassJob"
+      },
+      "TarczaPassRequest": {
+        "properties": {
+          "scenario": {
+            "type": "string",
+            "enum": [
+              "blackout_90s",
+              "double_spend_burst"
+            ],
+            "title": "Scenario",
+            "description": "blackout_90s = the 90 s demo story; double_spend_burst = one copied voucher spent at 5 merchants",
+            "default": "blackout_90s"
+          },
+          "insulin_stock": {
+            "type": "integer",
+            "maximum": 500.0,
+            "minimum": 0.0,
+            "title": "Insulin Stock",
+            "description": "Insulin vials in the pharmacy before the blackout",
+            "default": 20
+          },
+          "offline_floor_limit_pln": {
+            "type": "integer",
+            "maximum": 5000.0,
+            "minimum": 50.0,
+            "title": "Offline Floor Limit Pln",
+            "description": "Max unsettled offline value a single till may accept",
+            "default": 300
+          },
+          "evacuees_szkola": {
+            "type": "integer",
+            "maximum": 5000.0,
+            "minimum": 0.0,
+            "title": "Evacuees Szkola",
+            "description": "Synthetic evacuees checked into Szko\u0142a nr 4",
+            "default": 600
+          },
+          "evacuees_hala": {
+            "type": "integer",
+            "maximum": 5000.0,
+            "minimum": 0.0,
+            "title": "Evacuees Hala",
+            "description": "Synthetic evacuees checked into Hala OSiR",
+            "default": 300
+          },
+          "bloom_bytes": {
+            "type": "integer",
+            "maximum": 4096.0,
+            "minimum": 128.0,
+            "title": "Bloom Bytes",
+            "description": "SafeRoster Bloom filter size per shelter (bytes)",
+            "default": 1024
+          },
+          "bloom_hashes": {
+            "type": "integer",
+            "maximum": 16.0,
+            "minimum": 1.0,
+            "title": "Bloom Hashes",
+            "description": "Bloom hash functions (k)",
+            "default": 6
+          }
+        },
+        "type": "object",
+        "title": "TarczaPassRequest",
+        "description": "Every field has a default, so an empty body replays the full 90 s blackout story."
+      },
+      "TarczaPassResult": {
+        "properties": {
+          "scenario": {
+            "type": "string",
+            "enum": [
+              "blackout_90s",
+              "double_spend_burst"
+            ],
+            "title": "Scenario"
+          },
+          "bank_public_key_hex": {
+            "type": "string",
+            "title": "Bank Public Key Hex"
+          },
+          "vouchers": {
+            "items": {
+              "$ref": "#/components/schemas/VoucherView"
+            },
+            "type": "array",
+            "title": "Vouchers"
+          },
+          "pos_events": {
+            "items": {
+              "$ref": "#/components/schemas/PosEvent"
+            },
+            "type": "array",
+            "title": "Pos Events"
+          },
+          "sync_packets": {
+            "items": {
+              "$ref": "#/components/schemas/SyncPacket"
+            },
+            "type": "array",
+            "title": "Sync Packets"
+          },
+          "clearing": {
+            "items": {
+              "$ref": "#/components/schemas/ClearingRow"
+            },
+            "type": "array",
+            "title": "Clearing"
+          },
+          "stock": {
+            "items": {
+              "$ref": "#/components/schemas/StockRow"
+            },
+            "type": "array",
+            "title": "Stock"
+          },
+          "merge_orders_checked": {
+            "type": "integer",
+            "title": "Merge Orders Checked"
+          },
+          "merge_converged": {
+            "type": "boolean",
+            "title": "Merge Converged"
+          },
+          "ledger_hash": {
+            "type": "string",
+            "title": "Ledger Hash"
+          },
+          "double_spends_caught": {
+            "type": "integer",
+            "title": "Double Spends Caught"
+          },
+          "forgeries_blocked": {
+            "type": "integer",
+            "title": "Forgeries Blocked"
+          },
+          "merchants_unpaid": {
+            "type": "integer",
+            "title": "Merchants Unpaid"
+          },
+          "baseline_merchants_unpaid": {
+            "type": "integer",
+            "title": "Baseline Merchants Unpaid",
+            "description": "Merchants a first-arrival-wins clearing would refuse to pay"
+          },
+          "bank_exposure_pln": {
+            "type": "number",
+            "title": "Bank Exposure Pln"
+          },
+          "revocation_packet_bytes": {
+            "type": "integer",
+            "title": "Revocation Packet Bytes"
+          },
+          "total_sync_bytes": {
+            "type": "integer",
+            "title": "Total Sync Bytes"
+          },
+          "total_json_bytes": {
+            "type": "integer",
+            "title": "Total Json Bytes"
+          },
+          "rosters": {
+            "items": {
+              "$ref": "#/components/schemas/ShelterRoster"
+            },
+            "type": "array",
+            "title": "Rosters"
+          },
+          "family_checks": {
+            "items": {
+              "$ref": "#/components/schemas/FamilyCheck"
+            },
+            "type": "array",
+            "title": "Family Checks"
+          },
+          "summary": {
+            "type": "string",
+            "title": "Summary"
+          },
+          "cached": {
+            "type": "boolean",
+            "title": "Cached",
+            "description": "True when served from disk cache under data/processed/"
+          }
+        },
+        "type": "object",
+        "required": [
+          "scenario",
+          "bank_public_key_hex",
+          "vouchers",
+          "pos_events",
+          "sync_packets",
+          "clearing",
+          "stock",
+          "merge_orders_checked",
+          "merge_converged",
+          "ledger_hash",
+          "double_spends_caught",
+          "forgeries_blocked",
+          "merchants_unpaid",
+          "baseline_merchants_unpaid",
+          "bank_exposure_pln",
+          "revocation_packet_bytes",
+          "total_sync_bytes",
+          "total_json_bytes",
+          "rosters",
+          "family_checks",
+          "summary",
+          "cached"
+        ],
+        "title": "TarczaPassResult"
+      },
       "TermStat": {
         "properties": {
           "term": {
@@ -383,6 +1076,51 @@
           "type"
         ],
         "title": "ValidationError"
+      },
+      "VoucherView": {
+        "properties": {
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "holder": {
+            "type": "string",
+            "title": "Holder"
+          },
+          "serial_hex": {
+            "type": "string",
+            "title": "Serial Hex"
+          },
+          "category": {
+            "type": "string",
+            "title": "Category"
+          },
+          "value_pln": {
+            "type": "number",
+            "title": "Value Pln"
+          },
+          "qr_bytes": {
+            "type": "integer",
+            "title": "Qr Bytes",
+            "description": "Signed voucher size: 22 B body + 64 B Ed25519 signature"
+          },
+          "qr_base45": {
+            "type": "string",
+            "title": "Qr Base45",
+            "description": "RFC 9285 Base45 text that goes into the QR code"
+          }
+        },
+        "type": "object",
+        "required": [
+          "label",
+          "holder",
+          "serial_hex",
+          "category",
+          "value_pln",
+          "qr_bytes",
+          "qr_base45"
+        ],
+        "title": "VoucherView"
       }
     }
   }

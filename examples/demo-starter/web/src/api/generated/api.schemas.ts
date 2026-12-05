@@ -4,6 +4,35 @@
  * BHL 2026 Demo Workbench API
  * OpenAPI spec version: 0.1.0
  */
+export type ClearingRowVerdict = typeof ClearingRowVerdict[keyof typeof ClearingRowVerdict];
+
+
+export const ClearingRowVerdict = {
+  settled: 'settled',
+  original: 'original',
+  duplicate: 'duplicate',
+} as const;
+
+export interface ClearingRow {
+  serial_hex: string;
+  voucher: string;
+  device: string;
+  shop: string;
+  clock: string;
+  value_pln: number;
+  verdict: ClearingRowVerdict;
+  merchant_paid: boolean;
+  note: string;
+}
+
+export interface FamilyCheck {
+  relative: string;
+  family_code: string;
+  found_in: string[];
+  truly_in: string | null;
+  message: string;
+}
+
 export type ValidationErrorCtx = { [key: string]: unknown };
 
 export interface ValidationError {
@@ -36,6 +65,27 @@ export interface JobStep {
   key: string;
   label: string;
   state: JobStepState;
+}
+
+export type PosEventDecision = typeof PosEventDecision[keyof typeof PosEventDecision];
+
+
+export const PosEventDecision = {
+  accepted: 'accepted',
+  rejected: 'rejected',
+} as const;
+
+export interface PosEvent {
+  /** Local POS time (HH:MM) during the blackout */
+  clock: string;
+  device: string;
+  shop: string;
+  actor: string;
+  voucher: string;
+  item: string;
+  decision: PosEventDecision;
+  reason: string;
+  signature_ok: boolean;
 }
 
 export type SampleJobState = typeof SampleJobState[keyof typeof SampleJobState];
@@ -117,5 +167,178 @@ export interface SampleJob {
   error: string | null;
   request: SampleRequest;
   result?: SampleResult | null;
+}
+
+export type ShelterRosterWireEncoding = typeof ShelterRosterWireEncoding[keyof typeof ShelterRosterWireEncoding];
+
+
+export const ShelterRosterWireEncoding = {
+  raw: 'raw',
+  zlib: 'zlib',
+} as const;
+
+export interface ShelterRoster {
+  shelter: string;
+  entrances: string[];
+  checked_in: number;
+  filter_bytes: number;
+  bits_set: number;
+  fill_pct: number;
+  /** Occupancy estimated from set bits alone, no PII */
+  estimated_count: number;
+  packet_bytes: number;
+  /** QR payload: zlib-compressed packet when smaller, else raw */
+  wire_bytes: number;
+  wire_encoding: ShelterRosterWireEncoding;
+  base45_chars: number;
+  theoretical_fpr_pct: number;
+  measured_fpr_pct: number;
+  /** OR of entrance filters == filter of all check-ins */
+  or_merge_exact: boolean;
+}
+
+export type StockRowSoldPerTill = {[key: string]: number};
+
+export interface StockRow {
+  shop: string;
+  item: string;
+  initial: number;
+  sold_per_till: StockRowSoldPerTill;
+  /** PN-Counter merge of every till */
+  crdt_remaining: number;
+  /** Naive last-writer-wins snapshot sync */
+  lww_remaining: number;
+  oversold: boolean;
+}
+
+export interface SyncPacket {
+  source: string;
+  kind: string;
+  binary_bytes: number;
+  /** Same content serialized as compact JSON */
+  json_bytes: number;
+  base45_chars: number;
+  hex_preview: string;
+}
+
+export type TarczaPassJobState = typeof TarczaPassJobState[keyof typeof TarczaPassJobState];
+
+
+export const TarczaPassJobState = {
+  queued: 'queued',
+  running: 'running',
+  done: 'done',
+  failed: 'failed',
+} as const;
+
+/**
+ * blackout_90s = the 90 s demo story; double_spend_burst = one copied voucher spent at 5 merchants
+ */
+export type TarczaPassRequestScenario = typeof TarczaPassRequestScenario[keyof typeof TarczaPassRequestScenario];
+
+
+export const TarczaPassRequestScenario = {
+  blackout_90s: 'blackout_90s',
+  double_spend_burst: 'double_spend_burst',
+} as const;
+
+/**
+ * Every field has a default, so an empty body replays the full 90 s blackout story.
+ */
+export interface TarczaPassRequest {
+  /** blackout_90s = the 90 s demo story; double_spend_burst = one copied voucher spent at 5 merchants */
+  scenario?: TarczaPassRequestScenario;
+  /**
+     * Insulin vials in the pharmacy before the blackout
+     * @minimum 0
+     * @maximum 500
+     */
+  insulin_stock?: number;
+  /**
+     * Max unsettled offline value a single till may accept
+     * @minimum 50
+     * @maximum 5000
+     */
+  offline_floor_limit_pln?: number;
+  /**
+     * Synthetic evacuees checked into Szkoła nr 4
+     * @minimum 0
+     * @maximum 5000
+     */
+  evacuees_szkola?: number;
+  /**
+     * Synthetic evacuees checked into Hala OSiR
+     * @minimum 0
+     * @maximum 5000
+     */
+  evacuees_hala?: number;
+  /**
+     * SafeRoster Bloom filter size per shelter (bytes)
+     * @minimum 128
+     * @maximum 4096
+     */
+  bloom_bytes?: number;
+  /**
+     * Bloom hash functions (k)
+     * @minimum 1
+     * @maximum 16
+     */
+  bloom_hashes?: number;
+}
+
+export type TarczaPassResultScenario = typeof TarczaPassResultScenario[keyof typeof TarczaPassResultScenario];
+
+
+export const TarczaPassResultScenario = {
+  blackout_90s: 'blackout_90s',
+  double_spend_burst: 'double_spend_burst',
+} as const;
+
+export interface VoucherView {
+  label: string;
+  holder: string;
+  serial_hex: string;
+  category: string;
+  value_pln: number;
+  /** Signed voucher size: 22 B body + 64 B Ed25519 signature */
+  qr_bytes: number;
+  /** RFC 9285 Base45 text that goes into the QR code */
+  qr_base45: string;
+}
+
+export interface TarczaPassResult {
+  scenario: TarczaPassResultScenario;
+  bank_public_key_hex: string;
+  vouchers: VoucherView[];
+  pos_events: PosEvent[];
+  sync_packets: SyncPacket[];
+  clearing: ClearingRow[];
+  stock: StockRow[];
+  merge_orders_checked: number;
+  merge_converged: boolean;
+  ledger_hash: string;
+  double_spends_caught: number;
+  forgeries_blocked: number;
+  merchants_unpaid: number;
+  /** Merchants a first-arrival-wins clearing would refuse to pay */
+  baseline_merchants_unpaid: number;
+  bank_exposure_pln: number;
+  revocation_packet_bytes: number;
+  total_sync_bytes: number;
+  total_json_bytes: number;
+  rosters: ShelterRoster[];
+  family_checks: FamilyCheck[];
+  summary: string;
+  /** True when served from disk cache under data/processed/ */
+  cached: boolean;
+}
+
+export interface TarczaPassJob {
+  id: string;
+  state: TarczaPassJobState;
+  steps: JobStep[];
+  error: string | null;
+  request: TarczaPassRequest;
+  result?: TarczaPassResult | null;
 }
 
