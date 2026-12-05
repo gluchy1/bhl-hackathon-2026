@@ -15,4 +15,5 @@ package = false
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = ["."]
 markers = ["network: hits live external APIs (deselect with -m 'not network')"]

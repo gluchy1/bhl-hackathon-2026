@@ -13,6 +13,7 @@ Quirks (verified 2026-12-05):
 """
 
 import argparse
+import importlib
 import json
 import ssl
 import sys
@@ -20,6 +21,7 @@ import time
 import urllib.parse
 import urllib.request
 from pathlib import Path
+from typing import Any
 
 from data_pipeline.regions import REGIONS, Region
 
@@ -57,8 +59,7 @@ POIS_QUERY = (
 
 def ssl_context() -> ssl.SSLContext:
     try:
-        import certifi  # ty: ignore[unresolved-import]
-
+        certifi = importlib.import_module("certifi")
         return ssl.create_default_context(cafile=certifi.where())
     except ImportError:
         return ssl.create_default_context()
@@ -88,12 +89,12 @@ def overpass(query: str, dest: Path) -> Path:
     return get(OVERPASS, dest, data=urllib.parse.urlencode({"data": query}).encode())
 
 
-def probe_egms(dest: Path) -> dict:
+def probe_egms(dest: Path) -> dict[str, Any]:
     """Record whether the open EGMS Parquet mirror covers Poland (it is a public S3 listing)."""
     try:
         listing = get(EGMS_MIRROR, dest.with_suffix(".xml")).read_text(encoding="utf-8")
     except SystemExit:
-        result = {"reachable": False, "countries": [], "covers_pl": False}
+        result: dict[str, Any] = {"reachable": False, "countries": [], "covers_pl": False}
     else:
         keys = [part.split("</Key>")[0] for part in listing.split("<Key>")[1:]]
         countries = sorted(

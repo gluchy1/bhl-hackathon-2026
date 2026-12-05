@@ -228,4 +228,4 @@ def compare_with_naive(
 def _replace(req: RouteRequest, **changes: object) -> RouteRequest:
     from dataclasses import replace
 
-    return replace(req, **changes)  # ty: ignore[invalid-argument-type]
+    return replace(req, **changes)

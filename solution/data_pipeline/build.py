@@ -325,7 +325,7 @@ def terrain(
         dem2 = np.where(np.isnan(dem2), np.nanmax(dem2), dem2)
     seed_idx = np.flatnonzero(seeds)
     sr, sc = np.divmod(seed_idx, w)
-    tree = spatial.cKDTree(np.column_stack([sr, sc]) * grid.cell)
+    tree = spatial.KDTree(np.column_stack([sr, sc]) * grid.cell)
     elev = dem2.ravel()[seed_idx]
     surface_at_seed = np.empty(len(seed_idx))
     for i, nb in enumerate(tree.query_ball_point(tree.data, SURFACE_RADIUS_M)):
