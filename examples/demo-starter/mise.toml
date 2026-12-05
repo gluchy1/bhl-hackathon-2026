@@ -1,0 +1,71 @@
+[tools]
+node = "26.13.1"
+pnpm = "12.22.0"
+"github:voidzero-dev/vite-plus" = "1.7.0"
+
+[tasks.install]
+description = "Install frontend packages"
+dir = "web"
+run = "vp install --frozen-lockfile"
+
+[tasks.dev]
+description = "API and frontend together with reload; open http://localhost:5173"
+depends = ["api", "web"]
+
+[tasks.api]
+description = "FastAPI on :8000 with auto-reload"
+run = "uv run uvicorn demo_api.main:app --reload --port 8000"
+
+[tasks.web]
+description = "Vite dev server on :5173 (proxies /api to :8000)"
+depends = ["install"]
+dir = "web"
+run = "vp dev"
+
+[tasks.serve]
+description = "Production build: FastAPI serves API and web/dist on http://localhost:8000"
+depends = ["install"]
+dir = "web"
+run = ["vp build", "uv run uvicorn demo_api.main:app --port 8000"]
+
+[tasks.backtest]
+description = "Run offline backtest (Baseline vs Candidate) and print Markdown table; see `mise run backtest -- --help`"
+run = "uv run --locked python -m demo_api.backtest"
+
+[tasks.gen]
+description = "Regenerate web/openapi.json, web/src/api/generated, and web/src/routeTree.gen.ts"
+depends = ["install"]
+dir = "web"
+run = [
+  "uv run --locked python -m demo_api.openapi openapi.json",
+  "vp exec orval",
+  "vp exec tsr generate",
+]
+
+[tasks.fmt]
+description = "Format and lint-fix frontend (root `mise run fmt` covers Python)"
+depends = ["install"]
+dir = "web"
+run = "vp check --fix"
+
+[tasks."check:client"]
+description = "Fail if generated API client or route tree is out of sync"
+depends = ["gen"]
+run = [
+  "git add --intent-to-add -- web/openapi.json web/src/api web/src/routeTree.gen.ts",
+  "git diff --exit-code -- web/openapi.json web/src/api web/src/routeTree.gen.ts",
+]
+
+[tasks."check:web"]
+description = "Frontend format, lint, typecheck, unit tests, and production build"
+depends = ["check:client"]
+dir = "web"
+run = ["vp check", "vp test", "vp build"]
+
+[tasks."check:types"]
+description = "Python static type check"
+run = "uv run --locked ty check"
+
+[tasks.test]
+extends = "py:test"
+depends = ["check:web", "check:types"]
