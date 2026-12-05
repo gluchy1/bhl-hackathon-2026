@@ -3,6 +3,7 @@
 ## Decision rules
 
 - **Scoring:** Prioritize what maximizes jury score ([judging criteria](prep/event.md#judging)) and unmet [product invariants](prep/brief.md#invariants).
+- **Research cutoff:** After the idea-lock cutoff ([schedule](prep/plan.md#hackathon-schedule)) or once `solution/` is scaffolded, stop open-ended research, new ideation, and `examples/` prototyping — lock one idea and build `solution/` only.
 - **Freeze:** Between the feature freeze and submission deadline ([schedule](prep/plan.md#hackathon-schedule)), only fix bugs and polish.
 - **Claims:** Every published accuracy, latency, or benchmark figure traces to [approved claims](prep/brief.md#approved-claims) or `solution/docs/data.md`.
 - **Ledger:** Add every external dataset, API, or pretrained model that `solution/` starts using to [the data ledger](submission/data-ledger.md) in the same PR; `examples/` stay out of it.
