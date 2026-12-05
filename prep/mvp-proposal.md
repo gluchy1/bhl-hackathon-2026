@@ -2,7 +2,7 @@
 
 > **Koncepcja w 1 zdaniu:** Aplikacja działająca w **Trybie Samolotowym**, która łączy spakowane offline dane satelitarno-terenowe (**Copernicus `EMSR756` + wysokości terenu `DEM` + graf dróg `OSM`**) z szybkimi lokalnymi aktualizacjami poziomu wody/blokad (`QR / SMS`), aby powiedzieć użytkownikowi **ile czasu zostało zanim jedyna sucha droga zniknie pod wodą** i poprowadzić go bezpieczną trasą ewakuacji.
 
-Powiązane dokumenty w repo: [event.md](event.md#judging) (kryteria `30/20/20/20/10` i deadline'y), [brief.md](brief.md#approved-claims) (zatwierdzone fakty), [data-sources.md](data-sources.md#domain--regulatory-evidence) (źródła danych), [research/07-cassini-lessons.md](research/07-cassini-lessons.md) (wnioski z CASSINI 2026 i `EMSR756`), [plan.md](plan.md#hackathon-schedule) (harmonogram).
+Powiązane dokumenty w repo: [event.md](event.md#judging) (kryteria `30/20/20/20/10` i deadline'y), [brief.md](brief.md#approved-claims) (zatwierdzone fakty), [data-sources.md](data-sources.md#domain--regulatory-evidence) (źródła danych), [research/07-cer-prior-art-and-pitch-notes.md](research/07-cer-prior-art-and-pitch-notes.md) (desk research: CER, prior art i `EMSR756`), [plan.md](plan.md#hackathon-schedule) (harmonogram).
 
 ---
 
@@ -18,7 +18,7 @@ Na świecie ten problem rozwiązują już dochodowe startupy, ale **wszystkie ma
 | **OsmAnd / Organic Maps / GdzieSięUkryć.pl** | Działają offline lub mają punkty schronień w Polsce (`88 218` punktów). | Widzą mapę „na teraz”, **nie przewidują które ulice zaleje za 1–3 godziny**. |
 
 - **Przewaga na sali BHL:** Płatności offline robią już `2` zespoły, „blockchain / przesyłanie map offline” robi niemal każdy, a tablice zgłoszeń i zwykłe mapy schronień są zatłoczone. **Czasowego routingu powodziowego offline nie robi nikt.**
-- **Uczciwa lekcja z `EMSR756` ([07-cassini-lessons.md](research/07-cassini-lessons.md)):** Wiemy, że same mapy satelitarne z orbity potrafią mieć wielogodzinne opóźnienie (w powodzi 2024 PKP PLK otwierało tory `8h 49m` przed mapą EMS), a bez internetu telefon nie łączy się z satelitą na żywo. Dlatego **dane satelitarno-terenowe dają offline'ową bazę wysokościowo-zalewową, a szybkie lokalne delty z terenu/wodowskazu (`QR` / `1× SMS`) korygują stan fali bez czekania na kolejnego satelitę**.
+- **Uczciwa lekcja z `EMSR756` ([07-cer-prior-art-and-pitch-notes.md](research/07-cer-prior-art-and-pitch-notes.md)):** Wiemy, że same mapy satelitarne z orbity potrafią mieć wielogodzinne opóźnienie (w powodzi 2024 PKP PLK otwierało tory `8h 49m` przed mapą EMS), a bez internetu telefon nie łączy się z satelitą na żywo. Dlatego **dane satelitarno-terenowe dają offline'ową bazę wysokościowo-zalewową, a szybkie lokalne delty z terenu/wodowskazu (`QR` / `1× SMS`) korygują stan fali bez czekania na kolejnego satelitę**.
 
 ---
 
