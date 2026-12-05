@@ -21,3 +21,8 @@ Kill-tests of five candidate ideas, run in parallel on separate `test/idea-*` br
 | reachcheck | **no-go** | 52 (52) | 1046 vs 1051 unwarned households (0.5% gain); an online form gives 1042, so offline adds nothing. 28 false "reached". | [reachcheck.md](reachcheck.md) |
 
 Judge ranking: 1 handoff, 2 pieczec, 3 lifeclock_drill, 4 pukpuk, 5 reachcheck. The judge's build recommendation ("Pokwitowanie" = handoff with forward-to obligations) is **pending team decision**; see [ideas.md](../../ideas.md#current-status-2026-12-05-2100).
+
+## Side research (2026-12-05)
+
+- [blockchain.md](blockchain.md): blockchain/DLT fit. Verdict (b): no blockchain or consensus; use only Ed25519 signatures plus a per-sender hash chain where tamper evidence matters (Handoff, Pieczęć).
+- [floods-navigation.md](floods-navigation.md): flood data and navigation predictions. Verdict (b): no route prediction; IMGW/ISOK data at most as context or prioritisation (e.g. an IMGW alarm as the content of a demo report). The judge finished before this report existed.
