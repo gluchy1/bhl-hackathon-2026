@@ -17,7 +17,8 @@ class SpaFiles(StaticFiles):
 
 
 def _is_navigation(path: str, scope: Scope) -> bool:
-    if path.split("/", 1)[0] in {"api", "assets"}:
+    # StaticFiles passes an os.path-normalized path, so on Windows it arrives as "api\\nope".
+    if path.replace("\\", "/").split("/", 1)[0] in {"api", "assets"}:
         return False
     accept = dict(scope["headers"]).get(b"accept", b"")
     return b"text/html" in accept

@@ -11,6 +11,7 @@ from demo_api.analyses.sample.pipeline import SamplePipeline
 from demo_api.analyses.sample.router import router as sample_router
 from demo_api.main import create_app
 from demo_api.settings import Settings
+from demo_api.spa import _is_navigation
 
 REQUEST = {
     "text": "Rapid prototyping lets teams test multiple hackathon ideas with real metrics.",
@@ -155,3 +156,10 @@ def test_spa_falls_back_only_for_page_navigations(make_client: MakeClient, tmp_p
     for path in ("/api", "/api/", "/api/nope", "/assets/old-chunk.js"):
         assert client.get(path, headers=html).status_code == 404, path
     assert client.get("/some/page", headers={"accept": "*/*"}).status_code == 404
+
+
+@pytest.mark.parametrize("path", ["api", "api\\nope", "assets\\old-chunk.js", "api/nope"])
+def test_spa_never_treats_api_or_asset_paths_as_navigation(path: str) -> None:
+    # Windows StaticFiles paths use backslashes; cover them on every OS.
+    scope = {"headers": [(b"accept", b"text/html")]}
+    assert not _is_navigation(path, scope)
