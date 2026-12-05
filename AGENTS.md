@@ -18,7 +18,7 @@
 
 ## Where to look
 
-- [event rules](prep/event.md), [challenges](prep/challenges.md), [ideas](prep/ideas.md) — before selecting a track or proposing features.
+- [event rules](prep/event.md), [challenges](prep/challenges.md), [ideas](prep/ideas.md), [flood prediction solution proposal](prep/flood-prediction-proposal.md) — before selecting a track, proposing features, or implementing `solution/`.
 - [product brief](prep/brief.md) — before writing public copy or changing core UX/product invariants.
 - [validation playbook](prep/validation.md) — before writing a backtest, judging an idea Go/No-Go, or quoting any number.
 - [data sources](prep/data-sources.md) & [methods](prep/methods.md) — before integrating external APIs, datasets, or choosing the stack/baseline.
