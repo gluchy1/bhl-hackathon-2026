@@ -9,13 +9,14 @@ Ground truth per case is the set of truly impassable edges. Each convoy drives i
 route on the true graph; on hitting a blocked edge it loses `TURNAROUND_MIN` and re-plans with
 full knowledge from there. The hospital survives if Time-to-Zero >= actual convoy arrival.
 
-Run: `uv run --locked python -m demo_api.analyses.pulsegrid.backtest`
+Run: `uv run --locked python -m demo_api.analyses.pulsegrid.backtest [--suite redteam]`
 """
 
 from __future__ import annotations
 
 import argparse
 import math
+import operator
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
 
@@ -232,11 +233,18 @@ class Summary:
     method: str
     outcomes: list[Outcome] = field(default_factory=list)
 
-    def row(self, cases: Sequence[Case]) -> list[str]:
+    def block_counts(self, cases: Sequence[Case]) -> tuple[int, int, int]:
         truth = {c.case_id: set(c.truth) for c in cases}
         tp = sum(len(o.believed & truth[o.case_id]) for o in self.outcomes)
         fp = sum(len(o.believed - truth[o.case_id]) for o in self.outcomes)
         fn = sum(len(truth[o.case_id] - o.believed) for o in self.outcomes)
+        return tp, fp, fn
+
+    def mean_noncritical_kw(self) -> float:
+        return sum(o.noncritical_kw for o in self.outcomes) / len(self.outcomes)
+
+    def row(self, cases: Sequence[Case]) -> list[str]:
+        tp, fp, fn = self.block_counts(cases)
         n = len(self.outcomes)
         delays = [o.arrival_min - o.oracle_min for o in self.outcomes]
         return [
@@ -247,7 +255,7 @@ class Summary:
             f"{sum(o.hit_block for o in self.outcomes)}/{n}",
             f"{sum(o.survived for o in self.outcomes)}/{n}",
             f"{sum(delays) / n:.1f}",
-            f"{sum(o.noncritical_kw for o in self.outcomes) / n:.1f}",
+            f"{self.mean_noncritical_kw():.1f}",
             f"{sum(o.oiom_met for o in self.outcomes)}/{n}",
             f"{sum(o.sync_bytes for o in self.outcomes) / n:.0f}",
         ]
@@ -273,6 +281,35 @@ def evaluate(cases: Sequence[Case]) -> tuple[Summary, Summary]:
         base.outcomes.append(run_baseline(case))
         cand.outcomes.append(run_pulsegrid(case))
     return base, cand
+
+
+def evaluate_thresholds(
+    cases: Sequence[Case],
+    base: Summary,
+    cand: Summary,
+    thresholds: Sequence[tuple[str, str, str, float]],
+) -> list[tuple[str, float | None, bool]]:
+    def raw_metrics(summary: Summary) -> dict[str, float | None]:
+        tp, fp, _ = summary.block_counts(cases)
+        return {
+            "blocked_road_hits": sum(o.hit_block for o in summary.outcomes),
+            "hospital_survivals": sum(o.survived for o in summary.outcomes),
+            "block_precision": tp / (tp + fp) if tp + fp else None,
+            "noncritical_kw": summary.mean_noncritical_kw(),
+        }
+
+    baseline, candidate = raw_metrics(base), raw_metrics(cand)
+    comparisons = {"<=": operator.le, ">=": operator.ge}
+    results = []
+    for label, metric, comparison, limit in thresholds:
+        b, c = baseline[metric], candidate[metric]
+        delta = None if b is None or c is None else c - b
+        passed = delta is not None and (
+            comparisons[comparison](delta, limit)
+            or math.isclose(delta, limit, rel_tol=0, abs_tol=1e-12)
+        )
+        results.append((label, delta, passed))
+    return results
 
 
 def honest_misses(cases: Sequence[Case], base: Summary, cand: Summary) -> list[str]:
@@ -330,10 +367,24 @@ def format_report(cases: Sequence[Case], base: Summary, cand: Summary) -> str:
 
 def main(argv: Sequence[str] | None = None, printer: Callable[[str], None] = print) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0] if __doc__ else None)
-    parser.parse_args(argv)
-    cases = default_cases()
+    parser.add_argument("--suite", choices=("default", "redteam"), default="default")
+    args = parser.parse_args(argv)
+    thresholds: Sequence[tuple[str, str, str, float]] = ()
+    if args.suite == "redteam":
+        from demo_api.analyses.pulsegrid.redteam_cases import THRESHOLDS, redteam_cases
+
+        cases = redteam_cases()
+        thresholds = THRESHOLDS
+    else:
+        cases = default_cases()
     base, cand = evaluate(cases)
     printer(format_report(cases, base, cand))
+    if thresholds:
+        lines = ["", "Pre-registered thresholds:"]
+        for label, delta, passed in evaluate_thresholds(cases, base, cand, thresholds):
+            measured = "undefined" if delta is None else f"{delta:+.6g}"
+            lines.append(f"- {'PASS' if passed else 'FAIL'}: {label}; measured {measured}")
+        printer("\n".join(lines))
     return 0
 
 

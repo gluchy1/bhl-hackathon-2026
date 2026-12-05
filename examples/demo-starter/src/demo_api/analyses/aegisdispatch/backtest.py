@@ -1,3 +1,5 @@
+import argparse
+import sys
 from dataclasses import dataclass
 
 from .routing import find_route
@@ -105,7 +107,52 @@ def evaluate(corpus: list[Case]) -> tuple[Counts, Counts, list[str]]:
     return baseline, candidate, misses
 
 
-def main() -> None:
+def redteam() -> None:
+    """Run the pre-registered red-team cases; only the case set and thresholds differ."""
+    from .redteam_cases import THRESHOLDS, redteam_cases
+
+    suite = redteam_cases()
+    invalid = [c for c in suite if not c.valid]
+    valid = [c for c in suite if c.valid]
+    corpus = [c.to_case() for c in valid]
+    baseline, candidate, misses = evaluate(corpus)
+    print("Red-team suite (pre-registered, blind). Both methods use the same A*.")
+    print()
+    print("| Case | Category | Truth | First report closes | Trust engine closes |")
+    print("| --- | --- | --- | --- | --- |")
+    for rc in valid:
+        first = sorted({r.road_id for r in rc.reports})
+        trusted = sorted({c.road_id for c in assess(rc.reports) if c.confirmed})
+        print(f"| {rc.name} | {rc.category} | {sorted(rc.truth)} | {first} | {trusted} |")
+    print()
+    print(
+        "| Method | n | False closures | Missed closures | Safe routes | Unsafe routes | "
+        "Unnecessary no-route |"
+    )
+    print("| --- | ---: | ---: | ---: | ---: | ---: | ---: |")
+    for label, stats in [("First report closes road", baseline), ("Trust engine", candidate)]:
+        print(
+            f"| {label} | {len(corpus)} | {stats.false_closures} | {stats.missed_closures} | "
+            f"{stats.safe_routes} | {stats.unsafe_routes} | {stats.unnecessary_stops} |"
+        )
+    print("\n### Pre-registered thresholds")
+    for t in THRESHOLDS:
+        value = t.measure(baseline, candidate, len(corpus), len(misses))
+        verdict = "PASS" if t.passes(value, baseline, candidate, len(corpus)) else "FAIL"
+        print(f"- {t.id}: {verdict} (measured {value:g}) - {t.description}")
+    print("\n### Trust engine misses")
+    for miss in misses:
+        print(f"- {miss}")
+    for rc in invalid:
+        print(f"- INVALID {rc.name}: {rc.invalid_reason}")
+
+
+def main(argv: list[str] | None = None) -> None:
+    parser = argparse.ArgumentParser(description="AegisDispatch backtest")
+    parser.add_argument("--suite", choices=["exercise", "redteam"], default="exercise")
+    if parser.parse_args(argv or []).suite == "redteam":
+        redteam()
+        return
     corpus = cases()
     baseline, candidate, misses = evaluate(corpus)
     print(
@@ -128,4 +175,4 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    main(sys.argv[1:])

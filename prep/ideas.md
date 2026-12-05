@@ -12,7 +12,7 @@ Tag every substantive claim in candidate evaluations and backtests:
 
 ## Falsification standard (candidate card template)
 
-Before promoting any candidate from `hypothesis` to `go`, fill every field below:
+Before promoting any candidate from `hypothesis` to `go`, fill every field below, following the stages and verdict rubric in [validation.md](validation.md):
 
 ```markdown
 ### <Idea name>
@@ -38,6 +38,54 @@ Before promoting any candidate from `hypothesis` to `go`, fill every field below
 | 5. TriageMesh (Dual-Use START Triage + Hospital Routing) | Software | 4.5 | 4.5 | 5 | 5 | 4.5 | **4.70** | High (DefenseTech / PRM) | Medium |
 | 6. RelayShield (Offline Continuity SDK / Protocol Layer) | Software | 4.5 | 5 | 3.5 | 3.5 | 4.5 | **4.25** | Medium (harder 5-min visual pitch) | Medium |
 | 7. TarczaPass (TarczaPay + SafeRoster — proponowany przez: Jakub Polak) | Software | 5 | 5 | 5 | 5 | 5 | **5.00** | Very High (Fintech/Retail + OLiOC) | **Low** |
+
+## Candidate cards
+
+Filled from the demos in `examples/demo-starter/` per [validation.md](validation.md). "Author" = the author's own backtest (`mise run backtest`); "Red-team" = the blind, pre-registered set from a different model, run with `uv run --locked python -m demo_api.analyses.<slug>.backtest --suite redteam`. All cases are synthetic and deterministic, not field data (`[verified in code/data]`, 2026-12-05). Verdicts are **proposed** by the red-team and await team sign-off.
+
+### TarczaPass (#7)
+
+- **Track:** Software
+- **Verdict:** `go with changes` (proposed): TarczaPay passes; SafeRoster fails the safety gate.
+- **User / Payer & concrete decision:** see [Backlog #7](#backlog). Stage 0 desk check is still open.
+- **Core tech / data:** RFC 8032 Ed25519 vouchers (86 B), CRDT stock and receipts, SHA-256 Bloom-filter roster; stdlib only.
+- **Empirical evidence:** Red-team `n=13` (pre-reg `04037b8`, results `51524a5`): double spends caught 13/13 (baseline 13/13); merchants unpaid **0** vs 19; sync **1260 B** vs 9451 B. Author set `n=10`: merchants unpaid 0 vs 16.
+- **Edge cases / Honest misses:** false "safe" roster answers **13845/104039 (13.3%)** vs 0 for an exact tag list, with 2 cases giving a definite wrong "safe" message; the bank absorbs 950 zł of double-spend exposure; 8 vs 2 legitimate sales refused by per-till floor limits.
+- **Prior art / substitutes:** not yet checked (offline card fallback, cash, paper vouchers).
+- **1 fast falsification test:** use the Bloom filter only as a prefilter and require an exact synced record before "safe"; pass = 0 false "safe" on the red-team set.
+
+### LifeClock Pro + Convoy Link (#2)
+
+- **Track:** Software
+- **Verdict:** `go with changes` (proposed): all 3 headline gates pass; both safety gates fail.
+- **User / Payer & concrete decision:** see [Backlog #2](#backlog). Stage 0 desk check is still open.
+- **Core tech / data:** non-linear datasheet fuel curve, exhaustive load-shedding solver (Group 2 locked), PN-Counter and priority fuel CRDT, 43 B packet.
+- **Empirical evidence:** Red-team `n=16` (pre-reg `0822a45`, results `684221e`): TTZ MAE **18.4 vs 34.6 min**; non-critical utility kept **60.2% vs 20.0%**; Group 2 fuel served in full **10/11 vs 4/11**. Author set `n=12`: MAE 9.8 vs 14.9 min.
+- **Edge cases / Honest misses:** plans reaching the convoy **12/15 vs 15/15** (shed-all baseline); unsafe TTZ over-forecasts 5/16 vs 4/16. Root cause: trusts the vendor datasheet with no wear derating (+8–30% burn on worn gensets).
+- **Prior art / substitutes:** not yet checked (BMS/EMS vendor tools, manual shedding SOPs).
+- **1 fast falsification test:** add a default +15–20% burn derating and online burn calibration; pass = survivable plans ≥ 15/15 while keeping MAE ratio ≤ 0.65.
+
+### PulseGrid (#1)
+
+- **Track:** Software
+- **Verdict:** `no-go` (proposed): fails the convoy safety gate and both of its own headline gates.
+- **User / Payer & concrete decision:** see [Backlog #1](#backlog). Stage 0 desk check is still open.
+- **Core tech / data:** Willans fuel model, greedy shedding, the same trust-engine family as AegisDispatch, A\* on a hand-placed Powiśle graph (not an OSM extract), bit-packed CRDT ops.
+- **Empirical evidence:** Red-team `n=14` (pre-reg `e69b28b`, results `1e965f7`): hospitals survive to the convoy **9/14 vs 5/14**; sync 64 B vs 1051 B; block precision 0.70 vs 0.70 (gate +0.10 failed); non-critical kW kept 64.6 vs 90.0.
+- **Edge cases / Honest misses:** convoy into a blocked road **3/14 vs 2/14**, including a real closure reported by 3 independent witnesses that the baseline avoided. The survival gain comes from deeper shedding (20 kW kept), which is a real clinical cost.
+- **Prior art / substitutes:** not yet checked.
+- **1 fast falsification test:** the same trust-engine fix as AegisDispatch, then rerun; pass = convoy-into-block ≤ baseline with survival ≥ 9/14.
+
+### AegisDispatch (#4)
+
+- **Track:** Software
+- **Verdict:** `no-go` (proposed): the headline "filtering makes dispatch safer" fails.
+- **User / Payer & concrete decision:** see [Backlog #4](#backlog). Stage 0 desk check is still open.
+- **Core tech / data:** spatio-temporal trust scoring, A\* on a bounded OSM-derived Powiśle graph, 7 B QR courier packet.
+- **Empirical evidence:** Red-team `n=17` (pre-reg `41c12a7`, results `1e34b32`): false closures **2 vs 6** (pass); unnecessary no-route 0 vs 2. Author set `n=11`: false closures 2 vs 5.
+- **Edge cases / Honest misses:** **unsafe routes 6 vs 0** (ambulance through a truly flooded road). Real witnesses are dropped when they arrive slowly, all at once, with clock skew, with GPS jitter, or out of order; the method still falls for slow sock-puppets and a spoofed field flag. Safe routes 10 vs 14; exact-match 9/17.
+- **Prior art / substitutes:** not yet checked (112/CPR dispatch practice, Waze-style crowd reports).
+- **1 fast falsification test:** add a routing state of "unverified, avoid if possible" instead of "open", plus a sliding window; pass = unsafe routes ≤ baseline (0) with false closures ≤ 3.
 
 ## Backlog
 
