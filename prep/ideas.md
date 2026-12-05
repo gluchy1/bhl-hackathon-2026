@@ -2,6 +2,8 @@
 
 Shortlist of candidate & unified hybrid ideas before locking MVP scope and priority hierarchy with the full team. Scored against official Software judging weights in [event.md](event.md#judging): Innovation **30%**, Resilience **20%**, Practicality **20%**, Design/UX **20%**, Completeness/Sync **10%**, plus VC / peacetime ROI potential.
 
+Agent research swarm (input only, not decisions): [research/README.md](research/README.md).
+
 ## Claim tagging
 
 Tag every substantive claim in candidate evaluations and backtests:
