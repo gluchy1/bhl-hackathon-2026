@@ -63,6 +63,12 @@ jobs:
               git log --no-merges --pretty='- %s (%h)' "$TAG" -- solution .github/workflows/release.yml
             fi
             echo
+            echo "## Pre-registered backtest (regenerated in this run by \`mise run backtest\`)"
+            echo
+            sed -n '/<!-- backtest:begin -->/,/<!-- backtest:end -->/p' solution/docs/data.md | sed '1d;$d'
+            echo
+            echo "Limits, honest misses and the rejected post-hoc variant: \`backtest-data.md\`."
+            echo
             echo "## Artifacts"
             echo
             echo "- \`region-packs-$TAG.tar.gz\`: RegionPacks (\`flood-region-pack/1\`, < 5 MB each)"
