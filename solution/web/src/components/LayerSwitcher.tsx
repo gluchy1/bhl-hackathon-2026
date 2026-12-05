@@ -1,4 +1,15 @@
-import type { LayerDef, LayerId } from "@/lib/overlay";
+import { useId, useState, type ReactNode } from "react";
+import {
+  CASING_PX,
+  COLORS,
+  MAP,
+  ROUTE_STYLES,
+  rgba,
+  type LayerDef,
+  type LayerId,
+  type LineStyle,
+} from "@/lib/overlay";
+import { card, pressable } from "./styles";
 
 export function LayerSwitcher({
   layers,
@@ -14,9 +25,13 @@ export function LayerSwitcher({
   onShowPois: (v: boolean) => void;
 }) {
   return (
-    <div className="flex flex-wrap items-center gap-1.5 border-b border-slate-800 bg-slate-950 px-3 py-1.5">
-      <span className="mr-1 text-[11px] tracking-wider text-slate-500 uppercase">Warstwa</span>
-      <div role="radiogroup" aria-label="Warstwa mapy" className="flex flex-wrap gap-1">
+    <div className="flex items-center gap-2 border-b border-line bg-surface px-3 py-1">
+      <span className="ml-1 shrink-0 text-sm text-ink-muted">Warstwa</span>
+      <div
+        role="radiogroup"
+        aria-label="Warstwa mapy"
+        className="flex min-w-0 flex-1 gap-2 overflow-x-auto p-1"
+      >
         {layers.map((l) => (
           <button
             key={l.id}
@@ -26,22 +41,18 @@ export function LayerSwitcher({
             disabled={!l.available}
             title={l.hint}
             onClick={() => onChange(l.id)}
-            className={`rounded border px-2 py-0.5 text-xs ${
-              value === l.id
-                ? "border-cyan-400 bg-cyan-400/10 text-cyan-100"
-                : "border-slate-700 text-slate-300 hover:bg-slate-800"
-            } disabled:cursor-not-allowed disabled:border-slate-800 disabled:text-slate-600 disabled:hover:bg-transparent`}
+            className={`${pressable(value === l.id)} shrink-0 whitespace-nowrap`}
           >
             {l.label}
           </button>
         ))}
       </div>
-      <label className="ml-auto flex items-center gap-1.5 text-xs text-slate-300">
+      <label className="ml-auto flex min-h-10 shrink-0 cursor-pointer items-center gap-2 pr-1 text-sm">
         <input
           type="checkbox"
           checked={showPois}
           onChange={(e) => onShowPois(e.currentTarget.checked)}
-          className="accent-cyan-400"
+          className="size-5"
         />
         POI
       </label>
@@ -49,46 +60,142 @@ export function LayerSwitcher({
   );
 }
 
-export function Legend({ layer }: { layer: LayerId }) {
-  const swatch = (color: string, label: string, dashed = false) => (
-    <div className="flex items-center gap-1.5">
-      <span
-        className="inline-block h-2.5 w-4 rounded-sm"
-        style={dashed ? { borderTop: `2px dashed ${color}`, height: 0 } : { background: color }}
-      />
-      {label}
-    </div>
-  );
+export function LineSwatch({ style, cross = false }: { style: LineStyle; cross?: boolean }) {
   return (
-    <details
-      open
-      className="pointer-events-auto rounded border border-slate-800 bg-slate-950/85 px-2.5 py-1.5 text-[11px] text-slate-300"
-    >
-      <summary className="cursor-pointer text-[10.5px] tracking-wider text-slate-500 uppercase select-none">
-        Legenda
-      </summary>
-      <div className="mt-1 grid grid-cols-2 gap-x-4 gap-y-1">
-        {layer === "forecast" && (
-          <>
-            {swatch("rgb(30,64,175)", "P10 > 0 (zalane już w P10)")}
-            {swatch("rgb(34,211,238)", "P50 > 0 (mediana)")}
-            {swatch("rgba(245,158,11,0.55)", "P90 > 0 (obwiednia)")}
-          </>
-        )}
-        {layer === "isok" && swatch("rgba(167,139,250,0.8)", "ISOK Q1% (statyczne)")}
-        {layer === "ems" && (
-          <>
-            {swatch("rgba(236,72,153,0.9)", "EMSR756 woda (obserwacja)")}
-            {swatch("rgba(148,163,184,0.5)", "obszar AOI")}
-          </>
-        )}
-        {layer === "gfm" && swatch("rgba(56,189,248,0.9)", "GFM woda (SAR)")}
-        <div className="col-span-2 border-t border-slate-800" />
-        {swatch("#f87171", "Baseline Shortest A*", true)}
-        {swatch("#4ade80", "Flood-Aware A*")}
-        {swatch("rgba(239,68,68,0.6)", "odcinek BLOCKED")}
-        {swatch("rgba(245,158,11,0.6)", "odcinek CAUTION")}
-        {swatch("rgba(216,180,254,0.95)", "most")}
+    <svg width="40" height="14" viewBox="0 0 40 14" aria-hidden className="shrink-0">
+      <line
+        x1="3"
+        y1="7"
+        x2="37"
+        y2="7"
+        stroke={MAP.casing}
+        strokeWidth={style.width + 2 * CASING_PX}
+        strokeLinecap="round"
+      />
+      <line
+        x1="4"
+        y1="7"
+        x2="36"
+        y2="7"
+        stroke={style.color}
+        strokeWidth={style.width}
+        strokeDasharray={style.dash.length ? style.dash.join(" ") : undefined}
+        strokeLinecap={style.cap}
+      />
+      {cross && (
+        <>
+          <circle cx="20" cy="7" r="6" fill={MAP.casing} />
+          <path
+            d="M17 4l6 6M23 4l-6 6"
+            stroke={style.color}
+            strokeWidth="2"
+            strokeLinecap="round"
+          />
+        </>
+      )}
+    </svg>
+  );
+}
+
+function BaseSwatch({ color, width }: { color: string; width: number }) {
+  return (
+    <svg width="40" height="14" viewBox="0 0 40 14" aria-hidden className="shrink-0">
+      <line x1="4" y1="7" x2="36" y2="7" stroke={color} strokeWidth={width} strokeLinecap="round" />
+    </svg>
+  );
+}
+
+function AreaSwatch({ color, hatched = false }: { color: string; hatched?: boolean }) {
+  const id = useId();
+  return (
+    <svg width="40" height="14" viewBox="0 0 40 14" aria-hidden className="shrink-0">
+      {hatched && (
+        <defs>
+          <pattern id={id} width="6" height="6" patternUnits="userSpaceOnUse">
+            <path d="M-1 1l2-2M0 6l6-6M5 7l2-2" stroke={color} strokeWidth="2.4" />
+          </pattern>
+        </defs>
+      )}
+      <rect
+        x="4"
+        y="1"
+        width="32"
+        height="12"
+        rx="2"
+        fill={hatched ? `url(#${id})` : color}
+        stroke="#767676"
+        strokeWidth="1"
+      />
+    </svg>
+  );
+}
+
+function Item({ swatch, label }: { swatch: ReactNode; label: string }) {
+  return (
+    <li className="flex items-center gap-2">
+      {swatch}
+      <span>{label}</span>
+    </li>
+  );
+}
+
+/** Open by default only when the map is wide enough to keep it from covering the routes. */
+function wideScreen(): boolean {
+  return typeof window.matchMedia === "function"
+    ? window.matchMedia("(min-width: 56.25rem)").matches
+    : true;
+}
+
+export function Legend({ layer, uncertain }: { layer: LayerId; uncertain: boolean }) {
+  const [initiallyOpen] = useState(wideScreen);
+  return (
+    <details open={initiallyOpen} className={`${card} pointer-events-auto px-4 py-3 text-xs`}>
+      <summary className="cursor-pointer text-sm select-none">Legenda</summary>
+      <div className="mt-2 grid gap-x-6 gap-y-1.5 split:grid-cols-2">
+        <ul className="space-y-1.5">
+          {layer === "forecast" && (
+            <>
+              <Item
+                swatch={<AreaSwatch color={rgba(COLORS.p10)} />}
+                label="Woda P10: najwęższy zasięg"
+              />
+              <Item
+                swatch={<AreaSwatch color={rgba(COLORS.p50)} />}
+                label="Woda P50: prognoza bazowa"
+              />
+              <Item
+                swatch={<AreaSwatch color={rgba(COLORS.p90)} hatched />}
+                label="Woda P90: pasmo niepewności"
+              />
+              {uncertain && (
+                <li className="font-medium text-caution">UNCERTAIN: cała prognoza kreskowana</li>
+              )}
+            </>
+          )}
+          {layer === "isok" && (
+            <Item swatch={<AreaSwatch color={rgba(COLORS.isok)} />} label="ISOK Q1% (statyczne)" />
+          )}
+          {layer === "ems" && (
+            <>
+              <Item
+                swatch={<AreaSwatch color={rgba(COLORS.ems)} />}
+                label="EMSR756 woda (obserwacja)"
+              />
+              <Item swatch={<AreaSwatch color={rgba(COLORS.emsAoi)} />} label="obszar AOI" />
+            </>
+          )}
+          {layer === "gfm" && (
+            <Item swatch={<AreaSwatch color={rgba(COLORS.gfm)} />} label="GFM woda (SAR)" />
+          )}
+          <Item swatch={<BaseSwatch color={MAP.bridge} width={3.5} />} label="most" />
+          <Item swatch={<BaseSwatch color={MAP.dyke} width={2.2} />} label="wał" />
+        </ul>
+        <ul className="space-y-1.5">
+          <Item swatch={<LineSwatch style={ROUTE_STYLES.clear} />} label="Flood-aware A*: CLEAR" />
+          <Item swatch={<LineSwatch style={ROUTE_STYLES.caution} />} label="CAUTION" />
+          <Item swatch={<LineSwatch style={ROUTE_STYLES.blocked} cross />} label="BLOCKED" />
+          <Item swatch={<LineSwatch style={ROUTE_STYLES.baseline} />} label="Naive A* (baseline)" />
+        </ul>
       </div>
     </details>
   );

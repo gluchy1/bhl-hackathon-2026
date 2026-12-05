@@ -1,8 +1,11 @@
 import { Crosshair, Flag, MapPin, X } from "lucide-react";
+import type { ReactNode } from "react";
 import type { RegionPack, Stage } from "@/sdk";
 import { LIVE_SCENARIO, PROFILE_OPTIONS, type Controls, type RouteState } from "@/lib/controls";
 import { num } from "@/lib/format";
+import { COLORS, rgba } from "@/lib/overlay";
 import { Section, SliderField, Toggle } from "./inputs";
+import { field, pressable } from "./styles";
 
 export type PickMode = "start" | "goal" | null;
 
@@ -17,6 +20,7 @@ export function ControlPanel({
   onPickMode,
   onPreset,
   onClearRoute,
+  result,
 }: {
   pack: RegionPack;
   controls: Controls;
@@ -28,6 +32,8 @@ export function ControlPanel({
   onPickMode: (m: PickMode) => void;
   onPreset: (id: string) => void;
   onClearRoute: () => void;
+  /** Route result card, shown right after the corridor. */
+  result: ReactNode;
 }) {
   const c = controls;
   const gauge = pack.meta.gauge;
@@ -37,18 +43,14 @@ export function ControlPanel({
   return (
     <div className="flex flex-col">
       <Section title="Profil pojazdu">
-        <div className="grid grid-cols-2 gap-1.5">
+        <div className="grid grid-cols-2 gap-2">
           {PROFILE_OPTIONS.map((p) => (
             <button
               key={p.id}
               type="button"
               aria-pressed={c.profile === p.id}
               onClick={() => onChange({ profile: p.id })}
-              className={`rounded border px-2 py-1 text-xs ${
-                c.profile === p.id
-                  ? "border-cyan-400 bg-cyan-400/10 text-cyan-200"
-                  : "border-slate-700 text-slate-300 hover:bg-slate-800"
-              }`}
+              className={pressable(c.profile === p.id)}
             >
               {p.label}
             </button>
@@ -67,14 +69,73 @@ export function ControlPanel({
         )}
       </Section>
 
+      <Section
+        title="Korytarz"
+        aside={
+          (route.start || route.goal) && (
+            <button
+              type="button"
+              onClick={onClearRoute}
+              className="inline-flex min-h-10 items-center gap-1 rounded-control px-3 text-sm text-ink-muted transition-colors duration-150 hover:bg-page hover:text-ink"
+            >
+              <X className="size-4" aria-hidden /> Wyczyść
+            </button>
+          )
+        }
+      >
+        <div className="space-y-2">
+          {(pack.meta.presets ?? []).map((p) => (
+            <button
+              key={p.id}
+              type="button"
+              aria-pressed={route.presetId === p.id}
+              onClick={() => onPreset(p.id)}
+              title={p.name}
+              className={`${pressable(route.presetId === p.id)} w-full justify-start`}
+            >
+              <span className="shrink-0 opacity-70">{p.id}</span>
+              <span className="truncate font-normal">{p.name}</span>
+            </button>
+          ))}
+        </div>
+        <div className="grid grid-cols-2 gap-2">
+          <button
+            type="button"
+            aria-pressed={pickMode === "start"}
+            onClick={() => onPickMode(pickMode === "start" ? null : "start")}
+            className={pressable(pickMode === "start")}
+          >
+            <MapPin className="size-4" aria-hidden /> Start
+          </button>
+          <button
+            type="button"
+            aria-pressed={pickMode === "goal"}
+            onClick={() => onPickMode(pickMode === "goal" ? null : "goal")}
+            className={pressable(pickMode === "goal")}
+          >
+            <Flag className="size-4" aria-hidden /> Cel
+          </button>
+        </div>
+        <p className="flex items-center gap-2 text-sm text-ink-muted">
+          <Crosshair className="size-4 shrink-0" aria-hidden />
+          {pickMode === "start"
+            ? "Kliknij mapę, aby ustawić start"
+            : pickMode === "goal"
+              ? "Kliknij mapę, aby ustawić cel"
+              : "Preset uruchamia porównanie od razu; Start i Cel ustawisz kliknięciem mapy"}
+        </p>
+      </Section>
+
+      <Section title="Wynik trasy">{result}</Section>
+
       <Section title="Scenariusz i wodowskaz">
-        <label className="block text-xs text-slate-300">
+        <label className="block text-sm">
           <span className="sr-only">Scenariusz</span>
           <select
             aria-label="Scenariusz"
             value={c.scenarioId}
             onChange={(e) => onScenario(e.currentTarget.value)}
-            className="w-full rounded border border-slate-700 bg-slate-900 px-2 py-1 text-xs text-slate-100"
+            className={`${field} w-full`}
           >
             {c.scenarioId === LIVE_SCENARIO && (
               <option value={LIVE_SCENARIO}>Odczyt IMGW (live)</option>
@@ -86,11 +147,11 @@ export function ControlPanel({
             ))}
           </select>
         </label>
-        <div className="text-[11px] leading-snug text-slate-500">
+        <p className="text-xs leading-relaxed text-ink-muted">
           {gauge.station ?? "wodowskaz"} ({gauge.river ?? "?"}) • ref {num(Number(gauge.ref_cm))} cm
           • ostrz. {num(Number(gauge.warning_cm))} • alarm {num(Number(gauge.alarm_cm))} •
           kalibracja ≤ {num(Number(gauge.max_calibrated_cm))} cm
-        </div>
+        </p>
         <SliderField
           label="Stan wody H"
           unit="cm"
@@ -132,15 +193,6 @@ export function ControlPanel({
           disabled={c.noReading}
           onChange={(v) => onChange({ dataAgeH: v })}
         />
-        <SliderField
-          label="Horyzont T+"
-          unit="h"
-          min={0}
-          max={24}
-          step={0.25}
-          value={c.horizonH}
-          onChange={(v) => onChange({ horizonH: v })}
-        />
         <Toggle
           label="Przerwanie wału (levee_breach)"
           checked={c.leveeBreach}
@@ -164,9 +216,11 @@ export function ControlPanel({
           onChange={(v) => onChange({ noReading: v })}
           hint="Wymusza stan UNCERTAIN: pełny zakres kalibracji"
         />
-        <details className="text-xs text-slate-400">
-          <summary className="cursor-pointer select-none">Fala z górnego biegu</summary>
-          <div className="mt-2 space-y-2.5">
+        <details className="text-sm">
+          <summary className="flex min-h-10 cursor-pointer items-center select-none">
+            Fala z górnego biegu
+          </summary>
+          <div className="mt-2 space-y-3">
             <SliderField
               label="ΔH_up"
               unit="cm"
@@ -188,91 +242,29 @@ export function ControlPanel({
           </div>
         </details>
         {stage && (
-          <div className="grid grid-cols-3 gap-1 rounded border border-slate-800 bg-slate-900/60 p-2 text-center text-[11px] tabular-nums">
+          <div className="grid grid-cols-3 gap-2 rounded-card bg-page p-3 text-center text-sm tabular-nums">
             {(
               [
-                ["P10", stage.h10_cm, stage.w10_m],
-                ["P50", stage.h50_cm, stage.w50_m],
-                ["P90", stage.h90_cm, stage.w90_m],
+                ["P10", stage.h10_cm, stage.w10_m, COLORS.p10],
+                ["P50", stage.h50_cm, stage.w50_m, COLORS.p50],
+                ["P90", stage.h90_cm, stage.w90_m, COLORS.p90],
               ] as const
-            ).map(([q, h, w]) => (
+            ).map(([q, h, w, color]) => (
               <div key={q}>
-                <div className="text-slate-500">H{q.slice(1)}</div>
-                <div className="text-slate-100">{num(h, 0)} cm</div>
-                <div className="text-slate-500">+{num(w, 2)} m</div>
+                <div className="flex items-center justify-center gap-1.5 text-xs text-ink-muted">
+                  <span
+                    className="inline-block size-2.5 rounded-full"
+                    style={{ background: rgba(color) }}
+                    aria-hidden
+                  />
+                  H{q.slice(1)}
+                </div>
+                <div>{num(h, 0)} cm</div>
+                <div className="text-xs text-ink-muted">+{num(w, 2)} m</div>
               </div>
             ))}
           </div>
         )}
-      </Section>
-
-      <Section
-        title="Trasa"
-        aside={
-          (route.start || route.goal) && (
-            <button
-              type="button"
-              onClick={onClearRoute}
-              className="inline-flex items-center gap-1 text-[11px] text-slate-400 hover:text-slate-200"
-            >
-              <X className="size-3" aria-hidden /> wyczyść
-            </button>
-          )
-        }
-      >
-        <div className="grid grid-cols-2 gap-1.5">
-          <button
-            type="button"
-            aria-pressed={pickMode === "start"}
-            onClick={() => onPickMode(pickMode === "start" ? null : "start")}
-            className={`inline-flex items-center justify-center gap-1 rounded border px-2 py-1 text-xs ${
-              pickMode === "start"
-                ? "border-cyan-400 bg-cyan-400/10 text-cyan-200"
-                : "border-slate-700 text-slate-300 hover:bg-slate-800"
-            }`}
-          >
-            <MapPin className="size-3.5" aria-hidden /> Start
-          </button>
-          <button
-            type="button"
-            aria-pressed={pickMode === "goal"}
-            onClick={() => onPickMode(pickMode === "goal" ? null : "goal")}
-            className={`inline-flex items-center justify-center gap-1 rounded border px-2 py-1 text-xs ${
-              pickMode === "goal"
-                ? "border-cyan-400 bg-cyan-400/10 text-cyan-200"
-                : "border-slate-700 text-slate-300 hover:bg-slate-800"
-            }`}
-          >
-            <Flag className="size-3.5" aria-hidden /> Cel
-          </button>
-        </div>
-        <p className="flex items-center gap-1 text-[11px] text-slate-500">
-          <Crosshair className="size-3" aria-hidden />
-          {pickMode === "start"
-            ? "Kliknij mapę, aby ustawić start"
-            : pickMode === "goal"
-              ? "Kliknij mapę, aby ustawić cel"
-              : "Wybierz Start/Cel i kliknij mapę lub użyj presetu"}
-        </p>
-        <div className="space-y-1">
-          {(pack.meta.presets ?? []).map((p) => (
-            <button
-              key={p.id}
-              type="button"
-              aria-pressed={route.presetId === p.id}
-              onClick={() => onPreset(p.id)}
-              title={p.name}
-              className={`block w-full truncate rounded border px-2 py-1 text-left text-[11px] ${
-                route.presetId === p.id
-                  ? "border-cyan-400 bg-cyan-400/10 text-cyan-100"
-                  : "border-slate-800 text-slate-300 hover:bg-slate-800"
-              }`}
-            >
-              <span className="mr-1 font-mono text-slate-500">{p.id}</span>
-              {p.name}
-            </button>
-          ))}
-        </div>
       </Section>
     </div>
   );

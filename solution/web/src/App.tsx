@@ -11,9 +11,12 @@ import { ControlPanel, type PickMode } from "@/components/ControlPanel";
 import { Footer } from "@/components/Footer";
 import { Legend, LayerSwitcher } from "@/components/LayerSwitcher";
 import { MapView } from "@/components/MapView";
-import { FloodStatusChip, RouteStatusCard } from "@/components/StatusCards";
+import { Section } from "@/components/inputs";
+import { FloodStatusChip, RouteResultCard, RouteStatusChip } from "@/components/StatusCards";
+import { card } from "@/components/styles";
 import { TelemetryCard } from "@/components/TelemetryCard";
-import { TopBar } from "@/components/TopBar";
+import { TimeBar } from "@/components/TimeBar";
+import { PackSwitcher, TopBar } from "@/components/TopBar";
 import {
   LIVE_SCENARIO,
   controlsForScenario,
@@ -169,51 +172,21 @@ export function App({ packBase }: { packBase?: string } = {}) {
   };
 
   const badge = networkBadge(net, engine?.source ?? null);
+  const ageH = controls && !controls.noReading ? controls.dataAgeH : null;
+  const patch = (p: Partial<Controls>) => setControls((c) => (c ? { ...c, ...p } : c));
 
   return (
-    <div className="flex h-dvh flex-col bg-slate-950 text-slate-200">
+    <div className="flex min-h-dvh flex-col bg-page text-ink split:h-dvh">
       <TopBar
-        packs={packs}
-        packId={packId}
-        onPack={(id) => {
-          setPackId(id);
-          setPickMode(null);
-        }}
-        loading={loading}
         badge={badge}
         online={net.online}
         onImgw={() => void onImgw()}
         imgwBusy={imgwBusy}
+        imgwDisabled={!packId}
         imgwNote={imgwNote}
       />
-      <div className="flex min-h-0 flex-1">
-        <aside className="w-[300px] shrink-0 overflow-y-auto border-r border-slate-800 bg-slate-950">
-          {pack && controls ? (
-            <ControlPanel
-              pack={pack}
-              controls={controls}
-              onChange={(patch) => setControls((c) => (c ? { ...c, ...patch } : c))}
-              onScenario={(id) =>
-                id !== LIVE_SCENARIO && setControls(controlsForScenario(pack, id, controls))
-              }
-              stage={field?.stage ?? null}
-              route={route}
-              pickMode={pickMode}
-              onPickMode={setPickMode}
-              onPreset={(id) => {
-                setRoute(presetRoute(pack, id) ?? NO_ROUTE);
-                setPickMode(null);
-              }}
-              onClearRoute={() => {
-                setRoute(NO_ROUTE);
-                setPickMode(null);
-              }}
-            />
-          ) : (
-            <p className="p-4 text-xs text-slate-500">{error ?? "Ładowanie paczki…"}</p>
-          )}
-        </aside>
-        <main className="flex min-w-0 flex-1 flex-col">
+      <div className="flex flex-1 flex-col split:min-h-0 split:flex-row">
+        <main className="flex min-w-0 flex-col split:min-h-0 split:flex-1">
           <LayerSwitcher
             layers={layerDefs(pack)}
             value={layer}
@@ -221,7 +194,7 @@ export function App({ packBase }: { packBase?: string } = {}) {
             showPois={showPois}
             onShowPois={setShowPois}
           />
-          <div className="relative min-h-0 flex-1">
+          <div className="relative h-[62dvh] min-h-[360px] split:h-auto split:min-h-0 split:flex-1">
             {pack && (
               <MapView
                 pack={pack}
@@ -234,37 +207,91 @@ export function App({ packBase }: { packBase?: string } = {}) {
                 pickMode={pickMode}
                 onPick={onPick}
               >
-                <div className="absolute top-3 left-3 flex max-w-[70%] flex-col items-start gap-2">
-                  <FloodStatusChip stage={field?.stage ?? null} />
-                  <RouteStatusCard
-                    comparison={comparison}
-                    profile={controls ? profileLabel(controls) : ""}
-                    horizonH={controls?.horizonH ?? 0}
-                  />
+                <div className="absolute top-3 right-16 left-3 flex flex-col items-start gap-2">
+                  <FloodStatusChip stage={field?.stage ?? null} ageH={ageH} />
+                  <RouteStatusChip comparison={comparison} />
                 </div>
-                <div className="absolute bottom-12 left-3">
-                  <Legend layer={layer} />
+                <div className="absolute bottom-12 left-3 max-w-[calc(100%-1.5rem)]">
+                  <Legend layer={layer} uncertain={field?.status === "UNCERTAIN"} />
                 </div>
               </MapView>
             )}
             {(loading || error) && (
-              <div className="absolute inset-0 grid place-items-center bg-slate-950/60">
-                <p className="rounded border border-slate-700 bg-slate-900 px-3 py-2 text-xs text-slate-300">
+              <div className="absolute inset-0 grid place-items-center bg-page/70">
+                <p className={`${card} px-4 py-3 text-sm`}>
                   {error ?? `Ładowanie paczki ${packId ?? ""}…`}
                 </p>
               </div>
             )}
           </div>
+          {controls && (
+            <TimeBar value={controls.horizonH} onChange={(v) => patch({ horizonH: v })} />
+          )}
         </main>
-        <aside className="w-[360px] shrink-0 overflow-y-auto border-l border-slate-800 bg-slate-950">
-          <TelemetryCard
-            summary={summary}
-            comparison={comparison}
-            packBytes={engine?.bytes ?? 0}
-            packSource={engine?.source ?? null}
-            loadMs={loaded?.loadMs ?? 0}
-            dCritM={dCrit}
-          />
+        <aside
+          aria-label="Panel sandboxa"
+          className="w-full border-t border-line bg-surface split:w-[380px] split:shrink-0 split:overflow-y-auto split:border-t-0 split:border-l"
+        >
+          <Section title="Region">
+            <PackSwitcher
+              packs={packs}
+              value={packId}
+              onChange={(id) => {
+                setPackId(id);
+                setPickMode(null);
+              }}
+              disabled={loading}
+            />
+          </Section>
+          {pack && controls ? (
+            <>
+              <ControlPanel
+                pack={pack}
+                controls={controls}
+                onChange={patch}
+                onScenario={(id) =>
+                  id !== LIVE_SCENARIO && setControls(controlsForScenario(pack, id, controls))
+                }
+                stage={field?.stage ?? null}
+                route={route}
+                pickMode={pickMode}
+                onPickMode={setPickMode}
+                onPreset={(id) => {
+                  setRoute(presetRoute(pack, id) ?? NO_ROUTE);
+                  setPickMode(null);
+                }}
+                onClearRoute={() => {
+                  setRoute(NO_ROUTE);
+                  setPickMode(null);
+                }}
+                result={
+                  <RouteResultCard
+                    comparison={comparison}
+                    profile={profileLabel(controls)}
+                    horizonH={controls.horizonH}
+                    dCritM={dCrit}
+                    ageH={ageH}
+                    stage={field?.stage ?? null}
+                    gaugeInput={
+                      controls.noReading
+                        ? null
+                        : { stageCm: controls.stageCm, deltaCm: controls.deltaCm }
+                    }
+                  />
+                }
+              />
+              <TelemetryCard
+                summary={summary}
+                comparison={comparison}
+                packBytes={engine?.bytes ?? 0}
+                packSource={engine?.source ?? null}
+                loadMs={loaded?.loadMs ?? 0}
+                network={badge}
+              />
+            </>
+          ) : (
+            <p className="px-5 py-5 text-sm text-ink-muted">{error ?? "Ładowanie paczki…"}</p>
+          )}
         </aside>
       </div>
       <Footer pack={pack} />

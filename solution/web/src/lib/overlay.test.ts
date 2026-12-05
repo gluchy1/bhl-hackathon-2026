@@ -38,3 +38,23 @@ test("offers only layers the pack carries; EGMS is always disabled", async () =>
   expect(avail).toEqual({ forecast: true, isok: true, ems: false, gfm: false, egms: false });
   expect(layerDefs(pack).find((l) => l.id === "egms")?.hint).toBe("brak otwartych danych dla PL");
 });
+
+test("routes P90-only cells to the hatched band buffer when one is given", async () => {
+  const pack = await parsePack(golden.synthetic.pack);
+  const field = predictFloodField(pack, { stage_cm: 250 });
+  const n = pack.width * pack.height;
+  const px = new Uint8ClampedArray(n * 4);
+  const band = new Uint8ClampedArray(n * 4);
+  const painted = paintLayer(px, "forecast", pack, field, band);
+  let bandCells = 0;
+  for (let i = 0; i < n; i++) {
+    const onlyP90 = field.depthP90[i] > 0 && field.depthP50[i] <= 0 && field.depthP10[i] <= 0;
+    expect(band[i * 4 + 3]).toBe(onlyP90 ? COLORS.p90[3] : 0);
+    if (onlyP90) {
+      bandCells++;
+      expect(px[i * 4 + 3]).toBe(0);
+    }
+  }
+  expect(bandCells).toBeGreaterThan(0);
+  expect(painted).toBe(field.depthP90.filter((d) => d > 0).length);
+});

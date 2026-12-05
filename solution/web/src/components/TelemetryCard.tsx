@@ -1,28 +1,34 @@
 import type { ReactNode } from "react";
-import type { FieldSummary, PackSource, RouteComparison, RouteResult } from "@/sdk";
-import { km, kb, minutes, ms, num, signed } from "@/lib/format";
+import type { FieldSummary, PackSource, RouteComparison } from "@/sdk";
+import { kb, ms, num } from "@/lib/format";
+import type { Badge } from "@/lib/network";
+import { card } from "./styles";
 
 const BUDGET_MS = 20;
 
-function Row({ k, v, sub }: { k: string; v: ReactNode; sub?: ReactNode }) {
+function Row({ k, v, sub }: { k: ReactNode; v: ReactNode; sub?: ReactNode }) {
   return (
-    <div className="flex items-baseline justify-between gap-3 py-0.5">
-      <span className="text-xs text-slate-400">{k}</span>
-      <span className="text-right text-xs text-slate-100 tabular-nums">
+    <div className="flex items-baseline justify-between gap-3 py-1">
+      <span className="text-ink-muted">{k}</span>
+      <span className="text-right tabular-nums">
         {v}
-        {sub && <span className="ml-1 text-slate-500">{sub}</span>}
+        {sub && <span className="block text-xs text-ink-muted">{sub}</span>}
       </span>
     </div>
   );
 }
 
+const disclosure = "rounded-card border border-line bg-surface";
+const disclosureSummary =
+  "flex min-h-10 cursor-pointer items-center px-4 font-mono text-xs select-none";
+const code =
+  "overflow-auto border-t border-line bg-page p-3 font-mono text-xs leading-relaxed text-ink";
+
 function Json({ title, value }: { title: string; value: unknown }) {
   return (
-    <details className="group rounded border border-slate-800">
-      <summary className="cursor-pointer px-2 py-1 font-mono text-[11px] text-slate-300 select-none">
-        {title}
-      </summary>
-      <pre className="max-h-64 overflow-auto border-t border-slate-800 bg-slate-950 p-2 font-mono text-[10.5px] leading-snug text-slate-300">
+    <details className={disclosure}>
+      <summary className={disclosureSummary}>{title}</summary>
+      <pre className={`${code} max-h-64`}>
         {JSON.stringify(
           value,
           (_k, v: unknown) =>
@@ -34,51 +40,43 @@ function Json({ title, value }: { title: string; value: unknown }) {
   );
 }
 
-function routeCells(r: RouteResult | undefined, field: "distance_m" | "time_s") {
-  if (!r || r.status !== "OK") return "—";
-  return field === "distance_m" ? km(r.distance_m) : minutes(r.time_s);
-}
-
 export function TelemetryCard({
   summary,
   comparison,
   packBytes,
   packSource,
   loadMs,
-  dCritM,
+  network,
 }: {
   summary: FieldSummary | null;
   comparison: RouteComparison | null;
   packBytes: number;
   packSource: PackSource | null;
   loadMs: number;
-  dCritM: number;
+  network: Badge;
 }) {
   const fieldMs = summary?.computeMs ?? 0;
   const routeMs = comparison?.computeMs ?? 0;
   const total = fieldMs + routeMs;
   const n = comparison?.naive;
   const a = comparison?.aware;
-  const both = n?.status === "OK" && a?.status === "OK";
   return (
-    <div className="space-y-3 p-4">
+    <section className="space-y-3 px-5 py-4">
       <div>
-        <h2 className="text-sm font-semibold text-slate-100">
-          SDK Telemetry &amp; B2B Integration Preview
-        </h2>
-        <p className="text-[11px] text-slate-500">
+        <h2 className="text-xl leading-tight">SDK Telemetry &amp; B2B Integration Preview</h2>
+        <p className="mt-1 text-sm text-ink-muted">
           Wszystkie liczby z bieżącego wywołania SDK na tym urządzeniu.
         </p>
       </div>
 
-      <div className="rounded border border-slate-800 bg-slate-900/50 p-2.5">
+      <div className={`${card} p-4 text-sm`}>
         <Row
-          k="predictFloodField()"
+          k="computeMs · predictFloodField()"
           v={summary ? ms(fieldMs) : "—"}
           sub={summary ? `${num(summary.cells)} komórek` : undefined}
         />
         <Row
-          k="compareWithNaiveAStar()"
+          k="routeMs · compareWithNaiveAStar()"
           v={comparison ? ms(routeMs) : "—"}
           sub={
             comparison
@@ -90,7 +88,7 @@ export function TelemetryCard({
           k="Razem / budżet"
           v={
             summary ? (
-              <span className={total <= BUDGET_MS ? "text-emerald-300" : "text-amber-300"}>
+              <span className={total <= BUDGET_MS ? undefined : "font-medium text-caution"}>
                 {ms(total)} / {BUDGET_MS} ms
               </span>
             ) : (
@@ -98,6 +96,8 @@ export function TelemetryCard({
             )
           }
         />
+        <div className="my-2 border-t border-line" />
+        <Row k="Sieć" v={network.label} />
         <Row
           k="RegionPack"
           v={packSource ? kb(packBytes) : "—"}
@@ -112,60 +112,7 @@ export function TelemetryCard({
         )}
       </div>
 
-      <div className="rounded border border-slate-800 bg-slate-900/50 p-2.5">
-        <div className="mb-1 grid grid-cols-[1fr_auto_auto] gap-x-3 text-[11px] text-slate-500">
-          <span />
-          <span className="w-20 text-right">dystans</span>
-          <span className="w-16 text-right">czas</span>
-        </div>
-        {(
-          [
-            ["Baseline Shortest A*", n, "text-red-300"],
-            ["Flood-Aware A*", a, "text-emerald-300"],
-          ] as const
-        ).map(([label, r, cls]) => (
-          <div
-            key={label}
-            className="grid grid-cols-[1fr_auto_auto] gap-x-3 py-0.5 text-xs tabular-nums"
-          >
-            <span className={`whitespace-nowrap ${cls}`}>
-              {label}
-              {r && r.status !== "OK" && (
-                <span className="block font-mono text-[10px] text-amber-300">{r.status}</span>
-              )}
-            </span>
-            <span className="w-20 text-right text-slate-100">{routeCells(r, "distance_m")}</span>
-            <span className="w-16 text-right text-slate-100">{routeCells(r, "time_s")}</span>
-          </div>
-        ))}
-        {comparison && (
-          <div className="mt-1.5 border-t border-slate-800 pt-1.5">
-            <Row
-              k="Δ dystans / czas"
-              v={
-                both
-                  ? `${signed(km(Math.abs(comparison.extraDistanceM)), comparison.extraDistanceM)} / ${signed(minutes(Math.abs(comparison.extraTimeS)), comparison.extraTimeS)}`
-                  : "—"
-              }
-            />
-            <Row
-              k="Ominięte mokre odcinki"
-              v={`${num(comparison.avoidedWetM, 0)} m`}
-              sub={`d_crit ${num(dCritM * 100, 0)} cm`}
-            />
-            <Row
-              k="Baseline: CAUTION / BLOCKED"
-              v={n?.status === "OK" ? `${num(n.caution_m, 0)} / ${num(n.blocked_m, 0)} m` : "—"}
-            />
-            <Row
-              k="Flood-aware: CAUTION"
-              v={a?.status === "OK" ? `${num(a.caution_m, 0)} m` : "—"}
-            />
-          </div>
-        )}
-      </div>
-
-      <div className="space-y-1.5">
+      <div className="space-y-2">
         {summary && <Json title="predictFloodField() → summary" value={summary} />}
         {a && <Json title="routeFloodAwareAStar() → RouteResult" value={a} />}
         {comparison && (
@@ -186,11 +133,9 @@ export function TelemetryCard({
             }}
           />
         )}
-        <details className="rounded border border-slate-800">
-          <summary className="cursor-pointer px-2 py-1 font-mono text-[11px] text-slate-300 select-none">
-            Integracja (TypeScript)
-          </summary>
-          <pre className="overflow-auto border-t border-slate-800 bg-slate-950 p-2 font-mono text-[10.5px] leading-snug text-slate-300">{`import { FloodEngine } from "@/sdk";
+        <details className={disclosure}>
+          <summary className={disclosureSummary}>Integracja (TypeScript)</summary>
+          <pre className={code}>{`import { FloodEngine } from "@/sdk";
 
 const engine = await FloodEngine.load("nysa-2024"); // offline-cached
 const input = { stage_cm: 420, rate_cm_h: 5, horizon_h: 2 };
@@ -201,6 +146,6 @@ const cmp = engine.compare(input, {
 if (cmp.aware.status === "NO_SAFE_ROUTE") holdDispatch();`}</pre>
         </details>
       </div>
-    </div>
+    </section>
   );
 }

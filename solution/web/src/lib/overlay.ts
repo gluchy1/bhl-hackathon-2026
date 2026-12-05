@@ -19,15 +19,52 @@ export interface LayerDef {
 
 type Rgba = readonly [number, number, number, number];
 
+// Map colours mirror the @theme tokens in index.css (canvas cannot read Tailwind utilities).
 export const COLORS = {
-  p10: [30, 64, 175, 225] as Rgba, // dark blue: wet even in the optimistic quantile
-  p50: [34, 211, 238, 165] as Rgba, // cyan: median forecast
-  p90: [245, 158, 11, 85] as Rgba, // amber, semi-transparent: pessimistic envelope
-  isok: [167, 139, 250, 120] as Rgba,
-  ems: [236, 72, 153, 170] as Rgba,
-  emsAoi: [148, 163, 184, 28] as Rgba,
-  gfm: [56, 189, 248, 170] as Rgba,
+  p10: [8, 81, 156, 220] as Rgba, // water-p10 #08519c: wet even in the narrowest extent
+  p50: [66, 146, 198, 205] as Rgba, // water-p50 #4292c6: median forecast
+  p90: [158, 202, 225, 255] as Rgba, // water-p90 #9ecae1: uncertainty band, drawn hatched
+  isok: [106, 81, 163, 120] as Rgba, // #6a51a3
+  ems: [197, 27, 125, 165] as Rgba, // #c51b7d
+  emsAoi: [0, 0, 0, 18] as Rgba,
+  gfm: [33, 113, 181, 165] as Rgba, // #2171b5
 } as const;
+
+export function rgba(c: Rgba): string {
+  return `rgba(${c[0]}, ${c[1]}, ${c[2]}, ${(c[3] / 255).toFixed(3)})`;
+}
+
+/** Base map: light and quiet, so water, routes and statuses carry the colour. */
+export const MAP = {
+  outside: "#e6e6df",
+  land: "#fbfbf8",
+  road: "rgba(0, 0, 0, 0.26)",
+  river: "#2171b5",
+  dyke: "#756bb1",
+  bridge: "#3f007d",
+  casing: "#ffffff",
+  ink: "#000000",
+} as const;
+
+export interface LineStyle {
+  color: string;
+  /** stroke width in screen px */
+  width: number;
+  /** dash pattern in screen px; empty = solid */
+  dash: readonly number[];
+  cap: "butt" | "round";
+}
+
+/** Route lines (frontend-design.md#mapa-i-statusy); every route gets a white casing. */
+export const ROUTE_STYLES = {
+  clear: { color: "#000000", width: 4, dash: [], cap: "round" },
+  caution: { color: "#8a5700", width: 4, dash: [12, 6], cap: "butt" },
+  blocked: { color: "#a31b1b", width: 4, dash: [4, 4], cap: "butt" },
+  baseline: { color: "#595959", width: 3.5, dash: [0.1, 7], cap: "round" },
+} as const satisfies Record<string, LineStyle>;
+
+/** White halo added on each side of a route line, in screen px. */
+export const CASING_PX = 2.5;
 
 export function layerDefs(pack: RegionPack | null): LayerDef[] {
   const has = (name: string) => pack !== null && pack.arrays[name] !== undefined;
@@ -70,15 +107,18 @@ function put(px: Uint8ClampedArray, i: number, c: Rgba): void {
 
 /**
  * Paint one overlay layer into RGBA pixels at grid resolution (row 0 = north, like the pack).
- * Returns the number of painted cells.
+ * With `band`, forecast cells wet only in P90 go there instead (the map draws that buffer
+ * hatched). Returns the number of painted cells.
  */
 export function paintLayer(
   px: Uint8ClampedArray,
   layer: LayerId,
   pack: RegionPack,
   field: FloodField | null,
+  band?: Uint8ClampedArray,
 ): number {
   px.fill(0);
+  band?.fill(0);
   const n = pack.width * pack.height;
   let painted = 0;
   if (layer === "forecast") {
@@ -87,7 +127,9 @@ export function paintLayer(
     for (let i = 0; i < n; i++) {
       if (d90[i] <= 0) continue;
       painted++;
-      put(px, i, d10[i] > 0 ? COLORS.p10 : d50[i] > 0 ? COLORS.p50 : COLORS.p90);
+      if (d10[i] > 0) put(px, i, COLORS.p10);
+      else if (d50[i] > 0) put(px, i, COLORS.p50);
+      else put(band ?? px, i, COLORS.p90);
     }
     return painted;
   }

@@ -11,11 +11,14 @@ import {
 import {
   BLOCKED,
   CAUTION,
+  CLEAR,
   cellOf,
   type FloodField,
   type LonLat,
   type RegionPack,
   type RouteComparison,
+  type RouteResult,
+  type Zone,
 } from "@/sdk";
 import {
   fitView,
@@ -29,7 +32,14 @@ import {
   type WorldLines,
 } from "@/lib/geo";
 import { num } from "@/lib/format";
-import { paintLayer, type LayerId } from "@/lib/overlay";
+import {
+  CASING_PX,
+  MAP,
+  ROUTE_STYLES,
+  paintLayer,
+  type LayerId,
+  type LineStyle,
+} from "@/lib/overlay";
 import type { PickMode } from "./ControlPanel";
 
 interface Props {
@@ -58,23 +68,42 @@ interface Paths {
   dykes: Path2D;
 }
 
-interface RoutePaths {
-  naive: Path2D | null;
-  naiveBlocked: Path2D | null;
-  naiveCaution: Path2D | null;
-  aware: Path2D | null;
-  awareCaution: Path2D | null;
+/** Continuous runs of route edges in world coordinates (interleaved x, y), plus their path. */
+interface Stroke {
+  path: Path2D;
+  lines: number[][];
 }
 
+interface RouteStrokes {
+  naive: Stroke | null;
+  naiveCaution: Stroke | null;
+  naiveBlocked: Stroke | null;
+  aware: Stroke | null;
+  awareClear: Stroke | null;
+  awareCaution: Stroke | null;
+  awareBlocked: Stroke | null;
+}
+
+interface Grid {
+  canvas: HTMLCanvasElement;
+  ctx: CanvasRenderingContext2D;
+  image: ImageData;
+}
+
+const FONT = `"Manrope Variable", ui-sans-serif, system-ui, sans-serif`;
+
 const POI_COLORS: Record<string, string> = {
-  hospital: "#f472b6",
-  clinic: "#f9a8d4",
-  fire_station: "#fb923c",
-  police: "#93c5fd",
-  school: "#fde68a",
-  townhall: "#cbd5e1",
-  fuel: "#a3a3a3",
+  hospital: "#c51b7d",
+  clinic: "#de77ae",
+  fire_station: "#d94801",
+  police: "#2171b5",
+  school: "#a6761d",
+  townhall: "#525252",
+  fuel: "#737373",
 };
+
+/** Screen-px spacing of the ✕ marks along BLOCKED runs. */
+const CROSS_SPACING = 56;
 
 function addLine(path: Path2D, lines: WorldLines, i: number): void {
   const a = lines.off[i];
@@ -92,29 +121,87 @@ function linesPath(lines: WorldLines | null, filter?: (i: number) => boolean): P
   return path;
 }
 
-function edgePath(
+function edgeCoords(pack: RegionPack, roads: WorldLines | null, e: number): ArrayLike<number> {
+  if (roads && roads.off[e + 1] - roads.off[e] >= 2) {
+    return roads.xy.subarray(2 * roads.off[e], 2 * roads.off[e + 1]);
+  }
+  const g = pack.graph;
+  return [
+    ...toWorld(pack, g.lon[g.u[e]], g.lat[g.u[e]]),
+    ...toWorld(pack, g.lon[g.v[e]], g.lat[g.v[e]]),
+  ];
+}
+
+/**
+ * Consecutive route edges whose zone passes `keep`, joined into continuous polylines (each edge
+ * oriented from its start node) so dash patterns run along the route instead of restarting per edge.
+ */
+function routeStroke(
   pack: RegionPack,
   roads: WorldLines | null,
-  edges: number[],
-  keep?: (k: number) => boolean,
-): Path2D | null {
-  if (!edges.length) return null;
-  const path = new Path2D();
-  let any = false;
-  edges.forEach((e, k) => {
-    if (keep && !keep(k)) return;
-    any = true;
-    if (roads && roads.off[e + 1] - roads.off[e] >= 2) {
-      addLine(path, roads, e);
-    } else {
-      const g = pack.graph;
-      const [x1, y1] = toWorld(pack, g.lon[g.u[e]], g.lat[g.u[e]]);
-      const [x2, y2] = toWorld(pack, g.lon[g.v[e]], g.lat[g.v[e]]);
-      path.moveTo(x1, y1);
-      path.lineTo(x2, y2);
+  r: RouteResult | undefined,
+  keep: (z: Zone) => boolean = () => true,
+): Stroke | null {
+  if (!r || r.status !== "OK" || !r.edges.length) return null;
+  const g = pack.graph;
+  const lines: number[][] = [];
+  let cur: number[] | null = null;
+  r.edges.forEach((e, k) => {
+    if (!keep(r.zones[k])) {
+      cur = null;
+      return;
+    }
+    const xy = edgeCoords(pack, roads, e);
+    const m = xy.length / 2;
+    const from = r.nodes[k];
+    let reverse = false;
+    if (from !== undefined) {
+      const [sx, sy] = toWorld(pack, g.lon[from], g.lat[from]);
+      const dFirst = (xy[0] - sx) ** 2 + (xy[1] - sy) ** 2;
+      const dLast = (xy[2 * m - 2] - sx) ** 2 + (xy[2 * m - 1] - sy) ** 2;
+      reverse = dLast < dFirst;
+    }
+    if (!cur) {
+      cur = [];
+      lines.push(cur);
+    }
+    for (let i = 0; i < m; i++) {
+      const j = reverse ? m - 1 - i : i;
+      if (i === 0 && cur.length) continue; // shared node with the previous edge
+      cur.push(xy[2 * j], xy[2 * j + 1]);
     }
   });
-  return any ? path : null;
+  if (!lines.length) return null;
+  const path = new Path2D();
+  for (const line of lines) {
+    path.moveTo(line[0], line[1]);
+    for (let i = 2; i < line.length; i += 2) path.lineTo(line[i], line[i + 1]);
+  }
+  return { path, lines };
+}
+
+/** Diagonal hatch tile (opaque stripes on transparent), used as a mask. */
+function hatchPattern(
+  ctx: CanvasRenderingContext2D,
+  dpr: number,
+  period: number,
+  width: number,
+): CanvasPattern | null {
+  const size = Math.max(2, Math.round(period * dpr));
+  const tile = document.createElement("canvas");
+  tile.width = size;
+  tile.height = size;
+  const t = tile.getContext("2d");
+  if (!t) return null;
+  t.strokeStyle = "#000";
+  t.lineWidth = width * dpr;
+  t.beginPath();
+  for (const o of [-size, 0, size]) {
+    t.moveTo(o, size);
+    t.lineTo(o + size, 0);
+  }
+  t.stroke();
+  return ctx.createPattern(tile, "repeat");
 }
 
 export function MapView({
@@ -133,19 +220,21 @@ export function MapView({
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const hoverRef = useRef<HTMLDivElement>(null);
   const scaleRef = useRef<HTMLDivElement>(null);
-  const overlayRef = useRef<{
+  const overlayRef = useRef<{ solid: Grid; band: Grid } | null>(null);
+  const scratchRef = useRef<{
     canvas: HTMLCanvasElement;
     ctx: CanvasRenderingContext2D;
-    image: ImageData;
+    band: CanvasPattern | null;
+    dense: CanvasPattern | null;
   } | null>(null);
   const viewRef = useRef<View | null>(null);
   const sizeRef = useRef({ w: 0, h: 0, dpr: 1 });
   const pathsRef = useRef<Paths | null>(null);
-  const routePathsRef = useRef<RoutePaths | null>(null);
+  const routeRef = useRef<RouteStrokes | null>(null);
   const frameRef = useRef(0);
-  const props = useRef({ pack, field, showPois, start, goal, pickMode, onPick });
+  const props = useRef({ pack, field, layer, showPois, start, goal, pickMode, onPick });
   useLayoutEffect(() => {
-    props.current = { pack, field, showPois, start, goal, pickMode, onPick };
+    props.current = { pack, field, layer, showPois, start, goal, pickMode, onPick };
   });
 
   const geometry = useMemo<Geometry>(
@@ -163,75 +252,125 @@ export function MapView({
     const ctx = canvas?.getContext("2d");
     const view = viewRef.current;
     if (!canvas || !ctx || !view) return;
-    const { pack: pk, showPois: pois, start: s, goal: g } = props.current;
+    const { pack: pk, field: f, layer: ly, showPois: pois, start: s, goal: g } = props.current;
     const { w, h, dpr } = sizeRef.current;
     const k = view.scale;
     const ext = packExtent(pk);
+    const world = (c: CanvasRenderingContext2D) =>
+      c.setTransform(dpr * k, 0, 0, dpr * k, -view.x0 * k * dpr, -view.y0 * k * dpr);
 
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.fillStyle = "#070a0e";
+    ctx.fillStyle = MAP.outside;
     ctx.fillRect(0, 0, w, h);
 
-    // World space.
-    ctx.setTransform(dpr * k, 0, 0, dpr * k, -view.x0 * k * dpr, -view.y0 * k * dpr);
-    ctx.fillStyle = "#0e141b";
+    // World space: land, water (P90 band and UNCERTAIN forecasts hatched), base vectors.
+    world(ctx);
+    ctx.fillStyle = MAP.land;
     ctx.fillRect(0, 0, ext.width, ext.height);
     const overlay = overlayRef.current;
     if (overlay) {
+      let scratch = scratchRef.current;
+      if (
+        !scratch ||
+        scratch.canvas.width !== canvas.width ||
+        scratch.canvas.height !== canvas.height
+      ) {
+        const c = document.createElement("canvas");
+        c.width = canvas.width;
+        c.height = canvas.height;
+        const cx = c.getContext("2d");
+        scratch = cx
+          ? {
+              canvas: c,
+              ctx: cx,
+              band: hatchPattern(cx, dpr, 7, 2.6),
+              dense: hatchPattern(cx, dpr, 5, 2.6),
+            }
+          : null;
+        scratchRef.current = scratch;
+      }
+      const hatched = (src: HTMLCanvasElement, pattern: CanvasPattern | null) => {
+        if (!scratch || !pattern) {
+          ctx.drawImage(src, 0, 0, ext.width, ext.height);
+          return;
+        }
+        const sc = scratch.ctx;
+        const { width: W, height: H } = scratch.canvas;
+        sc.globalCompositeOperation = "source-over";
+        sc.setTransform(1, 0, 0, 1, 0, 0);
+        sc.clearRect(0, 0, W, H);
+        sc.imageSmoothingEnabled = false;
+        world(sc);
+        sc.drawImage(src, 0, 0, ext.width, ext.height);
+        sc.setTransform(1, 0, 0, 1, 0, 0);
+        sc.globalCompositeOperation = "destination-in";
+        sc.fillStyle = pattern;
+        sc.fillRect(0, 0, W, H);
+        sc.globalCompositeOperation = "source-over";
+        ctx.save();
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.drawImage(scratch.canvas, 0, 0);
+        ctx.restore();
+      };
       ctx.imageSmoothingEnabled = false;
-      ctx.drawImage(overlay.canvas, 0, 0, ext.width, ext.height);
+      if (ly === "forecast" && f?.status === "UNCERTAIN") {
+        hatched(overlay.solid.canvas, scratch?.dense ?? null);
+      } else {
+        ctx.drawImage(overlay.solid.canvas, 0, 0, ext.width, ext.height);
+      }
+      if (ly === "forecast") hatched(overlay.band.canvas, scratch?.band ?? null);
     }
     const paths = pathsRef.current;
     ctx.lineCap = "round";
     ctx.lineJoin = "round";
+    ctx.setLineDash([]);
     if (paths) {
-      ctx.strokeStyle = "rgba(56,189,248,0.75)";
+      ctx.strokeStyle = MAP.river;
       ctx.lineWidth = 1.6 / k;
       ctx.stroke(paths.rivers);
-      ctx.strokeStyle = "rgba(161,98,7,0.95)";
+      ctx.strokeStyle = MAP.dyke;
       ctx.lineWidth = 2.2 / k;
-      ctx.setLineDash([5 / k, 3 / k]);
       ctx.stroke(paths.dykes);
-      ctx.setLineDash([]);
-      ctx.strokeStyle = "rgba(148,163,184,0.55)";
+      ctx.strokeStyle = MAP.road;
       ctx.lineWidth = Math.max(0.8, Math.min(2, k * 8)) / k;
       ctx.stroke(paths.roads);
-      ctx.strokeStyle = "rgba(216,180,254,0.95)";
-      ctx.lineWidth = 3 / k;
+      ctx.strokeStyle = MAP.bridge;
+      ctx.lineWidth = 3.5 / k;
       ctx.stroke(paths.bridges);
     }
-    const rp = routePathsRef.current;
-    if (rp) {
-      if (rp.naiveCaution) {
-        ctx.strokeStyle = "rgba(245,158,11,0.45)";
-        ctx.lineWidth = 9 / k;
-        ctx.stroke(rp.naiveCaution);
-      }
-      if (rp.naiveBlocked) {
-        ctx.strokeStyle = "rgba(239,68,68,0.5)";
-        ctx.lineWidth = 10 / k;
-        ctx.stroke(rp.naiveBlocked);
-      }
-      if (rp.naive) {
-        ctx.strokeStyle = "#f87171";
-        ctx.lineWidth = 3 / k;
-        ctx.setLineDash([9 / k, 6 / k]);
-        ctx.stroke(rp.naive);
-        ctx.setLineDash([]);
-      }
-      if (rp.awareCaution) {
-        ctx.strokeStyle = "rgba(245,158,11,0.55)";
-        ctx.lineWidth = 8 / k;
-        ctx.stroke(rp.awareCaution);
-      }
-      if (rp.aware) {
-        ctx.strokeStyle = "#020617";
-        ctx.lineWidth = 6 / k;
-        ctx.stroke(rp.aware);
-        ctx.strokeStyle = "#4ade80";
-        ctx.lineWidth = 3.5 / k;
-        ctx.stroke(rp.aware);
-      }
+
+    // Routes: white casing, then the zone style (CLEAR solid black, CAUTION long dashes,
+    // BLOCKED short dashes + ✕, baseline dotted grey).
+    const casing = (st: Stroke | null, style: LineStyle) => {
+      if (!st) return;
+      ctx.setLineDash([]);
+      ctx.lineCap = "round";
+      ctx.strokeStyle = MAP.casing;
+      ctx.lineWidth = (style.width + 2 * CASING_PX) / k;
+      ctx.stroke(st.path);
+    };
+    const line = (st: Stroke | null, style: LineStyle) => {
+      if (!st) return;
+      ctx.lineCap = style.cap;
+      ctx.setLineDash(style.dash.map((d) => d / k));
+      ctx.strokeStyle = style.color;
+      ctx.lineWidth = style.width / k;
+      ctx.stroke(st.path);
+      ctx.setLineDash([]);
+      ctx.lineCap = "round";
+    };
+    const rt = routeRef.current;
+    if (rt) {
+      casing(rt.naive, ROUTE_STYLES.baseline);
+      line(rt.naive, ROUTE_STYLES.baseline);
+      casing(rt.naiveCaution, ROUTE_STYLES.caution);
+      line(rt.naiveCaution, ROUTE_STYLES.caution);
+      casing(rt.naiveBlocked, ROUTE_STYLES.blocked);
+      line(rt.naiveBlocked, ROUTE_STYLES.blocked);
+      casing(rt.aware, ROUTE_STYLES.clear);
+      line(rt.awareClear, ROUTE_STYLES.clear);
+      line(rt.awareCaution, ROUTE_STYLES.caution);
+      line(rt.awareBlocked, ROUTE_STYLES.blocked);
     }
 
     // Screen space.
@@ -240,21 +379,75 @@ export function MapView({
       const [x, y] = toWorld(pk, lon, lat);
       return [(x - view.x0) * k, (y - view.y0) * k];
     };
+    const cross = (x: number, y: number) => {
+      if (x < -8 || y < -8 || x > w + 8 || y > h + 8) return;
+      ctx.fillStyle = MAP.casing;
+      ctx.beginPath();
+      ctx.arc(x, y, 7, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = ROUTE_STYLES.blocked.color;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(x - 3.5, y - 3.5);
+      ctx.lineTo(x + 3.5, y + 3.5);
+      ctx.moveTo(x + 3.5, y - 3.5);
+      ctx.lineTo(x - 3.5, y + 3.5);
+      ctx.stroke();
+    };
+    for (const st of [rt?.naiveBlocked, rt?.awareBlocked]) {
+      for (const wl of st?.lines ?? []) {
+        const pts: [number, number][] = [];
+        for (let i = 0; i < wl.length; i += 2) {
+          pts.push([(wl[i] - view.x0) * k, (wl[i + 1] - view.y0) * k]);
+        }
+        let total = 0;
+        for (let i = 1; i < pts.length; i++) {
+          total += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
+        }
+        const count = Math.max(1, Math.floor(total / CROSS_SPACING));
+        const step = total / count;
+        let target = step / 2;
+        let walked = 0;
+        for (let i = 1; i < pts.length && target <= total; i++) {
+          const [x0, y0] = pts[i - 1];
+          const [x1, y1] = pts[i];
+          const seg = Math.hypot(x1 - x0, y1 - y0);
+          while (seg > 0 && target <= walked + seg) {
+            const t = (target - walked) / seg;
+            cross(x0 + (x1 - x0) * t, y0 + (y1 - y0) * t);
+            target += step;
+          }
+          walked += seg;
+        }
+        if (pts.length === 1 || total === 0) cross(pts[0][0], pts[0][1]);
+      }
+    }
     if (pois && pk.meta.pois && k > 0.03) {
+      ctx.strokeStyle = MAP.casing;
+      ctx.lineWidth = 1;
       for (const p of pk.meta.pois) {
         const [x, y] = scr(p.lon, p.lat);
         if (x < -5 || y < -5 || x > w + 5 || y > h + 5) continue;
-        ctx.fillStyle = POI_COLORS[p.kind] ?? "#e2e8f0";
+        ctx.fillStyle = POI_COLORS[p.kind] ?? MAP.ink;
         ctx.beginPath();
-        ctx.arc(x, y, 2.5, 0, Math.PI * 2);
+        ctx.arc(x, y, 3, 0, Math.PI * 2);
         ctx.fill();
+        ctx.stroke();
       }
     }
+    const label = (text: string, x: number, y: number) => {
+      ctx.lineJoin = "round";
+      ctx.strokeStyle = MAP.casing;
+      ctx.lineWidth = 3.5;
+      ctx.strokeText(text, x, y);
+      ctx.fillStyle = MAP.ink;
+      ctx.fillText(text, x, y);
+    };
     const gauge = pk.meta.gauge;
     if (typeof gauge.lon === "number" && typeof gauge.lat === "number") {
       const [x, y] = scr(gauge.lon, gauge.lat);
-      ctx.fillStyle = "#e2e8f0";
-      ctx.strokeStyle = "#020617";
+      ctx.fillStyle = MAP.ink;
+      ctx.strokeStyle = MAP.casing;
       ctx.lineWidth = 2;
       ctx.beginPath();
       ctx.moveTo(x, y - 8);
@@ -263,42 +456,49 @@ export function MapView({
       ctx.closePath();
       ctx.stroke();
       ctx.fill();
-      ctx.font = "11px ui-sans-serif, system-ui, sans-serif";
-      ctx.fillText(`wodowskaz ${gauge.station ?? ""}`, x + 9, y + 4);
+      ctx.font = `600 12px ${FONT}`;
+      label(`wodowskaz ${gauge.station ?? ""}`, x + 10, y + 4);
     }
-    const marker = (p: LonLat, label: string, color: string) => {
+    const marker = (p: LonLat, text: string, fill: string, ink: string) => {
       const [x, y] = scr(p[0], p[1]);
-      ctx.fillStyle = color;
-      ctx.strokeStyle = "#020617";
+      ctx.fillStyle = fill;
+      ctx.strokeStyle = ink;
       ctx.lineWidth = 2;
       ctx.beginPath();
-      ctx.arc(x, y, 8, 0, Math.PI * 2);
+      ctx.arc(x, y, 9, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
-      ctx.fillStyle = "#020617";
-      ctx.font = "bold 10px ui-sans-serif, system-ui, sans-serif";
+      ctx.fillStyle = ink;
+      ctx.font = `700 11px ${FONT}`;
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
-      ctx.fillText(label, x, y + 0.5);
+      ctx.fillText(text, x, y + 0.5);
       ctx.textAlign = "start";
       ctx.textBaseline = "alphabetic";
     };
-    if (s) marker(s, "S", "#e2e8f0");
-    if (g) marker(g, "C", "#facc15");
+    if (s) marker(s, "S", MAP.casing, MAP.ink);
+    if (g) marker(g, "C", MAP.ink, MAP.casing);
 
     // Scale bar.
     const len = niceLength(110 / k);
     const px = len * k;
-    ctx.strokeStyle = "#cbd5e1";
+    const bar = () => {
+      ctx.beginPath();
+      ctx.moveTo(14, h - 16);
+      ctx.lineTo(14 + px, h - 16);
+      ctx.moveTo(14, h - 21);
+      ctx.lineTo(14, h - 11);
+      ctx.moveTo(14 + px, h - 21);
+      ctx.lineTo(14 + px, h - 11);
+      ctx.stroke();
+    };
+    ctx.lineCap = "round";
+    ctx.strokeStyle = MAP.casing;
+    ctx.lineWidth = 4;
+    bar();
+    ctx.strokeStyle = MAP.ink;
     ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.moveTo(14, h - 16);
-    ctx.lineTo(14 + px, h - 16);
-    ctx.moveTo(14, h - 21);
-    ctx.lineTo(14, h - 11);
-    ctx.moveTo(14 + px, h - 21);
-    ctx.lineTo(14 + px, h - 11);
-    ctx.stroke();
+    bar();
     if (scaleRef.current)
       scaleRef.current.textContent = len >= 1000 ? `${num(len / 1000, 0)} km` : `${num(len, 0)} m`;
   }, []);
@@ -324,13 +524,16 @@ export function MapView({
         dykes: linesPath(geometry.dykes),
       };
     }
-    const canvas = document.createElement("canvas");
-    canvas.width = pack.width;
-    canvas.height = pack.height;
-    const ctx = canvas.getContext("2d");
-    overlayRef.current = ctx
-      ? { canvas, ctx, image: ctx.createImageData(pack.width, pack.height) }
-      : null;
+    const grid = (): Grid | null => {
+      const canvas = document.createElement("canvas");
+      canvas.width = pack.width;
+      canvas.height = pack.height;
+      const ctx = canvas.getContext("2d");
+      return ctx ? { canvas, ctx, image: ctx.createImageData(pack.width, pack.height) } : null;
+    };
+    const solid = grid();
+    const band = grid();
+    overlayRef.current = solid && band ? { solid, band } : null;
     viewRef.current = null;
     fit();
   }, [pack, geometry, fit]);
@@ -339,8 +542,9 @@ export function MapView({
   useEffect(() => {
     const ov = overlayRef.current;
     if (!ov) return;
-    paintLayer(ov.image.data, layer, pack, field);
-    ov.ctx.putImageData(ov.image, 0, 0);
+    paintLayer(ov.solid.image.data, layer, pack, field, ov.band.image.data);
+    ov.solid.ctx.putImageData(ov.solid.image, 0, 0);
+    ov.band.ctx.putImageData(ov.band.image, 0, 0);
     requestDraw();
   }, [pack, field, layer, requestDraw]);
 
@@ -350,18 +554,27 @@ export function MapView({
     const roads = geometry.roads;
     const n = comparison?.naive;
     const a = comparison?.aware;
-    routePathsRef.current = {
-      naive: n?.status === "OK" ? edgePath(pack, roads, n.edges) : null,
-      naiveBlocked:
-        n?.status === "OK" ? edgePath(pack, roads, n.edges, (k) => n.zones[k] === BLOCKED) : null,
-      naiveCaution:
-        n?.status === "OK" ? edgePath(pack, roads, n.edges, (k) => n.zones[k] === CAUTION) : null,
-      aware: a?.status === "OK" ? edgePath(pack, roads, a.edges) : null,
-      awareCaution:
-        a?.status === "OK" ? edgePath(pack, roads, a.edges, (k) => a.zones[k] === CAUTION) : null,
+    routeRef.current = {
+      naive: routeStroke(pack, roads, n),
+      naiveCaution: routeStroke(pack, roads, n, (z) => z === CAUTION),
+      naiveBlocked: routeStroke(pack, roads, n, (z) => z === BLOCKED),
+      aware: routeStroke(pack, roads, a),
+      awareClear: routeStroke(pack, roads, a, (z) => z === CLEAR),
+      awareCaution: routeStroke(pack, roads, a, (z) => z === CAUTION),
+      awareBlocked: routeStroke(pack, roads, a, (z) => z === BLOCKED),
     };
     requestDraw();
   }, [pack, geometry, comparison, requestDraw]);
+
+  // Canvas text uses Manrope; repaint once the bundled font is ready.
+  useEffect(() => {
+    if (!("fonts" in document)) return;
+    let live = true;
+    void document.fonts.ready.then(() => live && requestDraw());
+    return () => {
+      live = false;
+    };
+  }, [requestDraw]);
 
   useEffect(() => requestDraw(), [start, goal, showPois, requestDraw]);
 
@@ -440,7 +653,11 @@ export function MapView({
   };
 
   return (
-    <div ref={wrapRef} className="relative h-full min-h-0 w-full overflow-hidden bg-[#070a0e]">
+    <div
+      ref={wrapRef}
+      className="relative h-full min-h-0 w-full overflow-hidden"
+      style={{ background: MAP.outside }}
+    >
       <canvas
         ref={canvasRef}
         aria-label="Mapa paczki regionu"
@@ -480,18 +697,18 @@ export function MapView({
         onPointerCancel={() => (drag.current = null)}
       />
       <div className="pointer-events-none absolute inset-0">{children}</div>
-      <div className="absolute top-3 right-3 flex flex-col gap-1">
+      <div className="absolute top-3 right-3 flex flex-col gap-2">
         <MapButton icon={Plus} label="Przybliż" onClick={() => zoomBy(1.5)} />
         <MapButton icon={Minus} label="Oddal" onClick={() => zoomBy(1 / 1.5)} />
         <MapButton icon={Maximize2} label="Dopasuj do paczki" onClick={() => fit()} />
       </div>
       <div
-        className="pointer-events-none absolute bottom-[26px] left-[14px] font-mono text-[11px] text-slate-300"
+        className="pointer-events-none absolute bottom-[25px] left-[12px] rounded-sm bg-surface px-1 text-xs text-ink tabular-nums empty:hidden"
         ref={scaleRef}
       />
       <div
         ref={hoverRef}
-        className="pointer-events-none absolute right-3 bottom-2 rounded bg-slate-950/80 px-2 py-0.5 font-mono text-[11px] text-slate-300 tabular-nums"
+        className="pointer-events-none absolute right-3 bottom-3 rounded-control border border-line bg-surface px-3 py-1 text-xs text-ink tabular-nums empty:hidden"
       />
     </div>
   );
@@ -512,7 +729,7 @@ function MapButton({
       aria-label={label}
       title={label}
       onClick={onClick}
-      className="rounded border border-slate-700 bg-slate-900/90 p-1.5 text-slate-200 hover:bg-slate-800"
+      className="grid size-10 place-items-center rounded-control border border-control-border bg-surface text-ink transition-colors duration-150 hover:bg-page"
     >
       <Icon className="size-4" aria-hidden />
     </button>
