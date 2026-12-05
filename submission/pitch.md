@@ -20,14 +20,14 @@ Flagship narrative: **B2B2B Offline Flood Engine SDK + 3-zone A\*** ([decision](
 ### 3. Rozwiązanie w 1 zdaniu (`1:10–1:40`, Resilience)
 
 - **Visual:** `RegionPack < 5 MB` → `predictFloodField` → `routeFloodAwareAStar`, z plakietką „0 B network”.
-- **Script:** „Offline Flood Engine SDK: paczka regionu poniżej 5 MB z terenem (Copernicus DEM), strefami ISOK i siecią dróg. Na urządzeniu, w trybie samolotowym, liczy prognozę zalania P10/P50/P90 na 24 godziny i trasę A\* świadomą czasu dojazdu, w TBD(data.md: ms) milisekund.”
+- **Script:** „Offline Flood Engine SDK: paczka regionu poniżej 5 MB z terenem (Copernicus DEM), strefami ISOK i siecią dróg. Na urządzeniu, w trybie samolotowym, liczy prognozę zalania P10/P50/P90 na 24 godziny i trasę A\* świadomą czasu dojazdu, w mniej niż 10 milisekund na laptopie (pomiar w przeglądarce, offline).”
 
 ### 4. Live demo, 90 s (`1:40–3:10`, UX + Practicality)
 
 - **Setup:** `mise run preview`, DevTools offline, twarde odświeżenie: aplikacja działa dalej.
 - **Krok 1:** Paczka `Nysa 2024`, preset korytarza flotowego. Czerwona przerywana linia to zwykłe najkrótsze A\*: w hipotetycznym scenariuszu demo (T+2 h, preset `p1`) przejeżdża ok. 9,4 km odcinków oznaczonych CAUTION lub BLOCKED (liczba z karty telemetrii, nie z backtestu).
 - **Krok 2:** Suwak `+ΔH` i horyzont `T+6h`. Pole prognozy rośnie, a zielona trasa Flood-Aware A\* omija wodę kosztem czasu pokazanego na karcie telemetrii (demo, nie wynik backtestu).
-- **Krok 3:** Zmiana profilu `Osobowy 15 cm → Ciężarowy 45 cm`: ciężarówka może pojechać krócej. Przełącznik `Przerwanie wału` → `NO_SAFE_ROUTE`, czyli jawna odmowa zamiast zgadywania.
+- **Krok 3:** Przy `+ΔH 20 cm` zmiana profilu `Osobowy 15 cm → Ciężarowy 45 cm`: ta sama trasa, ale odcinków CAUTION ubywa z 1,48 km do 326 m. Przy `+ΔH 40 cm` → `NO_SAFE_ROUTE` (start lub cel odcięty), czyli jawna odmowa zamiast zgadywania (liczby z sandboxa, preset `p1`, T+0 h).
 - **Krok 4:** Warstwa porównawcza `Satelita EMSR756` (prawda z 2024) na prognozie SDK oraz `Warszawa Powiśle` bez historii powodzi, czyli ten sam silnik na nowym regionie.
 
 ### 5. Dowód (`3:10–3:50`, Innovation + Completeness)

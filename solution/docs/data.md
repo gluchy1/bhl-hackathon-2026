@@ -48,7 +48,7 @@ Method v1 (pre-registered; shipped). Pooled out-of-sample over both folds. n: ed
 
 - Fold → `nysa-2024` (fit on `krapkowice-2024`): k = 1.40, p_block = 0.325, p_warn = 0.163, weights = bias -3.62, dh +1.05, q10 +0.18, q1 +0.20, q02 +0.54, breach +1.00, slope +0.34, gfm +0.00; test stages (cm) asof_strict 316, asof_trend 316, proxy_live 537, sameday 595 (ref 164, warning 380, alarm 450).
 - Fold → `krapkowice-2024` (fit on `nysa-2024`): k = 1.55, p_block = 0.300, p_warn = 0.150, weights = bias -6.37, dh +0.87, q10 -0.08, q1 +1.62, q02 +1.53, breach +1.00, slope -0.80, gfm +0.00; test stages (cm) asof_strict 278, asof_trend 278, proxy_live 470, sameday 520 (ref 222, warning 340, alarm 450).
-- Python reference latency (this machine): field median 7 ms (numpy, full grid), route median 4.2 ms, p95 13.3 ms. Browser SDK latency is measured separately (see SDK telemetry).
+- Python reference latency (this machine): field median 6 ms (numpy, full grid), route median 4.1 ms, p95 13.6 ms. Browser SDK latency is measured separately (see SDK telemetry).
 
 Gates (primary regime, pooled):
 
@@ -125,5 +125,11 @@ Rows `[asof_strict]`, `[asof_trend]`, `[proxy_live]` and `[sameday]` above feed 
 
 ## Latency and size
 
-- Python reference (Apple Silicon laptop, numbers vary run to run; see the note under the run 1 table): full-grid field 7–8 ms (numpy), A\* median 4.2–4.5 ms, p95 13–15 ms per route. The browser SDK measures its own numbers in the telemetry card (invariant: field + A\* < 20 ms).
+- Python reference (Apple Silicon laptop, numbers vary run to run; see the note under the run 1 table): full-grid field 6–8 ms (numpy), A\* median 4.1–4.5 ms, p95 13–15 ms per route. The browser SDK measures its own numbers in the telemetry card (invariant: field + A\* < 20 ms).
+- Browser TS SDK (2026-12-06, production `vp preview` served offline by the Service Worker, headless Chrome 1440×900 on the same laptop):
+  - `predictFloodField`: Nysa 3.1–9.0 ms, Krapkowice 2.4–6.2 ms, Warszawa 0.5–1.7 ms.
+  - `compareWithNaiveAStar` (naive + aware): 0.3–2.4 ms.
+  - Worst total about 9.6 ms (budget 20 ms).
+  - Pack load + inflate + warm-up: 26–79 ms (telemetry card, same session).
+  - Python ↔ TS parity: `vp test` replays all golden vectors (6 synthetic cases + 11 real-pack cases); depths and probabilities are within tolerance, and route nodes, edges, zones and statuses are identical.
 - Pack sizes 0.81–2.27 MB (budget 5 MB, enforced in `engine.finalize` and `tests/test_engine.py`).
