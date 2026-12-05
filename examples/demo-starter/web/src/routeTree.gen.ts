@@ -10,11 +10,17 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AegisdispatchRouteImport } from './routes/aegisdispatch'
 import { Route as SampleRouteImport } from './routes/sample'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AegisdispatchRoute = AegisdispatchRouteImport.update({
+  id: '/aegisdispatch',
+  path: '/aegisdispatch',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SampleRoute = SampleRouteImport.update({
@@ -25,27 +31,31 @@ const SampleRoute = SampleRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/aegisdispatch': typeof AegisdispatchRoute
   '/sample': typeof SampleRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/aegisdispatch': typeof AegisdispatchRoute
   '/sample': typeof SampleRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/aegisdispatch': typeof AegisdispatchRoute
   '/sample': typeof SampleRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/sample'
+  fullPaths: '/' | '/aegisdispatch' | '/sample'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/sample'
-  id: '__root__' | '/' | '/sample'
+  to: '/' | '/aegisdispatch' | '/sample'
+  id: '__root__' | '/' | '/aegisdispatch' | '/sample'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AegisdispatchRoute: typeof AegisdispatchRoute
   SampleRoute: typeof SampleRoute
 }
 
@@ -56,6 +66,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/aegisdispatch': {
+      id: '/aegisdispatch'
+      path: '/aegisdispatch'
+      fullPath: '/aegisdispatch'
+      preLoaderRoute: typeof AegisdispatchRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/sample': {
@@ -70,6 +87,7 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AegisdispatchRoute: AegisdispatchRoute,
   SampleRoute: SampleRoute,
 }
 export const routeTree = rootRouteImport

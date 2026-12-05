@@ -4,6 +4,148 @@
  * BHL 2026 Demo Workbench API
  * OpenAPI spec version: 0.1.0
  */
+export type AegisDispatchJobState = typeof AegisDispatchJobState[keyof typeof AegisDispatchJobState];
+
+
+export const AegisDispatchJobState = {
+  queued: 'queued',
+  running: 'running',
+  done: 'done',
+  failed: 'failed',
+} as const;
+
+export type JobStepState = typeof JobStepState[keyof typeof JobStepState];
+
+
+export const JobStepState = {
+  pending: 'pending',
+  running: 'running',
+  done: 'done',
+  failed: 'failed',
+} as const;
+
+export interface JobStep {
+  key: string;
+  label: string;
+  state: JobStepState;
+}
+
+export type AegisDispatchRequestScenario = typeof AegisDispatchRequestScenario[keyof typeof AegisDispatchRequestScenario];
+
+
+export const AegisDispatchRequestScenario = {
+  flood: 'flood',
+  no_detour: 'no_detour',
+} as const;
+
+export interface AegisDispatchRequest {
+  scenario?: AegisDispatchRequestScenario;
+  /**
+     * @minimum 4
+     * @maximum 60
+     */
+  burst_reports?: number;
+}
+
+export interface DispatchNode {
+  id: string;
+  label: string;
+  lat: number;
+  lon: number;
+}
+
+export interface DispatchRoad {
+  id: number;
+  label: string;
+  start: string;
+  end: string;
+  seconds: number;
+  two_way?: boolean;
+}
+
+export interface DispatchMap {
+  nodes: DispatchNode[];
+  roads: DispatchRoad[];
+  origin: string;
+  hospital: string;
+  max_speed_mps: number;
+}
+
+export interface DispatchCluster {
+  road_id: number;
+  report_count: number;
+  unique_sources: number;
+  duplicates: number;
+  burst_sources: number;
+  field_verified: boolean;
+  score: number;
+  confirmed: boolean;
+}
+
+export interface DispatchRoute {
+  road_ids: number[];
+  nodes: string[];
+  seconds: number;
+}
+
+export type RoadUpdateAuthority = typeof RoadUpdateAuthority[keyof typeof RoadUpdateAuthority];
+
+
+export const RoadUpdateAuthority = {
+  NUMBER_0: 0,
+  NUMBER_1: 1,
+} as const;
+
+export interface RoadUpdate {
+  /**
+     * @minimum 1
+     * @maximum 255
+     */
+  road_id: number;
+  blocked: boolean;
+  authority: RoadUpdateAuthority;
+  /**
+     * @minimum 1
+     * @maximum 255
+     */
+  replica: number;
+  /**
+     * @minimum 1
+     * @maximum 65535
+     */
+  clock: number;
+}
+
+export interface CourierPacket {
+  hex: string;
+  base64url: string;
+  binary_bytes: number;
+  json_bytes: number;
+}
+
+export interface AegisDispatchResult {
+  map: DispatchMap;
+  reports_received: number;
+  clusters: DispatchCluster[];
+  initial_route: DispatchRoute;
+  dispatch_updates: RoadUpdate[];
+  dispatch_route: DispatchRoute | null;
+  receiver_updates: RoadUpdate[];
+  receiver_route: DispatchRoute | null;
+  merged_updates: RoadUpdate[];
+  merged_route: DispatchRoute | null;
+  courier: CourierPacket;
+}
+
+export interface AegisDispatchJob {
+  id: string;
+  state: AegisDispatchJobState;
+  steps: JobStep[];
+  error: string | null;
+  request: AegisDispatchRequest;
+  result?: AegisDispatchResult | null;
+}
+
 export type ValidationErrorCtx = { [key: string]: unknown };
 
 export interface ValidationError {
@@ -20,22 +162,6 @@ export interface HTTPValidationError {
 
 export interface Health {
   status: string;
-}
-
-export type JobStepState = typeof JobStepState[keyof typeof JobStepState];
-
-
-export const JobStepState = {
-  pending: 'pending',
-  running: 'running',
-  done: 'done',
-  failed: 'failed',
-} as const;
-
-export interface JobStep {
-  key: string;
-  label: string;
-  state: JobStepState;
 }
 
 export type SampleJobState = typeof SampleJobState[keyof typeof SampleJobState];

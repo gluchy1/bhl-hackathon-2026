@@ -26,6 +26,88 @@
         }
       }
     },
+    "/api/aegisdispatch-jobs": {
+      "post": {
+        "tags": [
+          "aegisdispatch"
+        ],
+        "summary": "Create Aegisdispatch Job",
+        "operationId": "createAegisdispatchJob",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AegisDispatchRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AegisDispatchJob"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/aegisdispatch-jobs/{job_id}": {
+      "get": {
+        "tags": [
+          "aegisdispatch"
+        ],
+        "summary": "Get Aegisdispatch Job",
+        "operationId": "getAegisdispatchJob",
+        "parameters": [
+          {
+            "name": "job_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Job Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AegisDispatchJob"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/sample-jobs": {
       "post": {
         "tags": [
@@ -112,6 +194,387 @@
   },
   "components": {
     "schemas": {
+      "AegisDispatchJob": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "queued",
+              "running",
+              "done",
+              "failed"
+            ],
+            "title": "State"
+          },
+          "steps": {
+            "items": {
+              "$ref": "#/components/schemas/JobStep"
+            },
+            "type": "array",
+            "title": "Steps"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          },
+          "request": {
+            "$ref": "#/components/schemas/AegisDispatchRequest"
+          },
+          "result": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AegisDispatchResult"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "state",
+          "steps",
+          "error",
+          "request"
+        ],
+        "title": "AegisDispatchJob"
+      },
+      "AegisDispatchRequest": {
+        "properties": {
+          "scenario": {
+            "type": "string",
+            "enum": [
+              "flood",
+              "no_detour"
+            ],
+            "title": "Scenario",
+            "default": "flood"
+          },
+          "burst_reports": {
+            "type": "integer",
+            "maximum": 60.0,
+            "minimum": 4.0,
+            "title": "Burst Reports",
+            "default": 24
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "AegisDispatchRequest"
+      },
+      "AegisDispatchResult": {
+        "properties": {
+          "map": {
+            "$ref": "#/components/schemas/DispatchMap"
+          },
+          "reports_received": {
+            "type": "integer",
+            "title": "Reports Received"
+          },
+          "clusters": {
+            "items": {
+              "$ref": "#/components/schemas/DispatchCluster"
+            },
+            "type": "array",
+            "title": "Clusters"
+          },
+          "initial_route": {
+            "$ref": "#/components/schemas/DispatchRoute"
+          },
+          "dispatch_updates": {
+            "items": {
+              "$ref": "#/components/schemas/RoadUpdate"
+            },
+            "type": "array",
+            "title": "Dispatch Updates"
+          },
+          "dispatch_route": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DispatchRoute"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "receiver_updates": {
+            "items": {
+              "$ref": "#/components/schemas/RoadUpdate"
+            },
+            "type": "array",
+            "title": "Receiver Updates"
+          },
+          "receiver_route": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DispatchRoute"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "merged_updates": {
+            "items": {
+              "$ref": "#/components/schemas/RoadUpdate"
+            },
+            "type": "array",
+            "title": "Merged Updates"
+          },
+          "merged_route": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DispatchRoute"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "courier": {
+            "$ref": "#/components/schemas/CourierPacket"
+          }
+        },
+        "type": "object",
+        "required": [
+          "map",
+          "reports_received",
+          "clusters",
+          "initial_route",
+          "dispatch_updates",
+          "dispatch_route",
+          "receiver_updates",
+          "receiver_route",
+          "merged_updates",
+          "merged_route",
+          "courier"
+        ],
+        "title": "AegisDispatchResult"
+      },
+      "CourierPacket": {
+        "properties": {
+          "hex": {
+            "type": "string",
+            "title": "Hex"
+          },
+          "base64url": {
+            "type": "string",
+            "title": "Base64Url"
+          },
+          "binary_bytes": {
+            "type": "integer",
+            "title": "Binary Bytes"
+          },
+          "json_bytes": {
+            "type": "integer",
+            "title": "Json Bytes"
+          }
+        },
+        "type": "object",
+        "required": [
+          "hex",
+          "base64url",
+          "binary_bytes",
+          "json_bytes"
+        ],
+        "title": "CourierPacket"
+      },
+      "DispatchCluster": {
+        "properties": {
+          "road_id": {
+            "type": "integer",
+            "title": "Road Id"
+          },
+          "report_count": {
+            "type": "integer",
+            "title": "Report Count"
+          },
+          "unique_sources": {
+            "type": "integer",
+            "title": "Unique Sources"
+          },
+          "duplicates": {
+            "type": "integer",
+            "title": "Duplicates"
+          },
+          "burst_sources": {
+            "type": "integer",
+            "title": "Burst Sources"
+          },
+          "field_verified": {
+            "type": "boolean",
+            "title": "Field Verified"
+          },
+          "score": {
+            "type": "integer",
+            "title": "Score"
+          },
+          "confirmed": {
+            "type": "boolean",
+            "title": "Confirmed"
+          }
+        },
+        "type": "object",
+        "required": [
+          "road_id",
+          "report_count",
+          "unique_sources",
+          "duplicates",
+          "burst_sources",
+          "field_verified",
+          "score",
+          "confirmed"
+        ],
+        "title": "DispatchCluster"
+      },
+      "DispatchMap": {
+        "properties": {
+          "nodes": {
+            "items": {
+              "$ref": "#/components/schemas/DispatchNode"
+            },
+            "type": "array",
+            "title": "Nodes"
+          },
+          "roads": {
+            "items": {
+              "$ref": "#/components/schemas/DispatchRoad"
+            },
+            "type": "array",
+            "title": "Roads"
+          },
+          "origin": {
+            "type": "string",
+            "title": "Origin"
+          },
+          "hospital": {
+            "type": "string",
+            "title": "Hospital"
+          },
+          "max_speed_mps": {
+            "type": "number",
+            "title": "Max Speed Mps"
+          }
+        },
+        "type": "object",
+        "required": [
+          "nodes",
+          "roads",
+          "origin",
+          "hospital",
+          "max_speed_mps"
+        ],
+        "title": "DispatchMap"
+      },
+      "DispatchNode": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "lat": {
+            "type": "number",
+            "title": "Lat"
+          },
+          "lon": {
+            "type": "number",
+            "title": "Lon"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "label",
+          "lat",
+          "lon"
+        ],
+        "title": "DispatchNode"
+      },
+      "DispatchRoad": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "start": {
+            "type": "string",
+            "title": "Start"
+          },
+          "end": {
+            "type": "string",
+            "title": "End"
+          },
+          "seconds": {
+            "type": "integer",
+            "title": "Seconds"
+          },
+          "two_way": {
+            "type": "boolean",
+            "title": "Two Way",
+            "default": true
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "label",
+          "start",
+          "end",
+          "seconds"
+        ],
+        "title": "DispatchRoad"
+      },
+      "DispatchRoute": {
+        "properties": {
+          "road_ids": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Road Ids"
+          },
+          "nodes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Nodes"
+          },
+          "seconds": {
+            "type": "integer",
+            "title": "Seconds"
+          }
+        },
+        "type": "object",
+        "required": [
+          "road_ids",
+          "nodes",
+          "seconds"
+        ],
+        "title": "DispatchRoute"
+      },
       "HTTPValidationError": {
         "properties": {
           "detail": {
@@ -166,6 +629,49 @@
           "state"
         ],
         "title": "JobStep"
+      },
+      "RoadUpdate": {
+        "properties": {
+          "road_id": {
+            "type": "integer",
+            "maximum": 255.0,
+            "minimum": 1.0,
+            "title": "Road Id"
+          },
+          "blocked": {
+            "type": "boolean",
+            "title": "Blocked"
+          },
+          "authority": {
+            "type": "integer",
+            "enum": [
+              0,
+              1
+            ],
+            "title": "Authority"
+          },
+          "replica": {
+            "type": "integer",
+            "maximum": 255.0,
+            "minimum": 1.0,
+            "title": "Replica"
+          },
+          "clock": {
+            "type": "integer",
+            "maximum": 65535.0,
+            "minimum": 1.0,
+            "title": "Clock"
+          }
+        },
+        "type": "object",
+        "required": [
+          "road_id",
+          "blocked",
+          "authority",
+          "replica",
+          "clock"
+        ],
+        "title": "RoadUpdate"
       },
       "SampleJob": {
         "properties": {
