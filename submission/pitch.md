@@ -38,7 +38,7 @@ Flagship narrative: **LifeClock Pro → PulseGrid** (*Land* in hospitals via NIS
 - **Script:** „W pierwszym miesiącu po BHL ruszamy z bezsprzętowym pilotażem w 1–2 szpitalach powiatowych i generatorem raportów NIS2. W miesiącach 2–3 dodajemy konektory Modbus/MQTT do istniejących agregatów i BMS. W miesiącach 4–6 uruchamiamy warstwę koordynacji powiatowej dla samorządów.”
 
 ### 8. Zespół (`4:45–5:00`)
-- **Team:** Michał Słonowski (`@gluchy1`), Jakub Polak (`@JakupBee`), Mateusz Drabik (`@dondoggo`) — z [team.md](team.md) *(uzupełnić role przed oddaniem decku w niedzielę o 11:45)*.
+- **Team (`Startup Tesla`):** Michał Słonowski (`@gluchy1`), Jakub Polak (`@JakupBee`), Mateusz Drabik (`@dondoggo`) — z [team.md](team.md) *(uzupełnić role przed oddaniem decku w niedzielę o 11:45)*.
 - **Closing line:** „**LifeClock Pro** — żeby podczas następnego blackoutu żaden OIOM nie liczył czasu na kartce papieru. Dziękujemy!”
 
 ---

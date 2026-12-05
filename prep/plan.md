@@ -13,7 +13,7 @@ Claim disjoint files/directories before launching parallel human or agent work.
 - [ ] Verify `mise run doctor && mise run check` passes on all 3 laptops (verified on `@JakupBee`'s laptop; confirm on the other 2)
 - [ ] Answer remaining open questions in [event.md](event.md#open-questions) via Discord / kickoff (website & Regulamin facts verified 2026-12-05)
 - [ ] Prepare a backup phone hotspot and verify required API keys in `.env`
-- [ ] Submit GitHub repo link to `katarzyna.kowalska@best.pw.edu.pl` with subject `[BHL][SW][Nazwa drużyny]` by **Sat 14:00** ([event.md](event.md#logistics), Task PDF & Regulamin §3 ust. 5)
+- [x] Submit GitHub repo link to `katarzyna.kowalska@best.pw.edu.pl` with subject `[BHL][SW][Startup Tesla]` by **Sat 14:00** (sent 2026-12-05; [event.md](event.md#logistics), Task PDF & Regulamin §3 ust. 5)
 
 ## Hackathon schedule
 

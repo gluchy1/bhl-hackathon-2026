@@ -8,7 +8,7 @@ Last verified: 2026-12-05 (from [besthackingleague.pl](https://besthackingleague
 - **Dates & venue:** December 5–6, 2026, **The Tides**, ul. Wioślarska 8, 00-411 Warszawa. Coding runs **Sat 12:00 – Sun 12:00**.
 - **Official channels:** Website (`https://besthackingleague.pl/`), Discord (`https://discord.com/invite/D7KqZmH9pn`), official emails (`besthackingleague@best.warszawa.pl`, `besthackingleague@best.pw.edu.pl`).
 - **On-site check-in & food:** Registration opens **Sat 08:30** (do not be late); valid student / PhD / 42 Warsaw ID (traditional or mObywatel) + photo ID required; Saturday lunch & Sunday breakfast (`Sun 09:00`) provided (bring own snacks); bring laptop, charger, and power strip (`przedłużacz`).
-- **Repository submission (Task PDF & §3 ust. 5–6):** Send GitHub repo link to **`katarzyna.kowalska@best.pw.edu.pl`** by **Sat 14:00** with subject **`[BHL][SW][Nazwa drużyny]`**. Project docs in the repo must describe used solutions & technologies. Push all final code and docs before **Sun 12:00** (post-deadline commits ignored).
+- **Repository submission (Task PDF & §3 ust. 5–6):** Send GitHub repo link to **`katarzyna.kowalska@best.pw.edu.pl`** by **Sat 14:00** with subject **`[BHL][SW][Startup Tesla]`**. Project docs in the repo must describe used solutions & technologies. Push all final code and docs before **Sun 12:00** (post-deadline commits ignored).
 - **Presentation submission (Task PDF):** Send multimedia presentation to **`katarzyna.kowalska@best.pw.edu.pl`** by **Sun 11:45** (15 min before coding ends).
 - **Backup network:** Keep at least one phone hotspot ready in case venue Wi-Fi drops.
 
@@ -36,7 +36,7 @@ Official timetable from organizer email (2026-12-03) and Software Task PDF:
 | Sat 2026-12-05, 08:30 | Registration opens (check-in, ID check, starter pack) |
 | Sat 2026-12-05, 10:20 | Official opening ceremony & challenge briefing |
 | Sat 2026-12-05, 12:00 | Coding starts (24h window begins) |
-| Sat 2026-12-05, 14:00 | **GitHub repo email deadline** (`katarzyna.kowalska@best.pw.edu.pl`, subject `[BHL][SW][Nazwa drużyny]`) |
+| Sat 2026-12-05, 14:00 | **GitHub repo email deadline** (`katarzyna.kowalska@best.pw.edu.pl`, subject `[BHL][SW][Startup Tesla]`) |
 | Sat 2026-12-05, 14:30 | Coffee Break with VC by Kogito Ventures (open Q&A, no pitches) |
 | Sat 2026-12-05, 23:00 | Quiet hours (cisza nocna) |
 | Sun 2026-12-06, 09:00 | Breakfast |
@@ -56,5 +56,5 @@ Official timetable from organizer email (2026-12-03) and Software Task PDF:
 
 ## Open questions
 
-- [ ] Confirm official team name for `[BHL][SW][Nazwa drużyny]` email subject before **Sat 14:00**
+- [x] Confirm official team name for `[BHL][SW][Startup Tesla]` email subject before **Sat 14:00** (sent 2026-12-05)
 - [ ] Confirm repo visibility (public vs shared with Jury) and pre-event tooling scaffold with Organizers/Mentors

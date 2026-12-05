@@ -1,4 +1,4 @@
-# Team
+# Team — Startup Tesla
 
 Team members fill every `[placeholder]` by hand. Agents leave placeholders untouched and copy nothing into public deliverables until resolved.
 
