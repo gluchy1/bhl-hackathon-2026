@@ -10,6 +10,7 @@
 ## Repo rules
 
 - **Scope:** Read applicable nested `AGENTS.md` files before working in a directory; the nearest wins on conflicts.
+- **Branching:** Before editing files, check `git branch` and start a fresh `<type>/<topic>` branch (or sibling `git worktree` for parallel sessions) from `origin/main` ([Git workflow](CONTRIBUTING.md#git-branches-and-prs)).
 - **Parallel work (3 people + agents):** Claim your file/directory slice in [plan](prep/plan.md#active-ownership) before starting parallel work. Keep teammates and subagents on disjoint files/dirs — never edit shared indices, lockfiles, or generated files concurrently; integrate and run `mise run fmt && mise run check` in the main thread before opening a PR.
 - **Tooling:** Use `mise` tasks for all automation and pin exact cross-OS versions in `mise.toml`. New subprojects under `examples/*` or `solution/` get a `mise.toml` exposing `test` (Python extends `py:test`) and `fmt`.
 - **Contributing:** Read [CONTRIBUTING.md](CONTRIBUTING.md) before committing, opening PRs, handling secrets, adding large files, or editing agent docs.

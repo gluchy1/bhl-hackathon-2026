@@ -2,6 +2,31 @@
 
 Shortlist of candidate & unified hybrid ideas before locking MVP scope and priority hierarchy with the full team. Scored against official Software judging weights in [event.md](event.md#judging): Innovation **30%**, Resilience **20%**, Practicality **20%**, Design/UX **20%**, Completeness/Sync **10%**, plus VC / peacetime ROI potential.
 
+## Claim tagging
+
+Tag every substantive claim in candidate evaluations and backtests:
+
+- `[verified in code/data]` — directly measured by a script, backtest (`mise run backtest`), or live run
+- `[confirmed in source]` — backed by a primary source or link (dated)
+- `[hypothesis]` — unverified assumption requiring a Go/No-Go falsification test
+
+## Falsification standard (candidate card template)
+
+Before promoting any candidate from `hypothesis` to `go`, fill every field below:
+
+```markdown
+### <Idea name>
+
+- **Track:** Software / Hardware / ...
+- **Verdict:** `hypothesis` | `go` | `go with changes` | `no-go`
+- **User / Payer & concrete decision:** who pays/uses it and what exact decision changes
+- **Core tech / data:** key datasets, protocols, models, and offline/latency constraints
+- **Empirical evidence / Backtest (hard numbers):** baseline vs candidate metrics, command, sample size `n` (`[verified in code/data]`)
+- **Edge cases / Honest misses:** concrete cases where the method fails or loses to a simpler baseline
+- **Prior art / substitutes:** existing open-source tools, commercial products, or manual workflows it must beat
+- **1 fast falsification test (Go/No-Go):** single concrete check (< 60 min) with a numeric pass/fail threshold
+```
+
 ## Scoring
 
 | Idea | Track | Innovation (30%) | Resilience (20%) | Practicality (20%) | Design/UX (20%) | Completeness (10%) | Weighted (/5) | VC / Peacetime ROI | 22h Risk |
@@ -68,3 +93,11 @@ Shortlist of candidate & unified hybrid ideas before locking MVP scope and prior
 - **Biggest risk:** Must explain pre-crisis provisioning clearly in 1 sentence (bank app / mObywatel refreshes the signed emergency limit & public key once daily in the background while online).
 
 *(Note: Pure B2C `MeshAid` neighborhood map was deprioritized as Red Ocean with weak peacetime monetization; its QR Courier mechanism is kept in [methods.md](methods.md#shared-resilience-architecture).)*
+
+## Tested and rejected
+
+Log disproven or deprioritized concepts here so teammates and agents do not re-investigate dead ends.
+
+| Idea | What was tested | Hard result | Reason for rejection |
+|---|---|---|---|
+| MeshAid (pure B2C neighborhood map) | Market/prior-art & peacetime monetization review (`[confirmed in source]`) | Crowded B2C crisis-map category with weak buyer/payer loop | Red Ocean with weak peacetime ROI; QR Courier transport retained in [methods.md](methods.md#shared-resilience-architecture) |
