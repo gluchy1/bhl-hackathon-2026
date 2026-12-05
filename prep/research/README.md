@@ -18,3 +18,5 @@ Agent research input for choosing and shaping our idea. Run 2026-12-05: 6 parall
    - [07-cer-prior-art-and-pitch-notes.md](07-cer-prior-art-and-pitch-notes.md): CER law analysis, prior art, keyless offline data sources, pitch structure, and jury Q&A checklist (desk research).
 
 Second, divergent swarm (2026-12-05, 29 + 7 + 8 ideas, scored and red-teamed, research input only): [divergent/README.md](divergent/README.md).
+
+Idea tests (2026-12-05, five kill-tests plus independent judge, research input only): [idea-tests/README.md](idea-tests/README.md).
