@@ -1,27 +1,118 @@
 @import "tailwindcss";
+@import "@fontsource-variable/manrope";
 
-@custom-variant dark (&:is(.dark *));
+/* Design tokens: solution/docs/frontend-design.md#tokeny-tailwind-theme (code is the source of truth). */
+@theme {
+  --color-page: #f5f5ef;
+  --color-surface: #ffffff;
+  --color-ink: #000000;
+  --color-ink-muted: #444444;
+  --color-control-border: #767676;
+  /* Decorative dividers only (never the sole boundary of a control). */
+  --color-line: #deded6;
+  --color-caution: #8a5700;
+  --color-blocked: #a31b1b;
+  --color-baseline: #595959;
+  --color-water-p10: #08519c;
+  --color-water-p50: #4292c6;
+  --color-water-p90: #9ecae1;
 
-:root {
-  color-scheme: dark;
-  font-family:
-    ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  font-variant-numeric: tabular-nums;
-  -webkit-font-smoothing: antialiased;
+  --font-sans: "Manrope Variable", ui-sans-serif, system-ui, sans-serif;
+
+  --radius-control: 9999px;
+  --radius-card: 16px;
+
+  /* 4px grid base. */
+  --spacing: 0.25rem;
+
+  /* Below 900px the side panel moves under the map. */
+  --breakpoint-split: 56.25rem;
 }
 
-body {
-  margin: 0;
-  background: #020617;
+@layer base {
+  :root {
+    color-scheme: light;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    margin: 0;
+    background: var(--color-page);
+    color: var(--color-ink);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-ink);
+    outline-offset: 2px;
+  }
+
+  input[type="checkbox"] {
+    accent-color: var(--color-ink);
+  }
+
+  input[type="number"] {
+    -moz-appearance: textfield;
+    appearance: textfield;
+  }
+
+  input[type="number"]::-webkit-inner-spin-button,
+  input[type="number"]::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+
+  /* Slider: 3:1 track (control-border) and a black thumb with a white ring. */
+  input[type="range"] {
+    -webkit-appearance: none;
+    appearance: none;
+    background: transparent;
+    cursor: pointer;
+  }
+
+  input[type="range"]:disabled {
+    cursor: not-allowed;
+  }
+
+  input[type="range"]::-webkit-slider-runnable-track {
+    height: 4px;
+    border-radius: 9999px;
+    background: var(--color-control-border);
+  }
+
+  input[type="range"]::-moz-range-track {
+    height: 4px;
+    border-radius: 9999px;
+    background: var(--color-control-border);
+  }
+
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 20px;
+    height: 20px;
+    margin-top: -8px;
+    border: 2px solid var(--color-surface);
+    border-radius: 9999px;
+    background: var(--color-ink);
+    box-shadow: 0 0 0 1px var(--color-ink);
+  }
+
+  input[type="range"]::-moz-range-thumb {
+    width: 16px;
+    height: 16px;
+    border: 2px solid var(--color-surface);
+    border-radius: 9999px;
+    background: var(--color-ink);
+    box-shadow: 0 0 0 1px var(--color-ink);
+  }
 }
 
-input[type="number"] {
-  -moz-appearance: textfield;
-  appearance: textfield;
-}
-
-input[type="number"]::-webkit-inner-spin-button,
-input[type="number"]::-webkit-outer-spin-button {
-  -webkit-appearance: none;
-  margin: 0;
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
