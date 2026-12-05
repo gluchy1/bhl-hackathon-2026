@@ -49,6 +49,7 @@ Before promoting any candidate from `hypothesis` to `go`, fill every field below
 - **Biggest risk:** Trying to build two full apps in 22h — must keep HQ + Facility as two clean views of one shared state model if chosen.
 
 **2. LifeClock Pro + Convoy Link — Compromise B: 80% Facility Survival / 20% Outage-Aware ETA** (Software: #4 + light #2/#3)
+- **Full spec:** [lifeclock-pro.md](lifeclock-pro.md) (Zero-Hardware Poziom 0/1/2, Human-in-the-Loop runbook, podział na 3 osoby, test Go/No-Go)
 - **User / Buyer:** Hospital technical directors (`>= 50` staff facing **2027-04-03** NIS2/KSC BCP deadline with personal director liability), data centers, pharma cold-chain.
 - **Peacetime ROI:** Mandatory NIS2/CER blackout drills without cutting live power + daily peak-shaving saving 5–10% on electricity bills.
 - **Problem:** Facilities lack an offline, norm-aware (PN-HD 60364-7-710 Group 2) survival optimizer that adapts load-shedding dynamically when external road/convoy disruptions delay fuel resupply.
