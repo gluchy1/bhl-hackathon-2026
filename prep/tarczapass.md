@@ -50,7 +50,7 @@ Aplikacja to lekka **strona webowa PWA** (`Service Worker` + `IndexedDB`) dział
 
 ## 3. Wyniki backtestu i uczciwe ograniczenia
 
-Prototyp i deterministyczny backtest działają w `examples/demo-starter` (`uv run --locked python -m demo_api.analyses.tarczapass.backtest`, `n = 10` scenariuszy blackoutu, zweryfikowane `2026-12-05`). Baseline to naiwna synchronizacja offline z tymi samymi podpisami Ed25519, ale bez limitu kasowego, ze stanem magazynu LWW, rozliczeniem *first-arrival-wins*, JSON-em oraz jawną listą 8-bajtowych tagów zamiast Filtra Blooma:
+Prototyp i deterministyczny backtest działają w `examples/demo-starter` (`uv run --locked python -m demo_api.analyses.tarczapass.backtest`, `n = 10` syntetycznych scenariuszy blackoutu, zweryfikowane `2026-12-05`). Są to deterministyczne testy prototypu (`[verified in code/data]`), a nie dane terenowe ani zatwierdzone twierdzenia w [brief.md](brief.md#approved-claims). Baseline to naiwna synchronizacja offline z tymi samymi podpisami Ed25519, ale bez limitu kasowego, ze stanem magazynu LWW, rozliczeniem *first-arrival-wins*, JSON-em oraz jawną listą 8-bajtowych tagów zamiast Filtra Blooma:
 
 | Metoda | `n` | Wykryte `double-spend` | Odmowy uczciwym | Nieopłaceni sprzedawcy | Ekspozycja banku (zł) | Błąd stanu magazynu (szt.) | Ukryty oversell | Fałszywe „bezpieczny” | Bajty syncu (łącznie) | Bajty listy schronów (łącznie) |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -100,5 +100,5 @@ Kluczowe przypadki z backtestu (`[verified in code/data]`):
 ## 6. Szybki test falsyfikacji (Go/No-Go < 60 min)
 
 Zgodnie z [ideas.md](ideas.md#falsification-standard-candidate-card-template):
-- **Status:** **`go`** na poziomie symulacji backendowej (`uv run --locked python -m demo_api.analyses.tarczapass.backtest` — `0` nieopłaconych sprzedawców, `0` błędów stanu magazynu, `96 B` sync w `blackout_90s`, `0.14%` FP w `blackout_90s` `[verified in code/data]`).
+- **Status:** **`hypothesis`** — wstępny backtest prototypu w `examples/demo-starter` (`uv run --locked python -m demo_api.analyses.tarczapass.backtest`, `n=10`, `[verified in code/data]`) potwierdza mechanizm `TarczaPay` (`0` nieopłaconych sprzedawców, `0` błędów stanu magazynu, `96 B` sync w `blackout_90s`), ale wymaga ograniczenia fałszywych trafień `SafeRoster` oraz wypełnienia pełnej karty kandydata w [ideas.md](ideas.md#falsification-standard-candidate-card-template) przed zespołową promocją do `go` / `go with changes`.
 - **Ostatni test przed `solution/` (< 30 min):** Zweryfikować skanowanie kodu QR (`96 B` voucher oraz `1–4 KB` Filtr Blooma) z ekranu na kamerę smartfona w rzeczywistym oświetleniu sali The Tides przy włączonym Trybie Samolotowym — próg zaliczenia: odczyt `< 2 s` w `10/10` prób.
