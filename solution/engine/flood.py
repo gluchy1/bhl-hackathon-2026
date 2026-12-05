@@ -181,8 +181,11 @@ class Terrain:
         self.n = len(self.rem)
 
 
+Z_CLIP = 40.0
+
+
 def _sigmoid(x: np.ndarray) -> np.ndarray:
-    return 1.0 / (1.0 + np.exp(-x))
+    return 1.0 / (1.0 + np.exp(-np.clip(x, -Z_CLIP, Z_CLIP)))
 
 
 def spill_effective(terrain: Terrain, model: Model, breach: bool) -> np.ndarray:
@@ -257,5 +260,5 @@ def cell_state(
         d = [max(0.0, w_m - rem) if w_m >= spill else 0.0 for w_m in (st.w10_m, st.w50_m, st.w90_m)]
     else:
         d = [0.0, 0.0, 0.0]
-    p = 1.0 / (1.0 + math.exp(-z))
+    p = 1.0 / (1.0 + math.exp(-min(Z_CLIP, max(-Z_CLIP, z))))
     return d[0], d[1], d[2], p

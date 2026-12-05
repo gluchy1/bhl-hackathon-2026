@@ -17,7 +17,7 @@ import numpy as np
 from engine.flood import DH_CLIP, FloodInput, Model, Terrain, Weights, predict_field
 from engine.pack import EMS_AOI, EMS_FLOOD, ISOK_Q02, ISOK_Q1, ISOK_Q10, Pack
 
-K_GRID = tuple(round(0.30 + 0.05 * i, 2) for i in range(25))  # 0.30 .. 1.50
+K_GRID = tuple(round(0.30 + 0.05 * i, 2) for i in range(55))  # 0.30 .. 3.00
 RIDGE = 1e-3
 BREACH_PRIOR = 1.0  # uncalibrated (no breach in the training scenes); documented in data.md
 
@@ -76,24 +76,38 @@ def design(terrain: Terrain, model: Model, inp: FloodInput, use_gfm: bool) -> np
     return np.column_stack(cols)
 
 
-def fit_logistic(x: np.ndarray, y: np.ndarray, iters: int = 30) -> tuple[np.ndarray, float]:
+def _penalised_ll(x: np.ndarray, y: np.ndarray, beta: np.ndarray, reg: np.ndarray) -> float:
+    z = x @ beta
+    return float(np.sum(y * z - np.logaddexp(0.0, z))) - 0.5 * float(beta @ reg @ beta)
+
+
+def fit_logistic(x: np.ndarray, y: np.ndarray, iters: int = 60) -> tuple[np.ndarray, float]:
+    """Damped Newton (step halving on the penalised log-likelihood) with a small ridge."""
     beta = np.zeros(x.shape[1])
     beta[0] = np.log(max(y.mean(), 1e-6) / max(1 - y.mean(), 1e-6))
     reg = RIDGE * len(y) * np.eye(x.shape[1])
     reg[0, 0] = 0.0
+    ll = _penalised_ll(x, y, beta, reg)
     for _ in range(iters):
-        z = x @ beta
+        z = np.clip(x @ beta, -40.0, 40.0)
         p = 1.0 / (1.0 + np.exp(-z))
         w = p * (1 - p) + 1e-9
         grad = x.T @ (y - p) - reg @ beta
         hess = (x * w[:, None]).T @ x + reg
         step = np.linalg.solve(hess, grad)
-        beta = beta + step
-        if np.max(np.abs(step)) < 1e-8:
+        scale = 1.0
+        while scale > 1e-6:
+            cand = beta + scale * step
+            cand_ll = _penalised_ll(x, y, cand, reg)
+            if cand_ll >= ll - 1e-12:
+                break
+            scale /= 2.0
+        beta, improvement = cand, cand_ll - ll
+        ll = cand_ll
+        if abs(improvement) < 1e-7:
             break
     z = x @ beta
-    ll = float(np.sum(y * z - np.logaddexp(0.0, z)))
-    return beta, ll
+    return beta, float(np.sum(y * z - np.logaddexp(0.0, z)))
 
 
 def to_weights(beta: np.ndarray, model: Model, use_gfm: bool) -> Weights:
