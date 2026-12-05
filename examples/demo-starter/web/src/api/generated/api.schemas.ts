@@ -4,6 +4,215 @@
  * BHL 2026 Demo Workbench API
  * OpenAPI spec version: 0.1.0
  */
+export type AegisDispatchJobState = typeof AegisDispatchJobState[keyof typeof AegisDispatchJobState];
+
+
+export const AegisDispatchJobState = {
+  queued: 'queued',
+  running: 'running',
+  done: 'done',
+  failed: 'failed',
+} as const;
+
+export type JobStepState = typeof JobStepState[keyof typeof JobStepState];
+
+
+export const JobStepState = {
+  pending: 'pending',
+  running: 'running',
+  done: 'done',
+  failed: 'failed',
+} as const;
+
+export interface JobStep {
+  key: string;
+  label: string;
+  state: JobStepState;
+}
+
+export type AegisDispatchRequestScenario = typeof AegisDispatchRequestScenario[keyof typeof AegisDispatchRequestScenario];
+
+
+export const AegisDispatchRequestScenario = {
+  flood: 'flood',
+  no_detour: 'no_detour',
+} as const;
+
+export interface AegisDispatchRequest {
+  scenario?: AegisDispatchRequestScenario;
+  /**
+     * @minimum 4
+     * @maximum 60
+     */
+  burst_reports?: number;
+}
+
+export interface DispatchNode {
+  id: string;
+  label: string;
+  lat: number;
+  lon: number;
+}
+
+export interface DispatchRoad {
+  id: number;
+  label: string;
+  start: string;
+  end: string;
+  seconds: number;
+  two_way?: boolean;
+}
+
+export interface DispatchMap {
+  nodes: DispatchNode[];
+  roads: DispatchRoad[];
+  origin: string;
+  hospital: string;
+  max_speed_mps: number;
+}
+
+export interface DispatchCluster {
+  road_id: number;
+  report_count: number;
+  unique_sources: number;
+  duplicates: number;
+  burst_sources: number;
+  field_verified: boolean;
+  score: number;
+  confirmed: boolean;
+}
+
+export interface DispatchRoute {
+  road_ids: number[];
+  nodes: string[];
+  seconds: number;
+}
+
+export type RoadUpdateAuthority = typeof RoadUpdateAuthority[keyof typeof RoadUpdateAuthority];
+
+
+export const RoadUpdateAuthority = {
+  NUMBER_0: 0,
+  NUMBER_1: 1,
+} as const;
+
+export interface RoadUpdate {
+  /**
+     * @minimum 1
+     * @maximum 255
+     */
+  road_id: number;
+  blocked: boolean;
+  authority: RoadUpdateAuthority;
+  /**
+     * @minimum 1
+     * @maximum 255
+     */
+  replica: number;
+  /**
+     * @minimum 1
+     * @maximum 65535
+     */
+  clock: number;
+}
+
+export interface CourierPacket {
+  hex: string;
+  base64url: string;
+  binary_bytes: number;
+  json_bytes: number;
+}
+
+export interface AegisDispatchResult {
+  map: DispatchMap;
+  reports_received: number;
+  clusters: DispatchCluster[];
+  initial_route: DispatchRoute;
+  dispatch_updates: RoadUpdate[];
+  dispatch_route: DispatchRoute | null;
+  receiver_updates: RoadUpdate[];
+  receiver_route: DispatchRoute | null;
+  merged_updates: RoadUpdate[];
+  merged_route: DispatchRoute | null;
+  courier: CourierPacket;
+}
+
+export interface AegisDispatchJob {
+  id: string;
+  state: AegisDispatchJobState;
+  steps: JobStep[];
+  error: string | null;
+  request: AegisDispatchRequest;
+  result?: AegisDispatchResult | null;
+}
+
+export type AlertClusterKind = typeof AlertClusterKind[keyof typeof AlertClusterKind];
+
+
+export const AlertClusterKind = {
+  flood: 'flood',
+  road_blocked: 'road_blocked',
+  bridge_damage: 'bridge_damage',
+  fire: 'fire',
+} as const;
+
+export type AlertClusterRolesItem = typeof AlertClusterRolesItem[keyof typeof AlertClusterRolesItem];
+
+
+export const AlertClusterRolesItem = {
+  citizen: 'citizen',
+  police: 'police',
+  fire_brigade: 'fire_brigade',
+  utility: 'utility',
+  sensor: 'sensor',
+} as const;
+
+export interface AlertCluster {
+  id: string;
+  kind: AlertClusterKind;
+  lat: number;
+  lon: number;
+  reports: number;
+  distinct_devices: number;
+  roles: AlertClusterRolesItem[];
+  score: number;
+  burst: boolean;
+  verified: boolean;
+  /** Baseline rule: >= 3 reports */
+  naive_verified: boolean;
+  edge: string | null;
+}
+
+export type AllocationReplica = typeof AllocationReplica[keyof typeof AllocationReplica];
+
+
+export const AllocationReplica = {
+  hq: 'hq',
+  maszynownia: 'maszynownia',
+  oiom: 'oiom',
+} as const;
+
+export interface Allocation {
+  replica: AllocationReplica;
+  target: string;
+  group: number;
+  requested_l: number;
+  granted_l: number;
+  fifo_granted_l: number;
+}
+
+export interface AuditEntry {
+  consumer: string;
+  label: string;
+  priority_class: number;
+  stamp_s: number;
+  replica: string;
+  requested_l: number;
+  granted_l: number;
+  lww_granted_l: number;
+  verdict: string;
+}
+
 export type ClearingRowVerdict = typeof ClearingRowVerdict[keyof typeof ClearingRowVerdict];
 
 
@@ -25,12 +234,111 @@ export interface ClearingRow {
   note: string;
 }
 
+export type ConflictEntryKind = typeof ConflictEntryKind[keyof typeof ConflictEntryKind];
+
+
+export const ConflictEntryKind = {
+  lww: 'lww',
+  guard: 'guard',
+  priority: 'priority',
+} as const;
+
+export interface ConflictEntry {
+  kind: ConflictEntryKind;
+  target: string;
+  detail: string;
+}
+
 export interface FamilyCheck {
   relative: string;
   family_code: string;
   found_in: string[];
   truly_in: string | null;
   message: string;
+}
+
+export type FieldReportKind = typeof FieldReportKind[keyof typeof FieldReportKind];
+
+
+export const FieldReportKind = {
+  flood: 'flood',
+  road_blocked: 'road_blocked',
+  bridge_damage: 'bridge_damage',
+  fire: 'fire',
+} as const;
+
+export type FieldReportRole = typeof FieldReportRole[keyof typeof FieldReportRole];
+
+
+export const FieldReportRole = {
+  citizen: 'citizen',
+  police: 'police',
+  fire_brigade: 'fire_brigade',
+  utility: 'utility',
+  sensor: 'sensor',
+} as const;
+
+export interface FieldReport {
+  /**
+     * @minLength 1
+     * @maxLength 24
+     */
+  id: string;
+  /**
+     * Seconds since outage start
+     * @minimum 0
+     * @maximum 604800
+     */
+  t_s: number;
+  /**
+     * @minimum -90
+     * @maximum 90
+     */
+  lat: number;
+  /**
+     * @minimum -180
+     * @maximum 180
+     */
+  lon: number;
+  kind: FieldReportKind;
+  role: FieldReportRole;
+  /**
+     * @minLength 1
+     * @maxLength 24
+     */
+  device: string;
+}
+
+export interface FuelPoint {
+  minute: number;
+  no_shed_l: number;
+  plan_l: number;
+}
+
+export type GraphEdgeState = typeof GraphEdgeState[keyof typeof GraphEdgeState];
+
+
+export const GraphEdgeState = {
+  open: 'open',
+  blocked: 'blocked',
+  rejected_claim: 'rejected_claim',
+} as const;
+
+export interface GraphEdge {
+  id: number;
+  a: number;
+  b: number;
+  label: string;
+  state: GraphEdgeState;
+  on_route: boolean;
+  on_naive_route: boolean;
+}
+
+export interface GraphNode {
+  id: number;
+  label: string;
+  lat: number;
+  lon: number;
 }
 
 export type ValidationErrorCtx = { [key: string]: unknown };
@@ -51,20 +359,277 @@ export interface Health {
   status: string;
 }
 
-export type JobStepState = typeof JobStepState[keyof typeof JobStepState];
+export type LifeClockJobState = typeof LifeClockJobState[keyof typeof LifeClockJobState];
 
 
-export const JobStepState = {
-  pending: 'pending',
+export const LifeClockJobState = {
+  queued: 'queued',
   running: 'running',
   done: 'done',
   failed: 'failed',
 } as const;
 
-export interface JobStep {
-  key: string;
+export interface LifeClockRequest {
+  /**
+     * Diesel left on site for the generator (litres)
+     * @minimum 20
+     * @maximum 20000
+     */
+  fuel_l?: number;
+  /**
+     * Usable UPS energy; carries Group 2 loads only
+     * @minimum 1
+     * @maximum 2000
+     */
+  battery_kwh?: number;
+  /**
+     * Planned fuel convoy arrival (minutes from now)
+     * @minimum 30
+     * @maximum 4320
+     */
+  convoy_eta_min?: number;
+  /**
+     * Delay added to the convoy by a verified road alert
+     * @minimum 0
+     * @maximum 2880
+     */
+  alert_delay_min?: number;
+  /**
+     * Independent reports confirming the road alert (>= 2 verifies)
+     * @minimum 0
+     * @maximum 10
+     */
+  alert_sources?: number;
+  /**
+     * Buffer the plan must keep beyond the convoy ETA
+     * @minimum 0
+     * @maximum 1440
+     */
+  safety_margin_min?: number;
+  /**
+     * Reserve fuel stock the tablets allocate from (litres)
+     * @minimum 0
+     * @maximum 60000
+     */
+  pool_l?: number;
+  /**
+     * OIOM tablet reservation (litres)
+     * @minimum 0
+     * @maximum 60000
+     */
+  oiom_reserve_l?: number;
+  /**
+     * Maszynownia tablet reservation (litres)
+     * @minimum 0
+     * @maximum 60000
+     */
+  machine_reserve_l?: number;
+  /**
+     * Seconds after the OIOM write that the machine room writes
+     * @minimum 0
+     * @maximum 600
+     */
+  machine_written_after_s?: number;
+  /**
+     * Litres each tablet already dispensed from the pool offline
+     * @minimum 0
+     * @maximum 5000
+     */
+  dispensed_l?: number;
+}
+
+export type ScenarioStatus = typeof ScenarioStatus[keyof typeof ScenarioStatus];
+
+
+export const ScenarioStatus = {
+  ok: 'ok',
+  tight: 'tight',
+  critical: 'critical',
+} as const;
+
+export type TimelinePointSource = typeof TimelinePointSource[keyof typeof TimelinePointSource];
+
+
+export const TimelinePointSource = {
+  generator: 'generator',
+  battery: 'battery',
+} as const;
+
+export interface TimelinePoint {
+  t_min: number;
+  fuel_l: number;
+  battery_kwh: number;
+  load_kw: number;
+  source: TimelinePointSource;
+}
+
+export interface Scenario {
   label: string;
-  state: JobStepState;
+  eta_min: number;
+  ttz_min: number;
+  /** Time-to-Zero minus convoy ETA; negative = blackout first */
+  gap_min: number;
+  status: ScenarioStatus;
+  load_kw: number;
+  burn_lph: number;
+  fuel_out_min: number;
+  timeline: TimelinePoint[];
+}
+
+export interface RoadAlert {
+  accepted: boolean;
+  sources: number;
+  required_sources: number;
+  delay_min: number;
+  eta_before_min: number;
+  eta_after_min: number;
+  text: string;
+}
+
+export interface ShedItem {
+  key: string;
+  name: string;
+  kw: number;
+  utility: number;
+}
+
+export interface SurvivalPlan {
+  shed: ShedItem[];
+  kept: string[];
+  group2_kw: number;
+  load_before_kw: number;
+  load_after_kw: number;
+  ttz_before_min: number;
+  ttz_after_min: number;
+  extension_min: number;
+  target_min: number;
+  utility_lost: number;
+  utility_total: number;
+  utility_retained_pct: number;
+  feasible: boolean;
+  subsets_searched: number;
+  group2_intact: boolean;
+}
+
+export type LoadRowTier = typeof LoadRowTier[keyof typeof LoadRowTier];
+
+
+export const LoadRowTier = {
+  group2: 'group2',
+  sheddable: 'sheddable',
+} as const;
+
+export interface LoadRow {
+  key: string;
+  name: string;
+  tier: LoadRowTier;
+  kw: number;
+  utility: number;
+  shed: boolean;
+}
+
+export interface SyncOp {
+  replica: string;
+  t_s: number;
+  op: string;
+  detail: string;
+}
+
+export interface SyncOutcome {
+  ops: SyncOp[];
+  pool_l: number;
+  ledger_l: number;
+  requested_total_l: number;
+  audit: AuditEntry[];
+  order_independent: boolean;
+  oiom_protected: boolean;
+  lww_oiom_protected: boolean;
+  summary: string;
+}
+
+export interface Payload {
+  hex: string;
+  base45: string;
+  size_bytes: number;
+  json_equivalent_bytes: number;
+  reduction_pct: number;
+  qr_version: number | null;
+  qr_modules: number | null;
+  encoding: string;
+  roundtrip_ok: boolean;
+}
+
+export interface LifeClockResult {
+  baseline: Scenario;
+  alert: RoadAlert;
+  degraded: Scenario;
+  optimized: Scenario;
+  plan: SurvivalPlan;
+  loads: LoadRow[];
+  sync: SyncOutcome;
+  payload: Payload;
+  summary: string;
+}
+
+export interface LifeClockJob {
+  id: string;
+  state: LifeClockJobState;
+  steps: JobStep[];
+  error: string | null;
+  request: LifeClockRequest;
+  result?: LifeClockResult | null;
+}
+
+export interface Load {
+  /**
+     * @minLength 1
+     * @maxLength 40
+     */
+  name: string;
+  /**
+     * @minimum 0
+     * @maximum 5000
+     */
+  kw: number;
+  /**
+     * PN-HD 60364-7-710 medical group; group 2 is never shed
+     * @minimum 0
+     * @maximum 2
+     */
+  group: number;
+}
+
+export interface LoadState {
+  name: string;
+  kw: number;
+  group: number;
+  /** On after the solver's shedding plan */
+  on_plan: boolean;
+  /** On after merging every tablet's offline edits */
+  on_merged: boolean;
+  /** On after re-planning around human overrides */
+  on_replan: boolean;
+}
+
+export type PacketReplica = typeof PacketReplica[keyof typeof PacketReplica];
+
+
+export const PacketReplica = {
+  hq: 'hq',
+  maszynownia: 'maszynownia',
+  oiom: 'oiom',
+} as const;
+
+export interface Packet {
+  replica: PacketReplica;
+  ops: number;
+  bytes: number;
+  json_bytes: number;
+  hex: string;
+  base45: string;
+  /** Smallest QR version (alphanumeric, ECC M) that fits */
+  qr_version: number;
+  roundtrip_ok: boolean;
 }
 
 export type PosEventDecision = typeof PosEventDecision[keyof typeof PosEventDecision];
@@ -86,6 +651,194 @@ export interface PosEvent {
   decision: PosEventDecision;
   reason: string;
   signature_ok: boolean;
+}
+
+export type PulseGridJobState = typeof PulseGridJobState[keyof typeof PulseGridJobState];
+
+
+export const PulseGridJobState = {
+  queued: 'queued',
+  running: 'running',
+  done: 'done',
+  failed: 'failed',
+} as const;
+
+/**
+ * Built-in field reports and tablet actions
+ */
+export type PulseGridRequestScenario = typeof PulseGridRequestScenario[keyof typeof PulseGridRequestScenario];
+
+
+export const PulseGridRequestScenario = {
+  blackout_90s: 'blackout_90s',
+  spam_wave: 'spam_wave',
+  citizen_only_flood: 'citizen_only_flood',
+  quiet_night: 'quiet_night',
+} as const;
+
+export type TabletActionReplica = typeof TabletActionReplica[keyof typeof TabletActionReplica];
+
+
+export const TabletActionReplica = {
+  hq: 'hq',
+  maszynownia: 'maszynownia',
+  oiom: 'oiom',
+} as const;
+
+export type TabletActionAction = typeof TabletActionAction[keyof typeof TabletActionAction];
+
+
+export const TabletActionAction = {
+  load_on: 'load_on',
+  load_off: 'load_off',
+  reserve: 'reserve',
+  stock: 'stock',
+} as const;
+
+export interface TabletAction {
+  replica: TabletActionReplica;
+  /**
+     * @minimum 0
+     * @maximum 604800
+     */
+  t_s: number;
+  action: TabletActionAction;
+  /**
+     * Load name (empty for stock)
+     * @maxLength 40
+     */
+  target?: string;
+  /**
+     * @minimum -30000
+     * @maximum 30000
+     */
+  liters?: number;
+}
+
+export interface PulseGridRequest {
+  /** Built-in field reports and tablet actions */
+  scenario?: PulseGridRequestScenario;
+  /**
+     * Diesel in the main tank now
+     * @minimum 0
+     * @maximum 50000
+     */
+  fuel_l?: number;
+  /**
+     * @maximum 5000
+     * @exclusiveMinimum 0
+     */
+  generator_rated_kw?: number;
+  /**
+     * Minutes until the fuel convoy leaves the depot
+     * @minimum 0
+     * @maximum 2880
+     */
+  dispatch_delay_min?: number;
+  /**
+     * @minimum 3
+     * @maximum 90
+     */
+  convoy_speed_kmh?: number;
+  /**
+     * @minimum 0
+     * @maximum 600
+     */
+  safety_margin_min?: number;
+  /**
+     * @minimum 0.1
+     * @maximum 10
+     */
+  trust_threshold?: number;
+  /**
+     * Reserve tank for ward gensets
+     * @minimum 0
+     * @maximum 60000
+     */
+  reserve_fuel_l?: number;
+  /** Facility loads; default hospital if null */
+  loads?: Load[] | null;
+  /** Overrides scenario reports */
+  reports?: FieldReport[] | null;
+  /** Overrides scenario tablet actions */
+  tablet_actions?: TabletAction[] | null;
+}
+
+export type PulseGridResultBeaconBefore = typeof PulseGridResultBeaconBefore[keyof typeof PulseGridResultBeaconBefore];
+
+
+export const PulseGridResultBeaconBefore = {
+  safe: 'safe',
+  thin: 'thin',
+  critical: 'critical',
+  no_route: 'no_route',
+} as const;
+
+export type PulseGridResultBeaconAfter = typeof PulseGridResultBeaconAfter[keyof typeof PulseGridResultBeaconAfter];
+
+
+export const PulseGridResultBeaconAfter = {
+  safe: 'safe',
+  thin: 'thin',
+  critical: 'critical',
+  no_route: 'no_route',
+} as const;
+
+export interface RouteInfo {
+  found: boolean;
+  nodes: number[];
+  labels: string[];
+  km: number;
+  drive_min: number;
+  eta_min: number | null;
+  nodes_expanded: number;
+}
+
+export interface PulseGridResult {
+  beacon_before: PulseGridResultBeaconBefore;
+  beacon_after: PulseGridResultBeaconAfter;
+  ttz_before_min: number;
+  ttz_plan_min: number;
+  ttz_merged_min: number;
+  ttz_replan_min: number;
+  eta_min: number | null;
+  naive_eta_min: number | null;
+  target_min: number | null;
+  load_kw_before: number;
+  load_kw_plan: number;
+  load_kw_merged: number;
+  load_kw_replan: number;
+  noncritical_kw_kept: number;
+  loads: LoadState[];
+  fuel_timeline: FuelPoint[];
+  alerts: AlertCluster[];
+  reports_total: number;
+  reports_filtered: number;
+  nodes: GraphNode[];
+  edges: GraphEdge[];
+  route: RouteInfo;
+  naive_route: RouteInfo;
+  packets: Packet[];
+  total_packet_bytes: number;
+  total_json_bytes: number;
+  conflicts: ConflictEntry[];
+  allocations: Allocation[];
+  reserve_available_l: number;
+  merge_orders_checked: number;
+  converged: boolean;
+  state_hash: string;
+  summary: string;
+  /** True when served from disk cache under data/processed/ */
+  cached: boolean;
+}
+
+export interface PulseGridJob {
+  id: string;
+  state: PulseGridJobState;
+  steps: JobStep[];
+  error: string | null;
+  request: PulseGridRequest;
+  result?: PulseGridResult | null;
 }
 
 export type SampleJobState = typeof SampleJobState[keyof typeof SampleJobState];
