@@ -10,11 +10,17 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as PulsegridRouteImport } from './routes/pulsegrid'
 import { Route as SampleRouteImport } from './routes/sample'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PulsegridRoute = PulsegridRouteImport.update({
+  id: '/pulsegrid',
+  path: '/pulsegrid',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SampleRoute = SampleRouteImport.update({
@@ -25,27 +31,31 @@ const SampleRoute = SampleRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/pulsegrid': typeof PulsegridRoute
   '/sample': typeof SampleRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/pulsegrid': typeof PulsegridRoute
   '/sample': typeof SampleRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/pulsegrid': typeof PulsegridRoute
   '/sample': typeof SampleRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/sample'
+  fullPaths: '/' | '/pulsegrid' | '/sample'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/sample'
-  id: '__root__' | '/' | '/sample'
+  to: '/' | '/pulsegrid' | '/sample'
+  id: '__root__' | '/' | '/pulsegrid' | '/sample'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  PulsegridRoute: typeof PulsegridRoute
   SampleRoute: typeof SampleRoute
 }
 
@@ -56,6 +66,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/pulsegrid': {
+      id: '/pulsegrid'
+      path: '/pulsegrid'
+      fullPath: '/pulsegrid'
+      preLoaderRoute: typeof PulsegridRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/sample': {
@@ -70,6 +87,7 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  PulsegridRoute: PulsegridRoute,
   SampleRoute: SampleRoute,
 }
 export const routeTree = rootRouteImport

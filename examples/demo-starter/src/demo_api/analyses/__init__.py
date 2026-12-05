@@ -9,6 +9,8 @@ from typing import Any
 
 from fastapi import APIRouter
 
+from demo_api.analyses.pulsegrid.pipeline import PulseGridPipeline
+from demo_api.analyses.pulsegrid.router import router as pulsegrid_router
 from demo_api.analyses.sample.pipeline import SamplePipeline
 from demo_api.analyses.sample.router import router as sample_router
 from demo_api.jobs import Pipeline
@@ -24,4 +26,5 @@ class Analysis:
 
 ANALYSES: list[Analysis] = [
     Analysis(SamplePipeline(), sample_router),
+    Analysis(PulseGridPipeline(), pulsegrid_router),
 ]
