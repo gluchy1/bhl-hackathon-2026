@@ -90,6 +90,172 @@ Filled from the demos in `examples/demo-starter/` per [validation.md](validation
 - **Prior art / substitutes:** 112/CPR dispatch practice and Waze-style crowd reports not yet checked. CASSINI 2026 rivals BlackoutNav (offline flood routing, Kłodzko) and ARIADNE (rescue-request ranking with simulated residents) cover routing but not working report verification ([07 §2](research/07-cassini-lessons.md#2-rivals-and-prior-art-cassini-2026-finalists)).
 - **1 fast falsification test:** add a routing state of "unverified, avoid if possible" instead of "open", plus a sliding window; pass = unsafe routes ≤ baseline (0) with false closures ≤ 3.
 
+### Divergent swarm top 3 (2026-12-05)
+
+Three new ideas picked from the [divergent swarm](research/divergent/README.md). The swarm had 24 merged ideas plus 7 from g6, which were scored afterwards. The picks were judged on the judging weights, on whether they can be built in 24 h, and on how much they reuse our existing RFC 8032 Ed25519 code (`analyses/tarczapass/crypto.py`), CRDT and codec code (`analyses/lifeclock/crdt.py`, `codec.py`) and survival clock (`lifeclock/survival.py`). Rubric scores (06 §4, ×20, ±3 is noise) come from the synthesis. g6 and g4 were scored by this review. All three were revised after the red team (C 3 for any idea with no code, P lowered for any idea with no real user in the loop). **None of these ideas has code or a backtest yet.** Every claim about the method is `[hypothesis]`. Prior-art checks used 1–4 web searches per idea (2026-12-05), so "nothing found" does not mean "does not exist".
+
+**Red team reconciliation** ([98-divergent-redteam.md](research/divergent/98-divergent-redteam.md), final version of about 18:40 on 2026-12-05, run on a different model; it replaced a draft from 18:26 and reached the same conclusions). Applied:
+
+- PowerCard is replaced by Puk-Puk (see that card).
+- Glass Drop is treated as Pieczęć's transport layer, not a product of its own.
+- The scores were lowered as listed above. That gives Hours of Safety 74 and Alert Lens 70.
+- The red team's prior art is added to the cards.
+
+Rebutted:
+
+- **"The synthesis missed Pieczęć":** g4 and g6 were not inputs to the synthesis, so it could not have included them.
+- **"Reach-Check targets a system about to be replaced":** Cell Broadcast is planned for H2 2027. That raises the value of measuring reach; it does not remove it.
+- **g6/g4 self-scores of 5 (Pieczęć T 5, Puk-Puk P 5):** rejected, because there is no code.
+- **NIK D/25/507 "supports two opposite products":** our URL check opened the PDF. The "up to 8 h" finding is about RCB learning when an alert was *sent*, for two campaigns. It is not evidence that residents were not reached, so Reach-Check cites it only for that narrow claim. The final red team agrees that neither reading concerns residents who did not hear the alert. It could not decode the PDF. The red team is right that `mvp-proposal.md` cites the same audit for the separate claim that the Stronie Śląskie request never reached RCB. That reading is not yet verified against the PDF, so it is an **open item**: check it before either claim reaches the pitch.
+
+**Evidence URL check (2026-12-05).** All 8 URLs the cards rely on were reachable:
+
+- **Supports:** NIK D/25/507, Ara/CIS, OEPB, SINTEF and RMF24.
+- **Partly supports:** Interia, interpelacja 17319 and URCS. The wording below is narrowed to what those pages actually say.
+
+### Pieczęć: offline-verifiable official bulletins and a rumour loop
+
+- **Track:** Software (track 3: verifying threats)
+- **Verdict:** `hypothesis` (team decides go). Rubric score 77 (I 3.5 / T 4.5 / P 3.5 / D 4.5 / C 3; C was lowered from 4 after the red team because there is no code). This is the strongest convergence signal across all generators: g6 #1 and g4 #3 proposed it independently. Glass Drop (synthesis P) is its transport layer, and the red team ranks this pair #1.
+- **User / Payer & concrete decision:**
+  - **Resident in a flooded or blacked-out gmina:** decides whether to act on a message ("flood banks will be blown at 22:00") or ignore it.
+  - **Gmina crisis team:** decides which rumour to rebut first.
+  - **Payer:** the gmina under the civil-protection law (OLiOC), which is the same buyer as [Backlog #4](#backlog). This is `[hypothesis]`.
+  - **Problem evidence:** during the 2024 flood, a man in uniform told residents in several places that there was a plan to blow up a flood bank. ABW detained him ([Interia](https://wydarzenia.interia.pl/kraj/news-udawal-zolnierza-i-mowil-o-wysadzaniu-walow-zostal-zatrzyman,nId,7818927)). The article does not name the town, so do not say "Nysa" without another source. Separately, 59.6% of Spaniards said official information during the 2025 Iberian blackout was insufficient ([Ara/CIS](https://en.ara.cat/politics/cis-verdict-the-blackout-60-of-spaniards-believe-official-information-was-insufficient_1_5366777.html)). Both are `[confirmed in source]`, checked 2026-12-05.
+- **Core tech / data:**
+  - The issuer's Ed25519 public key is pinned while the phone is online.
+  - Each bulletin is about 200 B: issuer id, sequence number, expiry, text and a 64 B signature. It is shown as a static QR and a printable A4 poster.
+  - The phone verifies offline. Rumour reports go into a CRDT set and are clustered at HQ.
+  - HQ answers with a signed `FALSE` verdict that relays phone to phone.
+  - Reuse: Ed25519, QR codec and CRDT already exist. Phone-side Ed25519 verification in the browser is not built yet. This is `[hypothesis]`.
+- **Empirical evidence / Backtest:** **none yet**. There is no code and no numbers, so everything here is `[hypothesis]`. Planned design:
+  - **Where:** a sibling `analyses/pieczec/backtest.py` that reuses `tarczapass/crypto.py`, with author cases plus a blind `redteam_cases.py`.
+  - **Dataset:** a synthetic bulletin corpus with `n ≥ 12` cases:
+    - genuine bulletins;
+    - one-character edits;
+    - a forged issuer key;
+    - a replayed old bulletin;
+    - an expired bulletin;
+    - a truncated or partially scanned QR;
+    - a rotated key;
+    - rumour reports with paraphrases, typos and mixed Polish and Ukrainian, with ground-truth cluster labels assigned by construction.
+  - **Baseline:** today's practice. A resident trusts a message that names an official source in the expected format. HQ reads rumour reports in arrival order without clustering.
+  - **Candidate:** signature, sequence and expiry checks, plus rumour clustering by normalised keywords and location.
+  - **Metrics:**
+    - false "verified" on tampered, forged or replayed input. This is the safety gate: 0, and no worse than the baseline;
+    - false "tampered" on genuine input;
+    - rumour clustering pairwise F1 against ground truth;
+    - bytes per bulletin;
+    - time to verdict.
+  - **Known limit:** the crypto gate passes by construction, so the real test is the rumour loop and the scan UX.
+- **Edge cases / Honest misses (expected):**
+  - Key distribution and revocation. A phone with no pinned key can only say "unknown".
+  - A genuine bulletin can still carry a wrong fact.
+  - Clustering rumours across languages.
+  - Poster QR readability in low light.
+  - Red-team kill question: can we answer "how are keys distributed, rotated and revoked?" in 20 s? Pinned key + sequence + expiry are mandatory, otherwise a forged-poster demo becomes a stage failure.
+- **Prior art / substitutes** (checked 2026-12-05):
+  - [IETF draft-sharma-oepb-00](https://datatracker.ietf.org/doc/html/draft-sharma-oepb-00) and draft-koga-warn-00 are signed-alert drafts that nobody deploys.
+  - [EchoSign](https://github.com/TruVortex/echosign) is a hackathon project that signs emergency codes with Ed25519 and sends them over audio, not QR.
+  - [arXiv 2607.08383](https://arxiv.org/abs/2607.08383) is an offline Ed25519 QR proof of concept outside emergencies.
+  - Animated-QR transport already exists, so it is not part of the novelty: [txqr](https://github.com/divan/txqr), Blockchain Commons animated QR (UR / Luby transform) and blastQR, plus meow-decoder (named by the red team, not opened).
+  - The red team also names offline digital-signature verifiers (Scrutineer, IDeTRUST); they were not opened.
+  - Rumour tracking is manual, using the [CDAC "Rumour has it" guide](https://library.alnap.org/system/files/content/resource/files/main/cdac-rumour-has-it-guide.pdf), Internews and FEMA Rumor Control, all of it online.
+  - **Verdict:** partially covered. The offline rumour loop with signed rebuttals looks open.
+- **1 fast falsification test:** run 10 genuine and 10 tampered bulletins as QR codes from a laptop screen and from a printout. Scan them with 2 phones (Android Chrome and iOS Safari) in airplane mode in a static PWA page using in-browser Ed25519. **Pass:** 20/20 classified correctly on both phones, median scan-to-verdict ≤ 3 s at 50 cm. **Fail:** drop the poster channel or the idea.
+
+### Reach-Check: who never received the warning
+
+- **Track:** Software (track 3, with track 1 offline coordination)
+- **Verdict:** `hypothesis` (team decides go). Rubric score 73 (I 3.5 / T 4 / P 3.5 / D 4 / C 3; P was lowered from 4 after the red team because no real sołtys was in the loop). g1 and g3 proposed it independently. Its main advantage is the highest reuse of the existing stack.
+- **User / Payer & concrete decision:**
+  - **Users:** the sołtys (village head) or a block volunteer, and the gmina crisis team.
+  - **Decision:** which streets or addresses to visit door to door now, because the alert or siren never reached them.
+  - **Payer:** the gmina or powiat crisis-management budget. This is `[hypothesis]`.
+  - **Problem evidence:** NIK audit D/25/507 on the 2024 flood ([PDF](https://www.nik.gov.pl/kontrole/wyniki-kontroli-nik/pobierz,kst~d_25_507_202511281209331764328173~id0~01,typ,kj.pdf)), which says that for two alert campaigns the send time was known only from the end-of-campaign report, "nawet po 8 godzinach" (up to 8 hours later). Also [RMF24](https://www.rmf24.pl/polska/news-problem-z-alertami-rcb-osoby-z-niepelnosprawnoscia-wyliczaja-przeszkody-i-zawilosci,nIdn,1022758) on RCB alert barriers for people with disabilities. Both are `[confirmed in source]`, checked 2026-12-05.
+- **Core tech / data:**
+  - The alert campaign is cached on the device.
+  - Residents tap "heard / not heard". The sołtys ticks off streets.
+  - Every observation goes into a CRDT per address, with an explicit "not visited" state.
+  - Sync is over QR or reconnect, and produces a gap map, a time-to-reach curve and a printable never-reached list.
+  - Reuse: this is roughly the whole existing fallback layer (Ed25519, QR codec, CRDT, PWA). The never-reached list and the map are new. This is `[hypothesis]`.
+- **Empirical evidence / Backtest:** **none yet**, so everything here is `[hypothesis]`. Planned design:
+  - **Where:** a sibling `analyses/reachcheck/backtest.py` that reuses `lifeclock/crdt.py` and `codec.py`.
+  - **Dataset:** synthetic villages of S streets × H addresses with ground-truth reach. Cases (`n ≥ 12`):
+    - typical;
+    - partition: the sołtys is offline 10–120 min;
+    - two volunteers with overlapping streets;
+    - duplicate and contradictory check-ins;
+    - clock skew;
+    - late arrivals;
+    - streets nobody visited.
+  - **Baseline:** today's practice, either a paper tally per street merged by last write wins, or an online "did you hear it" form that only counts submitted responses.
+  - **Candidate:** a per-address CRDT merge plus the never-reached rule.
+  - **Metrics:**
+    - lost acknowledgements after merge (0);
+    - false "reached" addresses. This is the safety gate: no worse than the baseline;
+    - never-reached recall and precision against ground truth;
+    - sync bytes per street.
+- **Edge cases / Honest misses (expected):**
+  - With thin data from a handful of phones, the map can look empty.
+  - "Did not hear" is self-reported, and a missing answer is not the same as not reached.
+  - The candidate loses to the baseline when only one volunteer is online the whole time.
+  - The demo is circular, as the red team says: "14 addresses never heard" comes from synthetic data we inject. The pitch must label it as synthetic.
+  - MSWiA's SOiA app (due in December) and Cell Broadcast (H2 2027) will change the alert channel. Pitch this as measuring reach for any channel, not as a fix for SMS.
+- **Prior art / substitutes** (checked 2026-12-05):
+  - Siren-test surveys run online and on an opt-in basis: [Southern Marin "Did You Hear It"](https://smfd.org/our-district/preparedness/lrad-emergency-sirens), Maui and Kaua'i post-test forms, Berkeley, the RAND study of Wireless Emergency Alerts reach (named by the red team), and the BBK Warntag survey (about 833k responses, quoted in the synthesis).
+  - NoiseCapture builds audibility maps.
+  - None of them is offline, uses a proxy such as a sołtys, or keeps an explicit never-reached list.
+  - **Verdict:** partially covered.
+- **1 fast falsification test:** use the existing `lifeclock/crdt.py` in a < 60 min script. Generate 2–3 replicas with 50 check-ins each and 20 overlapping addresses. Merge them in 100 random orders and partitions. **Pass:** 0 lost acknowledgements, an identical never-reached list across all 100 orders, and 0 differences from ground truth. **Fail:** any divergence means the CRDT needs a redesign before scope lock.
+
+### Puk-Puk: absence alerts for people living alone in a block
+
+- **Track:** Software (track 1: offline coordination)
+- **Verdict:** `hypothesis` (team decides go). Rubric score 75 (I 3.5 / T 4 / P 4 / D 4 / C 3), from g6 #5. It replaces PowerCard in the #3 slot. I agree with the red team ([98](research/divergent/98-divergent-redteam.md)) on two counts:
+  - **Privacy:** PowerCard's door-readable QR says "this flat has a ventilator or oxygen". That is health data under GDPR Art. 9, readable by anyone on the stairs. It will be the first Q&A question, and encrypting it would break the offline "scan by any volunteer" flow. Puk-Puk's sticker holds only an opaque flat id, and the card a colour.
+  - **Build time:** last-seen-wins on one timestamp per flat is a smaller 24 h build than a derated battery clock.
+  - **Cost of the switch:** PowerCard's open niche and its reuse of the survival clock. It moves to the [backlog](#divergent-swarm-backlog-2026-12-05). I reject the red team's P 5 because there is no code.
+- **User / Payer & concrete decision:**
+  - **Users:** stairwell neighbours and a block volunteer or housing-cooperative caretaker during a multi-day blackout.
+  - **Decision:** which flats to knock on first. Flats not seen for the longest time, or showing NEED or NO ANSWER, rise to the top.
+  - **Payer:** housing cooperatives or the gmina social-help centre (OPS). This is `[hypothesis]`.
+  - **Problem evidence:** Ukrainian Red Cross says older people who live alone face the greatest difficulties in blackouts, especially in high-rise blocks ([URCS, 2026-02-07](https://redcross.org.ua/en/news/2026/02/139427/), `[confirmed in source]`, checked 2026-12-05). It does **not** say that neighbours provide the help. Lift entrapment on 2025-04-28 is quoted in g6 but was not checked.
+- **Core tech / data:**
+  - Opt-in door sticker with a QR that holds an opaque flat id, plus a paper OK / NEED / NO ANSWER card.
+  - A neighbour scans it in one tap, offline.
+  - Per-flat last-seen and state go into a CRDT. The merge takes the maximum observed time with a hybrid logical clock, so a skewed phone cannot make a flat look recently seen.
+  - The block view ranks flats by hours since last seen.
+  - Sync is over QR or reconnect.
+  - Reuse: `lifeclock/crdt.py`, `codec.py`, the QR courier and the PWA. This is `[hypothesis]`.
+- **Empirical evidence / Backtest:** **none yet**, so everything here is `[hypothesis]`. Planned design:
+  - **Where:** a sibling `analyses/pukpuk/backtest.py`.
+  - **Dataset:** synthetic blocks of 20–80 flats, each with a ground-truth time when it needs a visit. Neighbours make rounds, with partitions, phone clock skew of ±30 min, duplicate scans, a stale OK card, and flats nobody visited. `n ≥ 12`.
+  - **Baselines:** each phone ranks only its own rounds (no merge), or merge by last write wins on device time.
+  - **Candidate:** a CRDT max-merge with a hybrid logical clock, then rank by hours since last seen, with NEED and NO ANSWER first.
+  - **Metrics:**
+    - flats that needed a visit and were not visited within X h. This is the safety gate: no worse than the baseline;
+    - flats shown as more recently seen than ground truth. This is a second safety gate: 0;
+    - duplicate visits;
+    - sync bytes per round.
+- **Edge cases / Honest misses (expected):**
+  - An absence of check-ins does not prove distress. A flat might be empty because the family evacuated.
+  - Uptake depends on opt-in.
+  - Even with no health data, a sticker still signals "someone vulnerable lives here", which is a burglary or targeting risk.
+  - On a block with one active neighbour, the merge adds nothing over a paper list.
+- **Prior art / substitutes** (checked 2026-12-05):
+  - Physical OK/HELP door signs ([Clatsop County](https://dailyastorian.com/2016/09/14/ok-help-signs-offered-for-emergency-response)).
+  - Self check-in apps: [I'm OK](https://apps.apple.com/app/id6757763851), and Still OK (online), which the red team named.
+  - [Lantern: Power Outage Chat](https://apps.apple.com/app/id6821855530), the closest substitute. The final red team opened it: an offline Bluetooth neighbour app on iOS with check-ins, help requests, signed messages and a "Practice an outage" drill.
+  - **Difference:** the absence signal ("no knock in X h → red"), ranked across one block from neighbours' rounds, works on paper with no app on the resident's phone. A self check-in or chat does not do this. If the pitch cannot state this in one sentence, Lantern covers the idea.
+  - **Verdict:** partially covered.
+- **1 fast falsification test:** a < 60 min script on `lifeclock/crdt.py` with 12 synthetic blocks and 3 neighbour phones each, random partitions and ±30 min clock skew, merged in 100 random orders. **Pass:**
+  - 0 divergent merged states;
+  - 0 flats shown as more recently seen than ground truth;
+  - every flat unseen for more than 12 h ranks in the top 10 in 12/12 blocks.
+
+  **Fail:** the absence ranking is not trustworthy, so no-go.
+
 ## Backlog
 
 **1. PulseGrid — Unified Compromise A: Survival-Driven Crisis Dispatch** (Software: #2 + #3 + #4 combined)
@@ -149,6 +315,17 @@ Filled from the demos in `examples/demo-starter/` per [validation.md](validation
 
 *(Note: Pure B2C `MeshAid` neighborhood map was deprioritized as Red Ocean with weak peacetime monetization; its QR Courier mechanism is kept in [methods.md](methods.md#shared-resilience-architecture).)*
 
+### Divergent swarm backlog (2026-12-05)
+
+These come from the [divergent swarm](research/divergent/README.md). Scores use the 06 §4 rubric ×20, where ±3 is noise. Every line is `[hypothesis]`. None has code yet.
+
+- **Hours of Safety** (U, 78 → 74 after the red team (T 3, C 3), [g5](research/divergent/g5-data-first.md)): tells a household how many hours its home stays warm in a winter blackout, using a forecast and an RC model calibrated from 2 thermometer readings. [SINTEF](https://sintef.no/en/latest-news/2023/for-how-long-can-you-keep-warm-during-a-power-outage) supports the problem. *Why not now:* nothing syncs between devices, which is weak on Completeness and on the "operating during a crisis" framing. The TABULA building parameters are unverified. The concept already exists as research, from RMI and the passive-survivability literature. A single "safe until 03:40" number repeats the optimistic single-number trap that LifeClock fell into, so it would need a range. Build it later as a module on the `survival.py` clock.
+- **PowerCard** (D, 74 after the red team; I 4 / T 3.5 / P 3.5 / D 4 / C 3, [g1](research/divergent/g1-problem-first.md)): a QR on the door of homes with oxygen or ventilators, so a volunteer's street list sorts by battery hours left, using the `survival.py` clock. A full card was drafted and then swapped for Puk-Puk. Prior art: the [HHS emPOWER](https://empowerprogram.hhs.gov/about.html) registry and map, and the Austin Energy, AARP and Larimer electricity-dependent registries. Sorting a street by remaining battery hours looks open. *Why not now:* the door-readable QR holds GDPR Art. 9 health data. Interpelacja 17319 only shows that the social-welfare system has no register. The red team at LifeClock showed that datasheet battery figures are unsafe without derating. If time allows after Puk-Puk works, revisit it as an opt-in, encrypted 'hours left' field on the Puk-Puk card.
+- **Glass Drop / Fala / ETER** (P, 74; g6 #2, 72 (I 4 / T 4 / P 2.5 / D 4 / C 3); and g4 #2): carry a signed bulletin over an animated QR or audio chirps at about 8–16 B/s. *Why not now:* these are Pieczęć's transport layer, not a product. txqr, Blockchain Commons animated QR and [EchoSign](https://github.com/TruVortex/echosign) (Ed25519 over FSK audio) already exist, and camera and over-the-air audio reliability are unproven. Add one only if the two-device loop works by 23:00, and demo audio over a speaker only.
+- **Alert Lens** (H, 72 → 70 after the red team (I 3, T 2.5), [g2](research/divergent/g2-unusual-users.md)): turns an RCB alert into a UA/EN/easy-read pictogram card offline. *Why not now:* nothing syncs, and Japan's Safety tips app is a strong precedent. Build it later as a module of Reach-Check.
+- **Water-to-Door Clock** (B, 71, [g1](research/divergent/g1-problem-first.md) and [g5](research/divergent/g5-data-first.md)): estimates the hours until flood water reaches a street, as an offline replay of the 2024 flood. *Why not now:* it is a heuristic, not hydrology, so a per-address time is a safety claim we cannot back and IMGW would object. NWS and FloodMapp already do this in the US. The defensible cut is gauge-to-gauge lag from the 2024 data. The red team says to kill the full scope for the 22 h build, and I agree: only a gauge-lag replay could go in, as a module.
+- **Mgła** (g4 #4; I 2.5 / T 3.5 / P 4 / D 4 / C 3 → 67, [g4](research/divergent/g4-analogies-inversion.md)): a situational map where reports fade by type-specific half-life and the sync budget goes to re-checking pins that may be stale. *Why not now:* low novelty, since TAK already has stale timeouts and Waze has "not there" votes. Build it later as a map module for Pieczęć or Puk-Puk.
+
 ## Tested and rejected
 
 Log disproven or deprioritized concepts here so teammates and agents do not re-investigate dead ends.
@@ -157,3 +334,33 @@ Log disproven or deprioritized concepts here so teammates and agents do not re-i
 |---|---|---|---|
 | MeshAid (pure B2C neighborhood map) | Market/prior-art & peacetime monetization review (`[confirmed in source]`) | Crowded B2C crisis-map category with weak buyer/payer loop | Red Ocean with weak peacetime ROI; QR Courier transport retained in [methods.md](methods.md#shared-resilience-architecture) |
 | Flood routing / shelter map (CASSINI 2026) | Rival and state-tool review at CASSINI 2026 (`[confirmed in source]`) | BlackoutNav plus 41 EU flood/shelter projects; state GdzieSięUkryć.pl has 88,218 shelter points (2.11.2026) | Crowded, state service exists, no distinct payer; routing only as a feature ([07 §3](research/07-cassini-lessons.md#3-why-flood-routing-and-shelter-maps-were-killed-there)) |
+| Pharmacy Passport (M) | Rubric 06 §4 + shallow novelty check, 2026-12-05 (`[hypothesis]`), [synthesis §2](research/divergent/00-divergent-synthesis.md#2-oceny-rubryka-06-4-ściśle) | 75 (I 3.5 / T 4.5 / P 3 / D 4 / C 4) | Signed Rx card plus a CRDT ledger to catch double dispensing. Already covered in-house by TarczaPass (#7) Rx vouchers with double-spend detection. The card is covered by SMART Health Cards and IPS. Pharmacy-law risk. The red team adds that its evidence is about ambulances, not pharmacies, and that the card is self-signed, so anyone can mint one. [g2](research/divergent/g2-unusual-users.md) |
+| Assist-Drill (F) | Rubric 06 §4 + shallow novelty check, 2026-12-05 (`[hypothesis]`), [synthesis §2](research/divergent/00-divergent-synthesis.md#2-oceny-rubryka-06-4-ściśle) | 70 | Reads as an attendance list. Low innovation. [g1](research/divergent/g1-problem-first.md) |
+| Tanker Passport (N) | Rubric 06 §4 + shallow novelty check, 2026-12-05 (`[hypothesis]`), [synthesis §2](research/divergent/00-divergent-synthesis.md#2-oceny-rubryka-06-4-ściśle) | 70 | No evidence that Poland labels the origin of tanker water. A narrow variant of signed QR. [g2](research/divergent/g2-unusual-users.md) |
+| Mówię-Raport (R) | Rubric 06 §4 + shallow novelty check, 2026-12-05 (`[hypothesis]`), [synthesis §2](research/divergent/00-divergent-synthesis.md#2-oceny-rubryka-06-4-ściśle) | 70 (C 2) | On-device speech model size and phone WebGPU make it a 24 h build risk. Generic voice-to-form. [g3](research/divergent/g3-new-enablers.md) |
+| Voice Codec (L) | Rubric 06 §4 + shallow novelty check, 2026-12-05 (`[hypothesis]`), [synthesis §2](research/divergent/00-divergent-synthesis.md#2-oceny-rubryka-06-4-ściśle) | 69 (wildcard) | Too abstract for the pitch. The technique already exists as the PGP word list and Bytewords with CRC. [g2](research/divergent/g2-unusual-users.md) |
+| GNSS Trust Meter / Proof Pocket (C) | Rubric 06 §4 + shallow novelty check, 2026-12-05 (`[hypothesis]`), [synthesis §2](research/divergent/00-divergent-synthesis.md#2-oceny-rubryka-06-4-ściśle) | 68 | Off the official tracks. A browser cannot read raw GNSS. [g1](research/divergent/g1-problem-first.md) and [g5](research/divergent/g5-data-first.md) |
+| Analog Mode Kit (E) | Rubric 06 §4 + shallow novelty check, 2026-12-05 (`[hypothesis]`), [synthesis §2](research/divergent/00-divergent-synthesis.md#2-oceny-rubryka-06-4-ściśle) | 68 (wildcard) | Looks like a document generator, so weak on Design and Completeness, even though it is timely (ministry recommendation of 30.11.2026). [g1](research/divergent/g1-problem-first.md) |
+| Barn Guardian (J) | Rubric 06 §4 + shallow novelty check, 2026-12-05 (`[hypothesis]`), [synthesis §2](research/divergent/00-divergent-synthesis.md#2-oceny-rubryka-06-4-ściśle) | 68 | Narrow user (livestock buildings). Weak on sync. [g2](research/divergent/g2-unusual-users.md) |
+| Boil Notice Desk (K) | Rubric 06 §4 + shallow novelty check, 2026-12-05 (`[hypothesis]`), [synthesis §2](research/divergent/00-divergent-synthesis.md#2-oceny-rubryka-06-4-ściśle) | 68 | Mostly rule templates. Weak "wow". [g2](research/divergent/g2-unusual-users.md) |
+| Time to Silence (V) | Rubric 06 §4 + shallow novelty check, 2026-12-05 (`[hypothesis]`), [synthesis §2](research/divergent/00-divergent-synthesis.md#2-oceny-rubryka-06-4-ściśle) | 68 (C 2) | BTS battery data is not public, so the model cannot be checked. Weak completeness. [g5](research/divergent/g5-data-first.md) |
+| Door-Knock Priority Map (W) | Rubric 06 §4 + shallow novelty check, 2026-12-05 (`[hypothesis]`), [synthesis §2](research/divergent/00-divergent-synthesis.md#2-oceny-rubryka-06-4-ściśle) | 68 | Merged into PowerCard (now in the backlog) and Puk-Puk. A static census grid adds nothing live. [g5](research/divergent/g5-data-first.md) |
+| Sky Ear (Q) | Rubric 06 §4 + shallow novelty check, 2026-12-05 (`[hypothesis]`), [synthesis §2](research/divergent/00-divergent-synthesis.md#2-oceny-rubryka-06-4-ściśle) | 67 | Military ambiguity (drone detection). Low practicality (P 2). [g3](research/divergent/g3-new-enablers.md) |
+| Silent Siren (I) | Rubric 06 §4 + shallow novelty check, 2026-12-05 (`[hypothesis]`), [synthesis §2](research/divergent/00-divergent-synthesis.md#2-oceny-rubryka-06-4-ściśle) | 66 (wildcard) | auris (Devpost) already ships mic detection with a flash. Only recognising the Polish "alarm cancelled" signal is open. Mic and vibration on iOS are a demo risk. [g2](research/divergent/g2-unusual-users.md) |
+| Pendrive Courier (S) | Rubric 06 §4 + shallow novelty check, 2026-12-05 (`[hypothesis]`), [synthesis §2](research/divergent/00-divergent-synthesis.md#2-oceny-rubryka-06-4-ściśle) | 66 (P 2) | A transport detail, not a product. QR courier and CRDT sync already exist. [g3](research/divergent/g3-new-enablers.md) |
+| Water-Gap Map (Y) | Rubric 06 §4 + shallow novelty check, 2026-12-05 (`[hypothesis]`), [synthesis §2](research/divergent/00-divergent-synthesis.md#2-oceny-rubryka-06-4-ściśle) | 64 | A static GIS overlay with weak live use. [g5](research/divergent/g5-data-first.md) |
+| Blackout Sentinel (O) | Rubric 06 §4 + shallow novelty check, 2026-12-05 (`[hypothesis]`), [synthesis §2](research/divergent/00-divergent-synthesis.md#2-oceny-rubryka-06-4-ściśle) | 63 | Covered: GridWatch/DumsorWatch use the same method, and it is patented (US10566835). [g3](research/divergent/g3-new-enablers.md) |
+| Grid Stress Compass (X) | Rubric 06 §4 + shallow novelty check, 2026-12-05 (`[hypothesis]`), [synthesis §2](research/divergent/00-divergent-synthesis.md#2-oceny-rubryka-06-4-ściśle) | 60 | A repackaged PSE reserves feed (I 2). [g5](research/divergent/g5-data-first.md) |
+| Corroboration Lens (Z) | Rubric 06 §4 + shallow novelty check, 2026-12-05 (`[hypothesis]`), [synthesis §2](research/divergent/00-divergent-synthesis.md#2-oceny-rubryka-06-4-ściśle) | 60 | Overlaps the AegisDispatch trust engine, which failed its red team. [g5](research/divergent/g5-data-first.md) |
+| AlertGap (G) | Rubric 06 §4 + shallow novelty check, 2026-12-05 (`[hypothesis]`), [synthesis §2](research/divergent/00-divergent-synthesis.md#2-oceny-rubryka-06-4-ściśle) | 58 | Decision clock for sending an alert (I 2). Superseded by Reach-Check, which measures the outcome instead. [g1](research/divergent/g1-problem-first.md) |
+| Battery-Budget Radio (T) | Rubric 06 §4 + shallow novelty check, 2026-12-05 (`[hypothesis]`), [synthesis §2](research/divergent/00-divergent-synthesis.md#2-oceny-rubryka-06-4-ściśle) | 58 | Needs Meshtastic hardware; a simulated version is a jury cliché. [g3](research/divergent/g3-new-enablers.md) |
+| Ogon: pet evacuation passport (g6 #3) | Rubric 06 §4, scored by this review (g6 was not in the synthesis), 2026-12-05 (`[hypothesis]`) | 71 (I 3 / T 3.5 / P 4 / D 4 / C 3.5) | QR pet tags and matching already exist (PetHub, Petco Love Lost, DocuPet); only "offline" is new. The jury may see it as a side topic next to saving people. [g6](research/divergent/g6-contrarian-wildcards.md) |
+| Alarm 19:00: household drill game (g6 #4) | Rubric 06 §4, scored by this review (g6 was not in the synthesis), 2026-12-05 (`[hypothesis]`) | 64 (I 3 / T 2.5 / P 3.5 / D 4 / C 3) | Preparation, not "operating during a crisis". Tokyo's preparedness app is a precedent, and the red team says Lantern has a practice mode. Weak resilience. [g6](research/divergent/g6-contrarian-wildcards.md) |
+| Archiwum 48h: wet-heritage triage (g6 #6) | Rubric 06 §4, scored by this review (g6 was not in the synthesis), 2026-12-05 (`[hypothesis]`) | 63 (I 3.5 / T 3 / P 2.5 / D 3.5 / C 3) | Far from the crisis-response theme. Conservation rules cannot be validated in 24 h. ICCROM-FAR covers professionals. [g6](research/divergent/g6-contrarian-wildcards.md) |
+| Bajka po Ciemku: child calm-down kit (g6 #7) | Rubric 06 §4, scored by this review (g6 was not in the synthesis), 2026-12-05 (`[hypothesis]`) | 59 (I 2.5 / T 3 / P 3 / D 4 / C 2) | Technically thin, and weak on sync and coordination. [g6](research/divergent/g6-contrarian-wildcards.md) |
+| KARTKA: paper sheet as a CRDT delta (g4 #1) | Rubric 06 §4, scored by this review from the late g4 retry (not in the synthesis), 2026-12-05 (`[hypothesis]`) | 69 (I 3.5 / T 4.5 / P 3 / D 3 / C 3; g4 self-score 4/5/4/3/3) | The sync core is our existing QR courier plus CRDT. The QR transport already exists (txqr, Blockchain Commons). QR throughput on stage is a risk. Keep the "printed sheet is a replica" idea as a possible Pieczęć poster feature. [g4](research/divergent/g4-analogies-inversion.md) |
+| ETER: signed one-way audio broadcast (g4 #2) | Rubric 06 §4, scored by this review from the late g4 retry (not in the synthesis), 2026-12-05 (`[hypothesis]`) | 65 (I 3.5 / T 4 / P 2.5 / D 3 / C 3) | EchoSign already does Ed25519 over FSK audio. Audio is unreliable indoors (arXiv 2602.02249). It is a transport option only; see the Glass Drop / Fala / ETER backlog line. [g4](research/divergent/g4-analogies-inversion.md) |
+| Ile jeszcze nie wiemy: capture–recapture nowcast (g4 #5) | Rubric 06 §4, scored by this review from the late g4 retry (not in the synthesis), 2026-12-05 (`[hypothesis]`) | 62 (I 4 / T 2.5 / P 2.5 / D 3 / C 3) | Its independence assumptions cannot be tested. The "we estimate 60–75" figure cannot be defended in Q&A without field data. Weak resilience story. [g4](research/divergent/g4-analogies-inversion.md) |
+| HaltBoard: circuit breaker for report spikes (g4 #6) | Rubric 06 §4, scored by this review from the late g4 retry (not in the synthesis), 2026-12-05 (`[hypothesis]`) | 64 (I 3 / T 3 / P 3.5 / D 3.5 / C 3) | A wrong halt delays a genuine alarm, which is a safety risk. Facebook's virality breaker is a precedent. Too close to the AegisDispatch trust engine, which failed its red team. [g4](research/divergent/g4-analogies-inversion.md) |
+| Fault Bisect: query-minimising fault localisation (g4 #7) | Rubric 06 §4, scored by this review from the late g4 retry (not in the synthesis), 2026-12-05 (`[hypothesis]`) | 61 (I 3.5 / T 3 / P 2.5 / D 3 / C 3) | Needs a believable feeder or pipe topology, which we would have to invent. Synthetic only. [g4](research/divergent/g4-analogies-inversion.md) |
+| NIE-DWA-RAZY: conflict advisories and bounded counters (g4 #8) | Rubric 06 §4, scored by this review from the late g4 retry (not in the synthesis), 2026-12-05 (`[hypothesis]`) | 63 (I 2.5 / T 4.5 / P 3.5 / D 2.5 / C 3) | This is the existing direction's fuel double-claim block (see [mvp-proposal.md](mvp-proposal.md)) and TarczaPass. Not a new idea. Visually dry. [g4](research/divergent/g4-analogies-inversion.md) |
