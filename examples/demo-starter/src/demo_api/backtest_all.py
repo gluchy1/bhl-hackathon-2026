@@ -28,6 +28,8 @@ SUITES: tuple[Suite, ...] = (
     Suite("Idea test: LifeClock Drill", "demo_api.analyses.lifeclock_drill.backtest"),
     Suite("Idea test: Handoff", "demo_api.analyses.handoff.backtest"),
     Suite("Idea test: FloodRoute", "demo_api.analyses.floodroute.backtest"),
+    Suite("Idea test: FloodMap", "demo_api.analyses.floodmap.backtest"),
+    Suite("Idea test: Coverage", "demo_api.analyses.coverage.backtest"),
 )
 
 type Runner = Callable[[Suite], int]
