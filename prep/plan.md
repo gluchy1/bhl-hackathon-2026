@@ -6,11 +6,11 @@ Claim disjoint files/directories before launching parallel human or agent work.
 
 | Area / Path | Owner | Branch / Worktree | Status | Next handoff |
 |---|---|---|---|---|
-| `examples/demo-starter/**/tarczapass*` | agent (T3) | `feat/demo-all` | integrating | user review |
-| `examples/demo-starter/**/lifeclock*` | agent (T3) | `feat/demo-all` | integrating | user review |
-| `examples/demo-starter/**/pulsegrid*` | agent (T3) | `feat/demo-all` | integrating | user review |
-| `examples/demo-starter/**/aegisdispatch*` | agent (T3) | `feat/demo-all` | integrating | user review |
-| `examples/demo-starter/` overview/shared: `web/src/components/demo-home*`, `demo-summary*`, `web/src/features/summaries.ts`, `src/demo_api/backtest_all.py`, `mise.toml`, `web/vite.config.ts`, `README.md` | agent (T3) | `feat/demo-all` | integrating | user review |
+| `prep/pulsegrid.md`, `prep/ideas.md` (#1) | `@JakupBee` | `docs/pulsegrid-spec` (PR #8) | open PR | teammate review & squash-merge |
+| `prep/lifeclock-pro.md`, `prep/ideas.md` (#2), `prep/methods.md` | `@JakupBee` | `docs/lifeclock-pro-spec` (PR #9) | open PR | teammate review & squash-merge |
+| `prep/tarczapass.md`, `prep/ideas.md` (#7), `prep/methods.md`, `submission/pitch.md` | `@JakupBee` | `docs/tarczapass-spec` (PR #10) | open PR | teammate review & squash-merge |
+| `prep/research/*`, `prep/ideas.md` (intro) | `@gluchy1` | `docs/idea-research` (PR #7) | open PR | teammate review & squash-merge |
+| `AGENTS.md`, `prep/validation.md`, `prep/ideas.md` (cards), `examples/demo-starter/**` (red-team) | `@gluchy1` | `test/redteam-all` (PR #6) | open PR | teammate review & squash-merge |
 
 ## Before the event
 
