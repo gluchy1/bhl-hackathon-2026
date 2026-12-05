@@ -19,6 +19,10 @@ import argparse
 import statistics
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from demo_api.analyses.lifeclock.redteam_cases import Threshold
 
 from demo_api.analyses.lifeclock.crdt import (
     CONSUMERS,
@@ -277,6 +281,17 @@ class Report:
     misses: list[str] = field(default_factory=list)
 
 
+@dataclass(frozen=True, slots=True)
+class ThresholdResult:
+    threshold: str
+    metric: str
+    measured: float
+    measured_display: str
+    limit_display: str
+    safety_gate: bool
+    passed: bool
+
+
 def _scaled(loads: Sequence[Load], scale: float) -> list[Load]:
     return [Load(load.key, load.name, load.tier, load.kw * scale, load.utility) for load in loads]
 
@@ -473,9 +488,102 @@ def format_markdown(report: Report) -> str:
     return "\n".join(lines)
 
 
+def evaluate_thresholds(report: Report, thresholds: Sequence["Threshold"]) -> list[ThresholdResult]:
+    o = report.outcomes
+    base_mae = statistics.fmean(abs(x.base_forecast - x.truth_ttz) for x in o)
+    method_mae = statistics.fmean(abs(x.method_forecast - x.truth_ttz) for x in o)
+    base_unsafe = sum(x.base_forecast - x.truth_ttz > UNSAFE_OVERSHOOT_MIN for x in o)
+    method_unsafe = sum(x.method_forecast - x.truth_ttz > UNSAFE_OVERSHOOT_MIN for x in o)
+    surv = [x for x in o if x.survivable]
+    base_ok = sum(x.base_survives for x in surv)
+    method_ok = sum(x.method_survives for x in surv)
+    base_util = statistics.fmean(x.base_retained for x in surv) if surv else 0.0
+    method_util = statistics.fmean(x.method_retained for x in surv) if surv else 0.0
+    contested = [x for x in o if x.contested]
+    base_g2 = sum(x.base_g2_served for x in contested)
+    method_g2 = sum(x.method_g2_served for x in contested)
+    g2_total = sum(x.g2_claims for x in contested)
+    base_g2_pct = 100.0 * base_g2 / g2_total if g2_total else 0.0
+    method_g2_pct = 100.0 * method_g2 / g2_total if g2_total else 0.0
+
+    if base_mae == 0.0:
+        mae_ratio = 1.0 if method_mae == 0.0 else float("inf")
+    else:
+        mae_ratio = method_mae / base_mae
+
+    values: dict[str, tuple[float, str]] = {
+        "survivable_plans_delta": (
+            float(method_ok - base_ok),
+            f"{method_ok - base_ok:+d} ({method_ok}/{len(surv)} vs {base_ok}/{len(surv)})",
+        ),
+        "unsafe_overforecast_delta": (
+            float(method_unsafe - base_unsafe),
+            f"{method_unsafe - base_unsafe:+d} ({method_unsafe}/{len(o)} vs {base_unsafe}/{len(o)})",
+        ),
+        "ttz_mae_ratio": (
+            mae_ratio,
+            f"{mae_ratio:.3f} ({method_mae:.1f} / {base_mae:.1f} min)",
+        ),
+        "utility_retained_gain_pp": (
+            method_util - base_util,
+            f"{method_util - base_util:+.1f} pp ({method_util:.1f}% vs {base_util:.1f}%)",
+        ),
+        "g2_served_gain_pp": (
+            method_g2_pct - base_g2_pct,
+            f"{method_g2_pct - base_g2_pct:+.1f} pp ({method_g2}/{g2_total} vs {base_g2}/{g2_total})",
+        ),
+    }
+
+    results: list[ThresholdResult] = []
+    for t in thresholds:
+        measured, display = values[t.metric]
+        passed = measured >= t.limit if t.op == ">=" else measured <= t.limit
+        results.append(
+            ThresholdResult(
+                threshold=t.name,
+                metric=t.metric,
+                measured=measured,
+                measured_display=display,
+                limit_display=f"{t.op} {t.limit}",
+                safety_gate=t.safety_gate,
+                passed=passed,
+            )
+        )
+    return results
+
+
+def format_thresholds(results: Sequence[ThresholdResult]) -> str:
+    lines = [
+        "#### Pre-registered thresholds",
+        "",
+        "| Threshold | Gate | Measured | Limit | Result |",
+        "|---|---|---:|---:|---|",
+    ]
+    for r in results:
+        gate = "SAFETY" if r.safety_gate else "HEADLINE"
+        verdict = "PASS" if r.passed else "FAIL"
+        lines.append(
+            f"| {r.threshold} | {gate} | {r.measured_display} | {r.limit_display} | **{verdict}** |"
+        )
+    return "\n".join(lines)
+
+
 def main(argv: Sequence[str] | None = None, printer: Callable[[str], object] = print) -> int:
     parser = argparse.ArgumentParser(description="LifeClock offline backtest")
-    parser.parse_args(argv)
+    parser.add_argument(
+        "--suite",
+        choices=("default", "redteam"),
+        default="default",
+        help="Case suite to evaluate (default or pre-registered redteam)",
+    )
+    args = parser.parse_args(argv)
+    if args.suite == "redteam":
+        from demo_api.analyses.lifeclock.redteam_cases import REDTEAM_CASES, THRESHOLDS
+
+        report = run_backtest(REDTEAM_CASES)
+        threshold_results = evaluate_thresholds(report, THRESHOLDS)
+        printer(f"{format_markdown(report)}\n\n{format_thresholds(threshold_results)}")
+        return 0
     printer(format_markdown(run_backtest()))
     return 0
 
