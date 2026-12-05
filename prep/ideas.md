@@ -12,6 +12,7 @@ Shortlist of candidate & unified hybrid ideas before locking MVP scope and prior
 | 4. AegisDispatch (Pure Dispatch + Anti-Disinfo + A*) | Software | 5 | 5 | 4.5 | 4.5 | 4.5 | **4.75** | High (PCZK / utilities / OLiOC) | Medium-High |
 | 5. TriageMesh (Dual-Use START Triage + Hospital Routing) | Software | 4.5 | 4.5 | 5 | 5 | 4.5 | **4.70** | High (DefenseTech / PRM) | Medium |
 | 6. RelayShield (Offline Continuity SDK / Protocol Layer) | Software | 4.5 | 5 | 3.5 | 3.5 | 4.5 | **4.25** | Medium (harder 5-min visual pitch) | Medium |
+| 7. TarczaPass (TarczaPay + SafeRoster — proponowany przez: Jakub Polak) | Software | 5 | 5 | 5 | 5 | 5 | **5.00** | Very High (Fintech/Retail + OLiOC) | **Low** |
 
 ## Backlog
 
@@ -57,5 +58,13 @@ Shortlist of candidate & unified hybrid ideas before locking MVP scope and prior
 - **Core tech / data:** Drop-in CRDT + 60B delta serializer + QR fallback transport SDK + small reference demo app.
 - **Demo story:** 90 s: Wrap a legacy REST workflow with RelayShield -> kill network -> continue operations -> reconnect/QR sync with zero data loss.
 - **Biggest risk:** Too abstract for a 5-min hackathon visual pitch unless wrapped inside #1 or #2.
+
+**7. TarczaPass — Offline'owy Paszport Kryzysowy: TarczaPay + SafeRoster** (Software: Fintech/Retail + Zero-PII Evacuation; **Proponowany przez: Jakub Polak**)
+- **User / Buyer:** Citizens in blackout + retail/pharmacies/fuel stations & banks/BLIK (offline payment continuity) + municipal shelters & PCZK (`33.9 mld zł` OLiOC budget, see [data-sources.md](data-sources.md#domain--regulatory-evidence)).
+- **Peacetime ROI:** Instant offline fallback during card-terminal/cloud outages for shops, pharmacies, and gas stations + RODO-safe check-in for shelters and mass events.
+- **Problem:** When blackouts kill card terminals, BLIK, e-Recepta, and GSM, people without paper cash cannot buy water, fuel, or insulin, while panicked families jam 112 trying to locate evacuated relatives without leaking sensitive PII.
+- **Core tech / data:** One unified offline-first PWA Citizen Pass ([shared resilience layer](methods.md#shared-resilience-architecture)): (1) **TarczaPay** — `Web Crypto API` (ECDSA/Ed25519) pre-signed emergency spending/ration/Rx vouchers (~90B QR spend token) verified completely offline by a POS tablet with CRDT stock deduction and deterministic **double-spend conflict detection** on reconnect; (2) **SafeRoster** — the exact same QR pass checks the citizen into a shelter via `SHA-256` hash inserted into a fixed ~1 KB **Bloom Filter** (~1,000 evacuees, zero plaintext PII), where bitwise `OR` acts as a mathematically pure constant-size CRDT synced across shelters via QR/2G so families can verify safety offline.
+- **Demo story:** 90 s (Airplane Mode): (1) Citizen buys insulin/fuel in 2 taps via signed QR -> offline POS verifies bank signature instantly and updates local stock; (2) Attacker spends the same offline voucher at Shop B -> reconnect clearing catches exact double-spend conflict and protects honest merchant; (3) Citizen checks into a shelter with the same QR -> 1 KB Bloom Filter syncs via QR -> family confirms offline *"Mama bezpieczna w Szkole nr 4"* with zero PII leak.
+- **Biggest risk:** Must explain pre-crisis provisioning clearly in 1 sentence (bank app / mObywatel refreshes the signed emergency limit & public key once daily in the background while online).
 
 *(Note: Pure B2C `MeshAid` neighborhood map was deprioritized as Red Ocean with weak peacetime monetization; its QR Courier mechanism is kept in [methods.md](methods.md#shared-resilience-architecture).)*
