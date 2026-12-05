@@ -90,9 +90,26 @@ Filled from the demos in `examples/demo-starter/` per [validation.md](validation
 - **Prior art / substitutes:** 112/CPR dispatch practice and Waze-style crowd reports not yet checked. CASSINI 2026 rivals BlackoutNav (offline flood routing, Kłodzko) and ARIADNE (rescue-request ranking with simulated residents) cover routing but not working report verification ([07 §2](research/07-cassini-lessons.md#2-rivals-and-prior-art-cassini-2026-finalists)).
 - **1 fast falsification test:** add a routing state of "unverified, avoid if possible" instead of "open", plus a sliding window; pass = unsafe routes ≤ baseline (0) with false closures ≤ 3.
 
+### Current status (2026-12-05 21:00)
+
+**Pending team decision.** Input: five kill-tests and an independent judge ([idea-tests/README.md](research/idea-tests/README.md), [00-judge.md](research/idea-tests/00-judge.md)). All backtest data is synthetic (`[verified in code/data]`, judge re-ran every backtest). Scores are the judge's, not approved claims.
+
+| Rank | Idea | Judge verdict | Score |
+|---|---|---|---|
+| 1 | [Handoff / Pokwitowanie](#handoff-pokwitowanie-offline-signed-receipt-for-incident-reports) | go with changes | 59 |
+| 2 | [Pieczęć](#pieczęć-offline-verifiable-official-bulletins-and-a-rumour-loop) | no-go as product; plan B / module | 64 |
+| 3 | [LifeClock Drill](#lifeclock-drill-blackout-drill--fuel-request-handoff) | no-go standalone; scenario inside handoff | 56 |
+| 4 | [Puk-Puk](#puk-puk-absence-alerts-for-people-living-alone-in-a-block) | no-go | 60 |
+| 5 | [Reach-Check](#reach-check-who-never-received-the-warning) | no-go | 52 |
+
+The judge ranks by value, so scores are not monotonic with rank.
+
+**Recommendation (judge, pending team decision):** build Handoff as "Pokwitowanie": an offline signed receipt for incident reports in the gmina → powiat → voivodeship chain, with a pending/overdue status that survives reload, ack by QR or courier, and merge after reconnect. It needs a forward-to obligation ("received, not passed on", the NIK pattern); without it, it is a to-do list. Choose Pieczęć instead if any one holds: no "chain broken at link X" screen that differs from a spreadsheet by ~21:00; someone finds a sourced Polish forged official bulletin; mentors or jury explicitly reward disinformation resilience over continuity of command. Conditions before the Sunday freeze and the full list: [00-judge.md](research/idea-tests/00-judge.md#rekomendacja-budujemy-pokwitowanie-handoff).
+
+
 ### Divergent swarm top 3 (2026-12-05)
 
-Three new ideas picked from the [divergent swarm](research/divergent/README.md). The swarm had 24 merged ideas plus 7 from g6, which were scored afterwards. The picks were judged on the judging weights, on whether they can be built in 24 h, and on how much they reuse our existing RFC 8032 Ed25519 code (`analyses/tarczapass/crypto.py`), CRDT and codec code (`analyses/lifeclock/crdt.py`, `codec.py`) and survival clock (`lifeclock/survival.py`). Rubric scores (06 §4, ×20, ±3 is noise) come from the synthesis. g6 and g4 were scored by this review. All three were revised after the red team (C 3 for any idea with no code, P lowered for any idea with no real user in the loop). **None of these ideas has code or a backtest yet.** Every claim about the method is `[hypothesis]`. Prior-art checks used 1–4 web searches per idea (2026-12-05), so "nothing found" does not mean "does not exist".
+Three new ideas picked from the [divergent swarm](research/divergent/README.md). The swarm had 24 merged ideas plus 7 from g6, which were scored afterwards. The picks were judged on the judging weights, on whether they can be built in 24 h, and on how much they reuse our existing RFC 8032 Ed25519 code (`analyses/tarczapass/crypto.py`), CRDT and codec code (`analyses/lifeclock/crdt.py`, `codec.py`) and survival clock (`lifeclock/survival.py`). Rubric scores (06 §4, ×20, ±3 is noise) come from the synthesis. g6 and g4 were scored by this review. All three were revised after the red team (C 3 for any idea with no code, P lowered for any idea with no real user in the loop). **Update 2026-12-05:** all three were later kill-tested (see each card's Verdict and Backtest field); the claims in the other fields below remain `[hypothesis]` unless tagged. Prior-art checks used 1–4 web searches per idea (2026-12-05), so "nothing found" does not mean "does not exist".
 
 **Red team reconciliation** ([98-divergent-redteam.md](research/divergent/98-divergent-redteam.md), final version of about 18:40 on 2026-12-05, run on a different model; it replaced a draft from 18:26 and reached the same conclusions). Applied:
 
@@ -116,7 +133,7 @@ Rebutted:
 ### Pieczęć: offline-verifiable official bulletins and a rumour loop
 
 - **Track:** Software (track 3: verifying threats)
-- **Verdict:** `hypothesis` (team decides go). Rubric score 77 (I 3.5 / T 4.5 / P 3.5 / D 4.5 / C 3; C was lowered from 4 after the red team because there is no code). This is the strongest convergence signal across all generators: g6 #1 and g4 #3 proposed it independently. Glass Drop (synthesis P) is its transport layer, and the red team ranks this pair #1.
+- **Verdict:** `no-go` as a product, usable as a 4–6 h module and plan B (judge, 2026-12-05, score 64/100; [report](research/idea-tests/pieczec.md), [judge](research/idea-tests/00-judge.md)). Pre-test rubric score 77 (I 3.5 / T 4.5 / P 3.5 / D 4.5 / C 3). This is the strongest convergence signal across all generators: g6 #1 and g4 #3 proposed it independently. Glass Drop (synthesis P) is its transport layer, and the red team ranks this pair #1.
 - **User / Payer & concrete decision:**
   - **Resident in a flooded or blacked-out gmina:** decides whether to act on a message ("flood banks will be blown at 22:00") or ignore it.
   - **Gmina crisis team:** decides which rumour to rebut first.
@@ -128,7 +145,12 @@ Rebutted:
   - The phone verifies offline. Rumour reports go into a CRDT set and are clustered at HQ.
   - HQ answers with a signed `FALSE` verdict that relays phone to phone.
   - Reuse: Ed25519, QR codec and CRDT already exist. Phone-side Ed25519 verification in the browser is not built yet. This is `[hypothesis]`.
-- **Empirical evidence / Backtest:** **none yet**. There is no code and no numbers, so everything here is `[hypothesis]`. Planned design:
+- **Empirical evidence / Backtest:** `[verified in code/data]`, synthetic cases, judge reproduced it. Command: `cd examples/demo-starter && uv run --locked python -m demo_api.analyses.pieczec.backtest` (or `mise run backtest`).
+  - False accepts of tampered, forged or replayed bulletins: B0 (trust the format) **24**; B1 (verify, abstain when unsure) 0 accepted and 17 unresolved; Pieczęć **6** accepted and 5 unresolved, in blackout 2 vs 10 for B0 (T1 fail: 2 vs B1 0; T1b phone-only 6 vs 0; T3 blackout unresolved 5/17 = 29% > 25%).
+  - Pass: 0 false rejects of authentic bulletins (T2); 280 chars plus certificate fit QR v17 (T4); rumour pairwise F1 0.64 vs 0.04 for exact wording (T5); G-Set merge converged 200/200 (T6).
+  - Why no-go: the gate against the abstaining baseline B1 is harsh (the judge notes people realistically fall back to B0), but there is no documented forged municipal bulletin, a stolen key verifies until a revoke arrives, and a superseded genuine bulletin passes replay checks. The real attack vectors are a fake soldier in person and SMS.
+  - Evidence caveats (judge): the USENIX 2023 study is qualitative (n = 17) and its wording was overstated; arXiv 2607.08383 is confirmed with nuance.
+  - **Originally planned design (kept for reference):**
   - **Where:** a sibling `analyses/pieczec/backtest.py` that reuses `tarczapass/crypto.py`, with author cases plus a blind `redteam_cases.py`.
   - **Dataset:** a synthetic bulletin corpus with `n ≥ 12` cases:
     - genuine bulletins;
@@ -167,7 +189,7 @@ Rebutted:
 ### Reach-Check: who never received the warning
 
 - **Track:** Software (track 3, with track 1 offline coordination)
-- **Verdict:** `hypothesis` (team decides go). Rubric score 73 (I 3.5 / T 4 / P 3.5 / D 4 / C 3; P was lowered from 4 after the red team because no real sołtys was in the loop). g1 and g3 proposed it independently. Its main advantage is the highest reuse of the existing stack.
+- **Verdict:** `no-go` (judge, 2026-12-05, score 52/100; [report](research/idea-tests/reachcheck.md), [judge](research/idea-tests/00-judge.md)). Pre-test rubric score 73 (I 3.5 / T 4 / P 3.5 / D 4 / C 3). g1 and g3 proposed it independently. Its main advantage is the highest reuse of the existing stack.
 - **User / Payer & concrete decision:**
   - **Users:** the sołtys (village head) or a block volunteer, and the gmina crisis team.
   - **Decision:** which streets or addresses to visit door to door now, because the alert or siren never reached them.
@@ -179,7 +201,12 @@ Rebutted:
   - Every observation goes into a CRDT per address, with an explicit "not visited" state.
   - Sync is over QR or reconnect, and produces a gap map, a time-to-reach curve and a printable never-reached list.
   - Reuse: this is roughly the whole existing fallback layer (Ed25519, QR codec, CRDT, PWA). The never-reached list and the map are new. This is `[hypothesis]`.
-- **Empirical evidence / Backtest:** **none yet**, so everything here is `[hypothesis]`. Planned design:
+- **Empirical evidence / Backtest:** `[verified in code/data]`, 40 synthetic villages, judge reproduced it. Command: `cd examples/demo-starter && uv run --locked python -m demo_api.analyses.reachcheck.backtest` (or `mise run backtest`).
+  - Households still unwarned at the deadline (1470 total): sołtys memory 1051, online form 1042, **Reach-Check 1046**, oracle 669. Gain over sołtys memory 0.5% (4.3% at a 30% tap rate); the card's own decision test (≥ 20% fewer) fails. Offline adds almost nothing over an online form.
+  - The G-Set merge is correct: 0 lost acknowledgements of 16,220 over 200 random schedules, versus 4,979 lost with last-write-wins paper sheets. But the baseline problem is not the merge.
+  - 28 false "reached" addresses in the candidate; in `partition_120` relayed taps leaning "heard" made it worse (16 vs 13).
+  - Evidence caveats (judge): RAND RRA2451-1 claim about older and rural residents is unverified (PDF unreadable); the ~1% Warntag figure is a search snippet only.
+  - **Originally planned design (kept for reference):**
   - **Where:** a sibling `analyses/reachcheck/backtest.py` that reuses `lifeclock/crdt.py` and `codec.py`.
   - **Dataset:** synthetic villages of S streets × H addresses with ground-truth reach. Cases (`n ≥ 12`):
     - typical;
@@ -212,7 +239,7 @@ Rebutted:
 ### Puk-Puk: absence alerts for people living alone in a block
 
 - **Track:** Software (track 1: offline coordination)
-- **Verdict:** `hypothesis` (team decides go). Rubric score 75 (I 3.5 / T 4 / P 4 / D 4 / C 3), from g6 #5. It replaces PowerCard in the #3 slot. I agree with the red team ([98](research/divergent/98-divergent-redteam.md)) on two counts:
+- **Verdict:** `no-go` as the main build (judge, 2026-12-05, score 60/100; [report](research/idea-tests/pukpuk.md), [judge](research/idea-tests/00-judge.md)); could return as a feature. Pre-test rubric score 75 (I 3.5 / T 4 / P 4 / D 4 / C 3), from g6 #5. It replaces PowerCard in the #3 slot. I agree with the red team ([98](research/divergent/98-divergent-redteam.md)) on two counts:
   - **Privacy:** PowerCard's door-readable QR says "this flat has a ventilator or oxygen". That is health data under GDPR Art. 9, readable by anyone on the stairs. It will be the first Q&A question, and encrypting it would break the offline "scan by any volunteer" flow. Puk-Puk's sticker holds only an opaque flat id, and the card a colour.
   - **Build time:** last-seen-wins on one timestamp per flat is a smaller 24 h build than a derated battery clock.
   - **Cost of the switch:** PowerCard's open niche and its reuse of the survival clock. It moves to the [backlog](#divergent-swarm-backlog-2026-12-05). I reject the red team's P 5 because there is no code.
@@ -228,7 +255,11 @@ Rebutted:
   - The block view ranks flats by hours since last seen.
   - Sync is over QR or reconnect.
   - Reuse: `lifeclock/crdt.py`, `codec.py`, the QR courier and the PWA. This is `[hypothesis]`.
-- **Empirical evidence / Backtest:** **none yet**, so everything here is `[hypothesis]`. Planned design:
+- **Empirical evidence / Backtest:** `[verified in code/data]`, synthetic blocks, judge reproduced it. Command: `cd examples/demo-starter && uv run --locked python -m demo_api.analyses.pukpuk.backtest` (or `mise run backtest`).
+  - Pre-registered gate against the real workaround (a plain knock round): **FAIL**. 12 h detection lift **+5.9 pp** (1660 vs 1381 flats, 35% vs 29%) where the gate needs +10 pp; overstated sightings 0 (pass); false escalations **+61%** (1450 vs 898). The weaker gate against "local" and "naive" baselines passes (35% vs 28%), but those are not what volunteers do.
+  - Merge is correct, 42,502 vs 0 on the safety counter. The failure list has 32 items. One extra volunteer beats the software.
+  - Prior-art caveat (judge): HowAreYou (Singapore) is a 2024 Build for Good submission, not a deployed programme; this weakens the "already exists" argument but not the verdict. Ed25519 in browsers is confirmed (Chrome 137, Firefox 129, Safari 17).
+  - **Originally planned design (kept for reference):**
   - **Where:** a sibling `analyses/pukpuk/backtest.py`.
   - **Dataset:** synthetic blocks of 20–80 flats, each with a ground-truth time when it needs a visit. Neighbours make rounds, with partitions, phone clock skew of ±30 min, duplicate scans, a stale OK card, and flats nobody visited. `n ≥ 12`.
   - **Baselines:** each phone ranks only its own rounds (no merge), or merge by last write wins on device time.
@@ -255,6 +286,57 @@ Rebutted:
   - every flat unseen for more than 12 h ranks in the top 10 in 12/12 blocks.
 
   **Fail:** the absence ranking is not trustworthy, so no-go.
+
+### Handoff (Pokwitowanie): offline signed receipt for incident reports
+
+- **Track:** Software (track 1: offline coordination)
+- **Verdict:** `go with changes` (judge, 2026-12-05, score 59/100, self-score 62; [report](research/idea-tests/handoff.md), [judge](research/idea-tests/00-judge.md)). Build as the headline only with a forward-to obligation; otherwise it is a to-do list. **Pending team decision.**
+- **User / Payer & concrete decision:**
+  - **Users:** crisis-staff duty officers in the gmina → powiat → voivodeship chain.
+  - **Decision:** which sent report has no receipt yet and must be re-sent or phoned now ("overdue" status), and where the chain broke.
+  - **Payer:** gmina or powiat crisis-management budget. This is `[hypothesis]`.
+  - **Problem evidence:** NIK audit LOP.411.1.1.2025 to the Kłodzko starost: p. 16 "W PCZK nie otrzymano informacji zwrotnej z potwierdzeniem odbioru komunikatu od jakiegokolwiek odbiorcy", p. 24 recommends documenting the handover in an event log or in writing. NIK to the Voivode (LWR): the Lower Silesian Voivode did not tell the RCB director about the Stronie Śląskie dam failure. Also pp. 15–16: the starost told an employee to pass the information to PCZK; it never arrived. `[confirmed in source]`, PDFs opened by the judge 2026-12-05. The exact phrase "niezwłoczne potwierdzenie otrzymania" was not found in that form, so do not quote it.
+- **Core tech / data:**
+  - Binary handoff and ack records, Ed25519 (RFC 8032, reuses `tarczapass/crypto.py`), Base45 for QR alphanumeric mode. The ack is bound to a 16 B digest of the exact signed report.
+  - A G-Set ledger; status (pending / acked / overdue / conflict) is computed from records plus a clock, so "overdue" survives reload.
+  - QR size: 55 B text → v8, 175 B → v12, 254 B → v14; signed ack v6. Pure-Python Ed25519 2.5–7 ms per operation.
+  - Judge-suggested addition: per-sender hash chain (`prev_hash`, `seq`) to detect hidden or deleted reports; about 1–2 h and 32 B per report, must be re-measured. No blockchain or consensus.
+- **Empirical evidence / Backtest:** `[verified in code/data]`, synthetic channel simulator, n = 36 cases and 1,040 reports (3 channels × 12 variants), judge reproduced every table. Command: `cd examples/demo-starter && uv run --locked python -m demo_api.analyses.handoff.backtest` (or `mise run backtest`).
+  - Against the strongest baseline, a diligent paper log (B2-diligent): silent losses 0 vs 0, false "delivered" **13 → 0**, mean detection delay 7.2 → 2.5 min, reconcile operator-minutes **414 → 231 (−44%)**. Against send-and-forget (B1): silent losses 14 → 0, delay 93.7 → 2.5 min. 109 lost reports in all cases.
+  - Merge convergence 40/40 random partition schedules including replays; the same sender and sequence with different content is flagged `conflict`.
+- **Edge cases / Honest misses:**
+  - In benign cases (n = 18) the safety advantage over a diligent paper log is **0**; all 13 false "delivered" the candidate avoids come from forgeries the author injected.
+  - The op-minute saving comes mainly from merging receiver logs on reconnect, and the paper baseline phones about every item (3 min per call, a hypothesis). Any digital synchronised log would get the same effect; the "digital log without signatures, with sync" baseline is **missing**.
+  - Detection delay was worse in 1/36 cases; loss rates and call time are hypotheses; a lost ack stays "overdue" (11 vs 12); acks die with a lost receiver device.
+  - Forward obligations are not modelled yet, so the NIK "received but not passed on" pattern is detected by neither side (0 vs 0).
+  - Shared risks: QR scanning on iOS (`BarcodeDetector` disabled) and Safari storage eviction; test on a real iPhone early.
+- **Prior art / substitutes:** paper event logs and verbal or radio acknowledgement; shared spreadsheets after reconnect; the same signed-QR and G-Set core as the other four tested ideas. `[hypothesis]`, not separately searched in this pass.
+- **1 fast falsification test (Go/No-Go):**
+  - Add the missing baseline (digital log without signatures, with sync) and a receiver that does not forward. **Pass:** the candidate still shows ≥ 50% fewer reconcile minutes or a detected broken link that the unsigned log misses.
+  - Demo check: two phones in airplane mode: send, reload (stays "pending"), ack by QR, unforwarded hop turns red at the source, reconnect and merge. **Fail:** fall back to the manually typed short code, or choose Pieczęć (conditions in [Current status](#current-status-2026-12-05-2100)).
+
+### LifeClock Drill: blackout drill + fuel-request handoff
+
+- **Track:** Software (track 1: offline coordination)
+- **Verdict:** `no-go` standalone; only as a "fuel request" report type inside Handoff (judge, 2026-12-05, score 56/100, self-score 61; [report](research/idea-tests/lifeclock_drill.md), [judge](research/idea-tests/00-judge.md)).
+- **User / Payer & concrete decision:**
+  - **Users:** hospital facility staff and the crisis-centre fuel desk.
+  - **Decision:** how long a generator has left at the real load (a conservative low bound), and which load to shed so the convoy still reaches the site.
+  - **Payer:** hospitals under NIS2/CER obligations (see [LifeClock Pro](#lifeclock-pro--convoy-link-2)). `[hypothesis]`.
+  - **Problem evidence:** NIK P/25/057 (15 hospitals, all had reserve power, two without auto-start) and the Río Hortega case (18,000 L stock, 31 h, 2,500 L burnt, 5,000 L delivered the same day). `[confirmed in source]`, checked by the judge 2026-12-05. They support "procedures are weak", not "hospitals run out of fuel", and 18,000 L is stock, not tank capacity.
+- **Core tech / data:**
+  - Runtime range from a 4-point manufacturer load chart with explicit uncertainty (`[low, point, high]`, decisions use `low`), load shedding via `lifeclock.survival.optimize`.
+  - Single-issuer ledger: tablets create pending 16 B requests; only the issuer grants (78 B signed grant) while the pool lasts; sync is a set union. Ed25519 in stdlib Python matches RFC 8032 test vector 1.
+- **Empirical evidence / Backtest:** `[verified in code/data]`, synthetic truth with a fixed seed, judge reproduced the tables (Ed25519 timing varies with machine load). Command: `cd examples/demo-starter && uv run --locked python -m demo_api.analyses.lifeclock_drill.backtest` (or `mise run backtest`).
+  - **G1 FAIL:** unsafe over-forecasts, range low 14/45 vs nameplate rule 10/45 (passes only in-band, 0/26 vs 4/26, or post hoc at wider bands, 4/45 vs 10/45).
+  - **G2 FAIL:** the shedding plan reaches the convoy 29/45 vs 36/45 for "shed all".
+  - **G3 PASS:** double-promised grants 0/42 and 0 forged grants accepted, vs 42/42 for a local-counter baseline; 115 promises withdrawn; 2/11 requests from a rogue tablet. This holds by construction (one issuer) and the baseline is a straw man, since real fuel is allocated by one person by phone.
+- **Edge cases / Honest misses:**
+  - Gates G1–G3 were defined after the first run; post-hoc bands cannot count in the candidate's favour.
+  - The truth bands and the planner bands were written by the same author, so nominal and worn regimes sit inside them by construction.
+  - No evidence that double-promising fuel happens in practice.
+- **Prior art / substitutes:** a nameplate rule of thumb, which the range does not beat at default settings; phone allocation by a single fuel desk. `[hypothesis]`.
+- **1 fast falsification test (Go/No-Go):** re-run G1 with the gate fixed in advance and a nameplate-plus-margin baseline. **Pass:** range low is no less safe than the nameplate rule at default settings (≤ 10/45). **Fail** (already observed at 14/45): keep only the signed fuel-request record as a report type in Handoff.
 
 ## Backlog
 
@@ -364,3 +446,7 @@ Log disproven or deprioritized concepts here so teammates and agents do not re-i
 | HaltBoard: circuit breaker for report spikes (g4 #6) | Rubric 06 §4, scored by this review from the late g4 retry (not in the synthesis), 2026-12-05 (`[hypothesis]`) | 64 (I 3 / T 3 / P 3.5 / D 3.5 / C 3) | A wrong halt delays a genuine alarm, which is a safety risk. Facebook's virality breaker is a precedent. Too close to the AegisDispatch trust engine, which failed its red team. [g4](research/divergent/g4-analogies-inversion.md) |
 | Fault Bisect: query-minimising fault localisation (g4 #7) | Rubric 06 §4, scored by this review from the late g4 retry (not in the synthesis), 2026-12-05 (`[hypothesis]`) | 61 (I 3.5 / T 3 / P 2.5 / D 3 / C 3) | Needs a believable feeder or pipe topology, which we would have to invent. Synthetic only. [g4](research/divergent/g4-analogies-inversion.md) |
 | NIE-DWA-RAZY: conflict advisories and bounded counters (g4 #8) | Rubric 06 §4, scored by this review from the late g4 retry (not in the synthesis), 2026-12-05 (`[hypothesis]`) | 63 (I 2.5 / T 4.5 / P 3.5 / D 2.5 / C 3) | This is the existing direction's fuel double-claim block (see [mvp-proposal.md](mvp-proposal.md)) and TarczaPass. Not a new idea. Visually dry. [g4](research/divergent/g4-analogies-inversion.md) |
+| Pieczęć (offline signed bulletins) | Kill-test 2026-12-05 (`[verified in code/data]`): `cd examples/demo-starter && uv run --locked python -m demo_api.analyses.pieczec.backtest`; judge re-ran it, [report](research/idea-tests/pieczec.md) | 64/100 (judge); false accepts B0 24 / Pieczęć 6 / B1 0 (blackout 2 vs 10 for B0; T1 2 vs 0, T3 5/17 unresolved) | No-go as a product: the safety gate fails against the abstaining baseline, no documented forged municipal bulletin, a stolen key verifies until revoked. Keep as a 4–6 h module and plan B. The [card](#pieczęć-offline-verifiable-official-bulletins-and-a-rumour-loop) stays |
+| Reach-Check | Kill-test 2026-12-05 (`[verified in code/data]`): `cd examples/demo-starter && uv run --locked python -m demo_api.analyses.reachcheck.backtest`; [report](research/idea-tests/reachcheck.md) | 52/100; unwarned households 1046 vs 1051 (sołtys memory), 1042 (online form), 40 villages; 28 false "reached" | No-go: 0.5% gain (needs ≥ 20%); offline adds nothing over an online form. The merge itself is correct (0 of 16,220 lost). [Card](#reach-check-who-never-received-the-warning) |
+| Puk-Puk | Kill-test 2026-12-05 (`[verified in code/data]`): `cd examples/demo-starter && uv run --locked python -m demo_api.analyses.pukpuk.backtest`; [report](research/idea-tests/pukpuk.md) | 60/100; pre-registered gate FAIL: +5.9 pp vs +10 pp needed, false escalations +61% (1450 vs 898) | No-go as the main build: one more volunteer beats the software; the door-QR concept has prior art (HowAreYou, a 2024 submission). May return as a ranked knock-list feature. [Card](#puk-puk-absence-alerts-for-people-living-alone-in-a-block) |
+| LifeClock Drill (standalone) | Kill-test 2026-12-05 (`[verified in code/data]`): `cd examples/demo-starter && uv run --locked python -m demo_api.analyses.lifeclock_drill.backtest`; [report](research/idea-tests/lifeclock_drill.md) | 56/100; G1 FAIL 14/45 vs 10/45 unsafe forecasts, G2 FAIL 29/45 vs 36/45 convoy reached, G3 PASS 0/42 (by construction) | No-go standalone: the range does not beat a nameplate rule; the single-issuer ledger is trivially correct and the baseline a straw man. Only as a fuel-request scenario in Handoff. [Card](#lifeclock-drill-blackout-drill--fuel-request-handoff) |

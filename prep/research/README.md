@@ -18,3 +18,5 @@ Agent research input for choosing and shaping our idea. Run 2026-12-05: 6 parall
    - [07-cassini-lessons.md](07-cassini-lessons.md): CER law, rivals, pitch and Q&A lessons from our CASSINI 2026 notes (Markdown only, no code reuse).
 
 Second, divergent swarm (2026-12-05, 29 + 7 + 8 ideas, scored and red-teamed, research input only): [divergent/README.md](divergent/README.md).
+
+Idea tests (2026-12-05, five kill-tests plus independent judge, research input only): [idea-tests/README.md](idea-tests/README.md).

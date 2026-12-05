@@ -1,0 +1,23 @@
+# Idea tests (2026-12-05)
+
+Kill-tests of five candidate ideas, run in parallel on separate `test/idea-*` branches and then judged independently. **Research input only. These are NOT team decisions and NOT approved claims.** All backtest data is synthetic. Public figures stay sourced from [brief.md#approved-claims](../../brief.md#approved-claims) (or `solution/docs/data.md`); decided facts go to [brief.md#decisions](../../brief.md#decisions).
+
+## What was tested and how
+
+- **Tested:** the five ideas in the table below, from [ideas.md](../../ideas.md#candidate-cards).
+- **Method per idea:** one agent tried to kill the idea. It built a feasibility spike (wire format, ledger or CRDT, QR size), ran a seeded synthetic backtest against the strongest honest baseline, spot-checked the problem evidence, and wrote a report with a self-score.
+- **Code:** `examples/demo-starter/src/demo_api/analyses/<slug>/` with tests in `examples/demo-starter/tests/test_<slug>.py`. These are spikes, not web analyses.
+- **Run all:** `cd examples/demo-starter && mise run backtest` (each idea is a suite named "Idea test: …"). Run one: `uv run --locked python -m demo_api.analyses.<slug>.backtest`.
+- **Judge:** an independent reviewer re-ran every backtest in a detached worktree, compared the numbers with each report, and re-checked sources: [00-judge.md](00-judge.md) (Polish). The judge's verdicts and scores replace the self-scores.
+
+## Status (final verdicts from the judge)
+
+| Idea | Final verdict | Judge score (self) | Why | Report |
+|---|---|---|---|---|
+| handoff (Pokwitowanie) | **go with changes**: build, with conditions | 59 (62) | Strongest problem evidence (NIK, page-accurate). Edge over a diligent paper log is small in benign cases; the "digital log without signatures, with sync" baseline is missing. | [handoff.md](handoff.md) |
+| pieczec | **no-go** as a product; usable as a module (plan B) | 64 (66) | Crypto works, but no documented forged municipal bulletin. Safety gate T1 fails: 2 false accepts vs 0 for the abstaining baseline. | [pieczec.md](pieczec.md) |
+| lifeclock_drill | **no-go** standalone; only as a fuel-request scenario inside handoff | 56 (61) | Gates G1 and G2 fail, G3 holds by construction (single issuer); gates were defined after the run. | [lifeclock_drill.md](lifeclock_drill.md) |
+| pukpuk | **no-go** | 60 (61) | Pre-registered gate failed: +5.9 pp 12 h detection (needed +10), +61% false escalations. One more volunteer beats the software. | [pukpuk.md](pukpuk.md) |
+| reachcheck | **no-go** | 52 (52) | 1046 vs 1051 unwarned households (0.5% gain); an online form gives 1042, so offline adds nothing. 28 false "reached". | [reachcheck.md](reachcheck.md) |
+
+Judge ranking: 1 handoff, 2 pieczec, 3 lifeclock_drill, 4 pukpuk, 5 reachcheck. The judge's build recommendation ("Pokwitowanie" = handoff with forward-to obligations) is **pending team decision**; see [ideas.md](../../ideas.md#current-status-2026-12-05-2100).
