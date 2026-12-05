@@ -75,3 +75,11 @@ Flagship narrative: **LifeClock Pro → PulseGrid** (*Land* in hospitals via NIS
 
 - Every external number/date above is registered in [brief.md](../prep/brief.md#approved-claims).
 - Runtime benchmark numbers from `solution/` (exact packet byte count, A\* latency, passing offline unit tests) must be measured and added to [brief.md](../prep/brief.md#approved-claims) before the `Sun 11:45` deck deadline.
+
+## Pitch & Q&A Readiness Checklist
+
+- **Team slide included:** Never cut the team slide from the 5-min deck; fill [team.md](team.md) by hand before Feature Freeze (`Sun 09:30`).
+- **Operational value + concrete pilot pricing:** Lead with the operational decision and peacetime drill ROI (plus an explicit pilot price), not regulatory fear — Polish CER fines are `15,000–150,000 zł` and `art. 6zt ust. 11` allows reusing existing Excel assessments.
+- **Interactive QR on closing slide:** Leave a large QR code to the public HTTPS PWA on the final slide throughout the 3-min Q&A so Jury members can test Airplane Mode on their own phones.
+- **Backup demo & claim-drift gate:** Record a `60 s` two-phone Airplane Mode backup video before Feature Freeze (`Sun 09:30`), and grep all deck figures against [brief.md](../prep/brief.md#approved-claims) before sending at `Sun 11:45`.
+- **Crisp numeric typography:** Use tabular monospace numerals (`IBM Plex Mono` / `tabular-nums`) for live counters and tables; Markdown-driven decks (e.g., `Slidev` exporting PDF/PPTX) work well for fast pre-deadline edits.
