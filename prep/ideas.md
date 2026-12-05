@@ -3,7 +3,7 @@
 Shortlist of candidate & unified hybrid ideas before locking MVP scope and priority hierarchy with the full team. Scored against official Software judging weights in [event.md](event.md#judging): Innovation **30%**, Resilience **20%**, Practicality **20%**, Design/UX **20%**, Completeness/Sync **10%**, plus VC / peacetime ROI potential.
 
 Agent research swarm (input only, not decisions): [research/README.md](research/README.md).
-Lessons from our CASSINI 2026 notes (CER law, rivals, Q&A): [research/07-cassini-lessons.md](research/07-cassini-lessons.md).
+CER law, prior art, offline data, and pitch notes (desk research): [research/07-cer-prior-art-and-pitch-notes.md](research/07-cer-prior-art-and-pitch-notes.md).
 
 ## Claim tagging
 
@@ -65,7 +65,7 @@ Filled from the demos in `examples/demo-starter/` per [validation.md](validation
 - **Core tech / data:** non-linear datasheet fuel curve, exhaustive load-shedding solver (Group 2 locked), PN-Counter and priority fuel CRDT, 43 B packet.
 - **Empirical evidence:** Red-team `n=16` (pre-reg `0822a45`, results `684221e`): TTZ MAE **18.4 vs 34.6 min**; non-critical utility kept **60.2% vs 20.0%**; Group 2 fuel served in full **10/11 vs 4/11**. Author set `n=12`: MAE 9.8 vs 14.9 min.
 - **Edge cases / Honest misses:** plans reaching the convoy **12/15 vs 15/15** (shed-all baseline); unsafe TTZ over-forecasts 5/16 vs 4/16. Root cause: trusts the vendor datasheet with no wear derating (+8–30% burn on worn gensets).
-- **Prior art / substitutes:** BMS/EMS vendor tools and manual shedding SOPs not yet checked. CER risk assessments are done in Excel by consultancies (RCB template), and CER fines are only 15–150k zł, so compliance is not a reason to buy; sell the shedding decision to the technical director ([07 §1](research/07-cassini-lessons.md#1-cer-law-a-real-hook-but-not-a-reason-to-buy)).
+- **Prior art / substitutes:** BMS/EMS vendor tools and manual shedding SOPs not yet checked. CER risk assessments are done in Excel by consultancies (RCB template), and CER fines are only 15–150k zł, so compliance is not a reason to buy; sell the shedding decision to the technical director ([07 §1](research/07-cer-prior-art-and-pitch-notes.md#1-cer-law-a-real-hook-but-not-a-reason-to-buy)).
 - **1 fast falsification test:** add a default +15–20% burn derating and online burn calibration; pass = survivable plans ≥ 15/15 while keeping MAE ratio ≤ 0.65.
 
 ### PulseGrid (#1)
@@ -76,7 +76,7 @@ Filled from the demos in `examples/demo-starter/` per [validation.md](validation
 - **Core tech / data:** Willans fuel model, greedy shedding, the same trust-engine family as AegisDispatch, A\* on a hand-placed Powiśle graph (not an OSM extract), bit-packed CRDT ops.
 - **Empirical evidence:** Red-team `n=14` (pre-reg `e69b28b`, results `1e965f7`): hospitals survive to the convoy **9/14 vs 5/14**; sync 64 B vs 1051 B; block precision 0.70 vs 0.70 (gate +0.10 failed); non-critical kW kept 64.6 vs 90.0.
 - **Edge cases / Honest misses:** convoy into a blocked road **3/14 vs 2/14**, including a real closure reported by 3 independent witnesses that the baseline avoided. The survival gain comes from deeper shedding (20 kW kept), which is a real clinical cost.
-- **Prior art / substitutes:** same routing rivals as AegisDispatch (BlackoutNav, ARIADNE, [07 §2](research/07-cassini-lessons.md#2-rivals-and-prior-art-cassini-2026-finalists)); facility side as LifeClock.
+- **Prior art / substitutes:** same routing rivals as AegisDispatch (BlackoutNav, ARIADNE, [07 §2](research/07-cer-prior-art-and-pitch-notes.md#2-rivals-and-prior-art)); facility side as LifeClock.
 - **1 fast falsification test:** the same trust-engine fix as AegisDispatch, then rerun; pass = convoy-into-block ≤ baseline with survival ≥ 9/14.
 
 ### AegisDispatch (#4)
@@ -87,7 +87,7 @@ Filled from the demos in `examples/demo-starter/` per [validation.md](validation
 - **Core tech / data:** spatio-temporal trust scoring, A\* on a bounded OSM-derived Powiśle graph, 7 B QR courier packet.
 - **Empirical evidence:** Red-team `n=17` (pre-reg `41c12a7`, results `1e34b32`): false closures **2 vs 6** (pass); unnecessary no-route 0 vs 2. Author set `n=11`: false closures 2 vs 5.
 - **Edge cases / Honest misses:** **unsafe routes 6 vs 0** (ambulance through a truly flooded road). Real witnesses are dropped when they arrive slowly, all at once, with clock skew, with GPS jitter, or out of order; the method still falls for slow sock-puppets and a spoofed field flag. Safe routes 10 vs 14; exact-match 9/17.
-- **Prior art / substitutes:** 112/CPR dispatch practice and Waze-style crowd reports not yet checked. CASSINI 2026 rivals BlackoutNav (offline flood routing, Kłodzko) and ARIADNE (rescue-request ranking with simulated residents) cover routing but not working report verification ([07 §2](research/07-cassini-lessons.md#2-rivals-and-prior-art-cassini-2026-finalists)).
+- **Prior art / substitutes:** 112/CPR dispatch practice and Waze-style crowd reports not yet checked. Existing crisis-routing tools such as BlackoutNav (offline flood routing, Kłodzko) and ARIADNE (rescue-request ranking with simulated residents) cover routing but not working report verification ([07 §2](research/07-cer-prior-art-and-pitch-notes.md#2-rivals-and-prior-art)).
 - **1 fast falsification test:** add a routing state of "unverified, avoid if possible" instead of "open", plus a sliding window; pass = unsafe routes ≤ baseline (0) with false closures ≤ 3.
 
 ## Backlog
@@ -156,4 +156,4 @@ Log disproven or deprioritized concepts here so teammates and agents do not re-i
 | Idea | What was tested | Hard result | Reason for rejection |
 |---|---|---|---|
 | MeshAid (pure B2C neighborhood map) | Market/prior-art & peacetime monetization review (`[confirmed in source]`) | Crowded B2C crisis-map category with weak buyer/payer loop | Red Ocean with weak peacetime ROI; QR Courier transport retained in [methods.md](methods.md#shared-resilience-architecture) |
-| Flood routing / shelter map (CASSINI 2026) | Rival and state-tool review at CASSINI 2026 (`[confirmed in source]`) | BlackoutNav plus 41 EU flood/shelter projects; state GdzieSięUkryć.pl has 88,218 shelter points (2.11.2026) | Crowded, state service exists, no distinct payer; routing only as a feature ([07 §3](research/07-cassini-lessons.md#3-why-flood-routing-and-shelter-maps-were-killed-there)) |
+| Standalone flood routing / shelter map | Online prior-art and state-tool desk review (`[confirmed in source]`) | BlackoutNav plus 40+ EU flood/shelter projects; state GdzieSięUkryć.pl has 88,218 shelter points (2.11.2026) | Crowded, state service exists, no distinct payer; routing only as a feature ([07 §3](research/07-cer-prior-art-and-pitch-notes.md#3-why-standalone-flood-routing-and-shelter-maps-are-weak)) |
