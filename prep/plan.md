@@ -6,6 +6,11 @@ Claim disjoint files/directories before launching parallel human or agent work.
 
 | Area / Path | Owner | Branch / Worktree | Status | Next handoff |
 |---|---|---|---|---|
+| `examples/demo-starter/**/tarczapass*` | agent (T3) | `feat/demo-all` | integrating | user review |
+| `examples/demo-starter/**/lifeclock*` | agent (T3) | `feat/demo-all` | integrating | user review |
+| `examples/demo-starter/**/pulsegrid*` | agent (T3) | `feat/demo-all` | integrating | user review |
+| `examples/demo-starter/**/aegisdispatch*` | agent (T3) | `feat/demo-all` | integrating | user review |
+| `examples/demo-starter/` overview/shared: `web/src/components/demo-home*`, `demo-summary*`, `web/src/features/summaries.ts`, `src/demo_api/backtest_all.py`, `mise.toml`, `web/vite.config.ts`, `README.md` | agent (T3) | `feat/demo-all` | integrating | user review |
 
 ## Before the event
 
