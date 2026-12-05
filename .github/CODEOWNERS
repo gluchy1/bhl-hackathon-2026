@@ -1,4 +1,2 @@
 # Default code owners for PR review notifications.
-# Append the two teammates' @handles once they accept repository collaborator invites,
-# e.g.: * @gluchy1 @teammate2 @teammate3
-* @gluchy1
+* @gluchy1 @dondoggo @JakupBee

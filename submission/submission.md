@@ -1,13 +1,14 @@
-# Hackathon Portal Submission
+# Hackathon Submission
 
-Confirm portal rules in [event.md](../prep/event.md) before submitting.
+Confirm submission rules in [event.md](../prep/event.md#logistics) before submitting.
 
-## Portal checklist
+## Submission checklist
 
-- [ ] All 3 team members added to the project on the submission portal
-- [ ] Correct track / category selected
+- [x] GitHub repo link emailed to `katarzyna.kowalska@best.pw.edu.pl` with subject `[BHL][SW][Startup Tesla]` before **Sat 14:00** (sent 2026-12-05)
+- [ ] Project documentation describing used solutions & technologies complete in repo
 - [ ] All claims verified against [brief.md](../prep/brief.md#approved-claims) and external sources listed in [data-ledger.md](data-ledger.md)
-- [ ] Project published and marked complete before the hard deadline
+- [ ] Multimedia presentation emailed to `katarzyna.kowalska@best.pw.edu.pl` before **Sun 11:45**
+- [ ] Final code & docs pushed to `main` before **Sun 12:00**
 
 ## Project name / one-liner
 
@@ -36,4 +37,5 @@ Copy resolved roles and bios from [team.md](team.md).
 
 ## Repository link
 
-Confirm repository visibility and licence before sharing.
+- **GitHub:** https://github.com/gluchy1/bhl-hackathon-2026
+- Confirm repository visibility and licence before sharing.
