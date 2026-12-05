@@ -31,6 +31,7 @@ BENIGN_HOSTS = {
     "www.w3.org",
     "json-schema.org",
     "schemas.openxmlformats.org",
+    "git-lfs",
 }
 
 ROOT_AGENTS_MAX_LINES = 35
