@@ -62,6 +62,7 @@ from engine.router import BLOCKED, CAUTION, EdgeJudge, RouteRequest, haversine, 
 
 FOLDS = (("krapkowice-2024", "nysa-2024"), ("nysa-2024", "krapkowice-2024"))
 PRIMARY = "asof_trend"
+METHOD_VERSION = "v1 (pre-registered; shipped)"
 REGIMES = ("asof_strict", "asof_trend", "proxy_live", "sameday")
 PAIRS_PER_REGION = 60
 SEED = 2024
@@ -441,7 +442,7 @@ def run() -> tuple[str, dict[str, bool]]:
     }
     out = [
         (
-            f"Pooled out-of-sample over both folds. n: edges {sum(v[0] for v in ctx_n.values())} "
+            f"Method {METHOD_VERSION}. Pooled out-of-sample over both folds. n: edges {sum(v[0] for v in ctx_n.values())} "
             f"({sum(v[1] for v in ctx_n.values())} flooded), scored cells {sum(v[2] for v in ctx_n.values())} "
             f"({sum(v[3] for v in ctx_n.values())} flooded), route pairs {c.pairs}. Primary regime **{PRIMARY}** in bold."
         ),

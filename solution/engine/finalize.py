@@ -16,7 +16,7 @@ from pathlib import Path
 from typing import Any
 
 from engine.calibrate import average, fit, regimes
-from engine.flood import FloodInput, Model, Terrain
+from engine.flood import FloodInput, Model, Terrain, predict_field
 from engine.pack import PACK_DIR, parse_pack
 from engine.router import RouteRequest, compare_with_naive, haversine, snap
 
@@ -45,7 +45,7 @@ def presets(pack: Any, model: Model, inp: FloodInput, n: int = 3) -> list[dict[s
     pois = [p for p in pack.meta["pois"] if p["name"]]
     rng = random.Random(7)
     cands = []
-    for _ in range(80):
+    for _ in range(160):
         a, b = rng.sample(pois, 2)
         if haversine(a["lon"], a["lat"], b["lon"], b["lat"]) < 1500:
             continue
@@ -54,7 +54,9 @@ def presets(pack: Any, model: Model, inp: FloodInput, n: int = 3) -> list[dict[s
         req = RouteRequest(start=(a["lon"], a["lat"]), goal=(b["lon"], b["lat"]))
         cmp = compare_with_naive(pack, terrain, model, inp, req)
         wet = cmp.naive.caution_m + cmp.naive.blocked_m
-        cands.append((wet if cmp.aware.status == "OK" else wet * 0.5, a, b, cmp))
+        if cmp.aware.status != "OK" or wet <= 0 or cmp.extra_time_s <= 0:
+            continue
+        cands.append((wet, a, b, cmp))
     cands.sort(key=lambda c: (-c[0], c[1]["name"], c[2]["name"]))
     out, used = [], set()
     for wet, a, b, cmp in cands:
@@ -77,6 +79,21 @@ def presets(pack: Any, model: Model, inp: FloodInput, n: int = 3) -> list[dict[s
     return out
 
 
+def demo_scenario(pack: Any, model: Model, target: float = 0.06) -> FloodInput:
+    """Hypothetical what-if for the sandbox: lowest stage (10 cm steps above the reference) at
+    which >= `target` of the grid is wet at P50, rising 5 cm/h, reading 30 min old."""
+    terrain = Terrain(pack)
+    land = pack.arrays["water"] == 0
+    ref = float(pack.meta["gauge"]["ref_cm"])
+    stage = ref
+    for step in range(1, 120):
+        stage = ref + 10.0 * step
+        fld = predict_field(terrain, model, FloodInput(stage_cm=stage))
+        if float((fld.depth50[land] > 0).mean()) >= target:
+            break
+    return FloodInput(stage_cm=stage, rate_cm_h=5.0, data_age_h=0.5)
+
+
 def main() -> None:
     docs = {p.stem: json.loads(p.read_text(encoding="utf-8")) for p in sorted(BUILD.glob("*.json"))}
     packs = {rid: parse_pack(doc) for rid, doc in docs.items()}
@@ -95,8 +112,6 @@ def main() -> None:
             prov = f"fitted on {'krapkowice-2024' if rid == 'nysa-2024' else 'nysa-2024'} (out-of-fold)"
             regs = regimes(pack)
             scen = {k: {"label": SCENARIO_LABELS[k], **scenario_json(v)} for k, v in regs.items()}
-            default = "asof_trend"
-            demo_inp = regs["proxy_live"]
         else:
             model = replace(zero_shot, weights=replace(zero_shot.weights, gfm=0.0))
             prov = "mean of both fold models (zero-shot, no local calibration)"
@@ -106,16 +121,18 @@ def main() -> None:
             doc["gauge"]["ref_note"] = (
                 "today's low-flow reading (2024 archive uses a different gauge datum)"
             )
-            hypo = FloodInput(stage_cm=float(g["warning_cm"]), rate_cm_h=8.0, data_age_h=0.5)
-            scen = {
-                "hypothetical": {
-                    "label": "Hypothetical: Wisła at warning level, rising 8 cm/h",
-                    **scenario_json(hypo),
-                }
-            }
-            default = "hypothetical"
             pack = parse_pack(doc)
-            demo_inp = replace(hypo, horizon_h=6.0)
+            scen = {}
+        demo = demo_scenario(pack, model)
+        scen = {
+            "demo": {
+                "label": "What-if sandbox (hypothetical, not a forecast of a real event)",
+                **scenario_json(demo),
+            },
+            **scen,
+        }
+        default = "demo"
+        demo_inp = replace(demo, horizon_h=2.0)
         doc["model"] = model.to_json()
         doc["model_provenance"] = prov
         doc["scenarios"] = scen
