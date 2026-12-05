@@ -108,10 +108,146 @@
           }
         }
       }
+    },
+    "/api/lifeclock-jobs": {
+      "post": {
+        "tags": [
+          "lifeclock"
+        ],
+        "summary": "Create Lifeclock Job",
+        "operationId": "createLifeclockJob",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LifeClockRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LifeClockJob"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/lifeclock-jobs/{job_id}": {
+      "get": {
+        "tags": [
+          "lifeclock"
+        ],
+        "summary": "Get Lifeclock Job",
+        "operationId": "getLifeclockJob",
+        "parameters": [
+          {
+            "name": "job_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Job Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LifeClockJob"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
     "schemas": {
+      "AuditEntry": {
+        "properties": {
+          "consumer": {
+            "type": "string",
+            "title": "Consumer"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "priority_class": {
+            "type": "integer",
+            "title": "Priority Class"
+          },
+          "stamp_s": {
+            "type": "integer",
+            "title": "Stamp S"
+          },
+          "replica": {
+            "type": "string",
+            "title": "Replica"
+          },
+          "requested_l": {
+            "type": "integer",
+            "title": "Requested L"
+          },
+          "granted_l": {
+            "type": "integer",
+            "title": "Granted L"
+          },
+          "lww_granted_l": {
+            "type": "integer",
+            "title": "Lww Granted L"
+          },
+          "verdict": {
+            "type": "string",
+            "title": "Verdict"
+          }
+        },
+        "type": "object",
+        "required": [
+          "consumer",
+          "label",
+          "priority_class",
+          "stamp_s",
+          "replica",
+          "requested_l",
+          "granted_l",
+          "lww_granted_l",
+          "verdict"
+        ],
+        "title": "AuditEntry"
+      },
       "HTTPValidationError": {
         "properties": {
           "detail": {
@@ -166,6 +302,359 @@
           "state"
         ],
         "title": "JobStep"
+      },
+      "LifeClockJob": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "queued",
+              "running",
+              "done",
+              "failed"
+            ],
+            "title": "State"
+          },
+          "steps": {
+            "items": {
+              "$ref": "#/components/schemas/JobStep"
+            },
+            "type": "array",
+            "title": "Steps"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          },
+          "request": {
+            "$ref": "#/components/schemas/LifeClockRequest"
+          },
+          "result": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LifeClockResult"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "state",
+          "steps",
+          "error",
+          "request"
+        ],
+        "title": "LifeClockJob"
+      },
+      "LifeClockRequest": {
+        "properties": {
+          "fuel_l": {
+            "type": "number",
+            "maximum": 20000.0,
+            "minimum": 20.0,
+            "title": "Fuel L",
+            "description": "Diesel left on site for the generator (litres)",
+            "default": 399.0
+          },
+          "battery_kwh": {
+            "type": "number",
+            "maximum": 2000.0,
+            "minimum": 1.0,
+            "title": "Battery Kwh",
+            "description": "Usable UPS energy; carries Group 2 loads only",
+            "default": 25.0
+          },
+          "convoy_eta_min": {
+            "type": "integer",
+            "maximum": 4320.0,
+            "minimum": 30.0,
+            "title": "Convoy Eta Min",
+            "description": "Planned fuel convoy arrival (minutes from now)",
+            "default": 480
+          },
+          "alert_delay_min": {
+            "type": "integer",
+            "maximum": 2880.0,
+            "minimum": 0.0,
+            "title": "Alert Delay Min",
+            "description": "Delay added to the convoy by a verified road alert",
+            "default": 180
+          },
+          "alert_sources": {
+            "type": "integer",
+            "maximum": 10.0,
+            "minimum": 0.0,
+            "title": "Alert Sources",
+            "description": "Independent reports confirming the road alert (>= 2 verifies)",
+            "default": 3
+          },
+          "safety_margin_min": {
+            "type": "integer",
+            "maximum": 1440.0,
+            "minimum": 0.0,
+            "title": "Safety Margin Min",
+            "description": "Buffer the plan must keep beyond the convoy ETA",
+            "default": 180
+          },
+          "pool_l": {
+            "type": "integer",
+            "maximum": 60000.0,
+            "minimum": 0.0,
+            "title": "Pool L",
+            "description": "Reserve fuel stock the tablets allocate from (litres)",
+            "default": 1200
+          },
+          "oiom_reserve_l": {
+            "type": "integer",
+            "maximum": 60000.0,
+            "minimum": 0.0,
+            "title": "Oiom Reserve L",
+            "description": "OIOM tablet reservation (litres)",
+            "default": 800
+          },
+          "machine_reserve_l": {
+            "type": "integer",
+            "maximum": 60000.0,
+            "minimum": 0.0,
+            "title": "Machine Reserve L",
+            "description": "Maszynownia tablet reservation (litres)",
+            "default": 900
+          },
+          "machine_written_after_s": {
+            "type": "integer",
+            "maximum": 600.0,
+            "minimum": 0.0,
+            "title": "Machine Written After S",
+            "description": "Seconds after the OIOM write that the machine room writes",
+            "default": 12
+          },
+          "dispensed_l": {
+            "type": "integer",
+            "maximum": 5000.0,
+            "minimum": 0.0,
+            "title": "Dispensed L",
+            "description": "Litres each tablet already dispensed from the pool offline",
+            "default": 50
+          }
+        },
+        "type": "object",
+        "title": "LifeClockRequest"
+      },
+      "LifeClockResult": {
+        "properties": {
+          "baseline": {
+            "$ref": "#/components/schemas/Scenario"
+          },
+          "alert": {
+            "$ref": "#/components/schemas/RoadAlert"
+          },
+          "degraded": {
+            "$ref": "#/components/schemas/Scenario"
+          },
+          "optimized": {
+            "$ref": "#/components/schemas/Scenario"
+          },
+          "plan": {
+            "$ref": "#/components/schemas/SurvivalPlan"
+          },
+          "loads": {
+            "items": {
+              "$ref": "#/components/schemas/LoadRow"
+            },
+            "type": "array",
+            "title": "Loads"
+          },
+          "sync": {
+            "$ref": "#/components/schemas/SyncOutcome"
+          },
+          "payload": {
+            "$ref": "#/components/schemas/Payload"
+          },
+          "summary": {
+            "type": "string",
+            "title": "Summary"
+          }
+        },
+        "type": "object",
+        "required": [
+          "baseline",
+          "alert",
+          "degraded",
+          "optimized",
+          "plan",
+          "loads",
+          "sync",
+          "payload",
+          "summary"
+        ],
+        "title": "LifeClockResult"
+      },
+      "LoadRow": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "tier": {
+            "type": "string",
+            "enum": [
+              "group2",
+              "sheddable"
+            ],
+            "title": "Tier"
+          },
+          "kw": {
+            "type": "number",
+            "title": "Kw"
+          },
+          "utility": {
+            "type": "integer",
+            "title": "Utility"
+          },
+          "shed": {
+            "type": "boolean",
+            "title": "Shed"
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "name",
+          "tier",
+          "kw",
+          "utility",
+          "shed"
+        ],
+        "title": "LoadRow"
+      },
+      "Payload": {
+        "properties": {
+          "hex": {
+            "type": "string",
+            "title": "Hex"
+          },
+          "base45": {
+            "type": "string",
+            "title": "Base45"
+          },
+          "size_bytes": {
+            "type": "integer",
+            "title": "Size Bytes"
+          },
+          "json_equivalent_bytes": {
+            "type": "integer",
+            "title": "Json Equivalent Bytes"
+          },
+          "reduction_pct": {
+            "type": "number",
+            "title": "Reduction Pct"
+          },
+          "qr_version": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Qr Version"
+          },
+          "qr_modules": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Qr Modules"
+          },
+          "encoding": {
+            "type": "string",
+            "title": "Encoding"
+          },
+          "roundtrip_ok": {
+            "type": "boolean",
+            "title": "Roundtrip Ok"
+          }
+        },
+        "type": "object",
+        "required": [
+          "hex",
+          "base45",
+          "size_bytes",
+          "json_equivalent_bytes",
+          "reduction_pct",
+          "qr_version",
+          "qr_modules",
+          "encoding",
+          "roundtrip_ok"
+        ],
+        "title": "Payload"
+      },
+      "RoadAlert": {
+        "properties": {
+          "accepted": {
+            "type": "boolean",
+            "title": "Accepted"
+          },
+          "sources": {
+            "type": "integer",
+            "title": "Sources"
+          },
+          "required_sources": {
+            "type": "integer",
+            "title": "Required Sources"
+          },
+          "delay_min": {
+            "type": "integer",
+            "title": "Delay Min"
+          },
+          "eta_before_min": {
+            "type": "integer",
+            "title": "Eta Before Min"
+          },
+          "eta_after_min": {
+            "type": "integer",
+            "title": "Eta After Min"
+          },
+          "text": {
+            "type": "string",
+            "title": "Text"
+          }
+        },
+        "type": "object",
+        "required": [
+          "accepted",
+          "sources",
+          "required_sources",
+          "delay_min",
+          "eta_before_min",
+          "eta_after_min",
+          "text"
+        ],
+        "title": "RoadAlert"
       },
       "SampleJob": {
         "properties": {
@@ -319,6 +808,272 @@
         ],
         "title": "SampleResult"
       },
+      "Scenario": {
+        "properties": {
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "eta_min": {
+            "type": "integer",
+            "title": "Eta Min"
+          },
+          "ttz_min": {
+            "type": "integer",
+            "title": "Ttz Min"
+          },
+          "gap_min": {
+            "type": "integer",
+            "title": "Gap Min",
+            "description": "Time-to-Zero minus convoy ETA; negative = blackout first"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ok",
+              "tight",
+              "critical"
+            ],
+            "title": "Status"
+          },
+          "load_kw": {
+            "type": "number",
+            "title": "Load Kw"
+          },
+          "burn_lph": {
+            "type": "number",
+            "title": "Burn Lph"
+          },
+          "fuel_out_min": {
+            "type": "integer",
+            "title": "Fuel Out Min"
+          },
+          "timeline": {
+            "items": {
+              "$ref": "#/components/schemas/TimelinePoint"
+            },
+            "type": "array",
+            "title": "Timeline"
+          }
+        },
+        "type": "object",
+        "required": [
+          "label",
+          "eta_min",
+          "ttz_min",
+          "gap_min",
+          "status",
+          "load_kw",
+          "burn_lph",
+          "fuel_out_min",
+          "timeline"
+        ],
+        "title": "Scenario"
+      },
+      "ShedItem": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "kw": {
+            "type": "number",
+            "title": "Kw"
+          },
+          "utility": {
+            "type": "integer",
+            "title": "Utility"
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "name",
+          "kw",
+          "utility"
+        ],
+        "title": "ShedItem"
+      },
+      "SurvivalPlan": {
+        "properties": {
+          "shed": {
+            "items": {
+              "$ref": "#/components/schemas/ShedItem"
+            },
+            "type": "array",
+            "title": "Shed"
+          },
+          "kept": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Kept"
+          },
+          "group2_kw": {
+            "type": "number",
+            "title": "Group2 Kw"
+          },
+          "load_before_kw": {
+            "type": "number",
+            "title": "Load Before Kw"
+          },
+          "load_after_kw": {
+            "type": "number",
+            "title": "Load After Kw"
+          },
+          "ttz_before_min": {
+            "type": "integer",
+            "title": "Ttz Before Min"
+          },
+          "ttz_after_min": {
+            "type": "integer",
+            "title": "Ttz After Min"
+          },
+          "extension_min": {
+            "type": "integer",
+            "title": "Extension Min"
+          },
+          "target_min": {
+            "type": "integer",
+            "title": "Target Min"
+          },
+          "utility_lost": {
+            "type": "integer",
+            "title": "Utility Lost"
+          },
+          "utility_total": {
+            "type": "integer",
+            "title": "Utility Total"
+          },
+          "utility_retained_pct": {
+            "type": "number",
+            "title": "Utility Retained Pct"
+          },
+          "feasible": {
+            "type": "boolean",
+            "title": "Feasible"
+          },
+          "subsets_searched": {
+            "type": "integer",
+            "title": "Subsets Searched"
+          },
+          "group2_intact": {
+            "type": "boolean",
+            "title": "Group2 Intact"
+          }
+        },
+        "type": "object",
+        "required": [
+          "shed",
+          "kept",
+          "group2_kw",
+          "load_before_kw",
+          "load_after_kw",
+          "ttz_before_min",
+          "ttz_after_min",
+          "extension_min",
+          "target_min",
+          "utility_lost",
+          "utility_total",
+          "utility_retained_pct",
+          "feasible",
+          "subsets_searched",
+          "group2_intact"
+        ],
+        "title": "SurvivalPlan"
+      },
+      "SyncOp": {
+        "properties": {
+          "replica": {
+            "type": "string",
+            "title": "Replica"
+          },
+          "t_s": {
+            "type": "integer",
+            "title": "T S"
+          },
+          "op": {
+            "type": "string",
+            "title": "Op"
+          },
+          "detail": {
+            "type": "string",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "required": [
+          "replica",
+          "t_s",
+          "op",
+          "detail"
+        ],
+        "title": "SyncOp"
+      },
+      "SyncOutcome": {
+        "properties": {
+          "ops": {
+            "items": {
+              "$ref": "#/components/schemas/SyncOp"
+            },
+            "type": "array",
+            "title": "Ops"
+          },
+          "pool_l": {
+            "type": "integer",
+            "title": "Pool L"
+          },
+          "ledger_l": {
+            "type": "integer",
+            "title": "Ledger L"
+          },
+          "requested_total_l": {
+            "type": "integer",
+            "title": "Requested Total L"
+          },
+          "audit": {
+            "items": {
+              "$ref": "#/components/schemas/AuditEntry"
+            },
+            "type": "array",
+            "title": "Audit"
+          },
+          "order_independent": {
+            "type": "boolean",
+            "title": "Order Independent"
+          },
+          "oiom_protected": {
+            "type": "boolean",
+            "title": "Oiom Protected"
+          },
+          "lww_oiom_protected": {
+            "type": "boolean",
+            "title": "Lww Oiom Protected"
+          },
+          "summary": {
+            "type": "string",
+            "title": "Summary"
+          }
+        },
+        "type": "object",
+        "required": [
+          "ops",
+          "pool_l",
+          "ledger_l",
+          "requested_total_l",
+          "audit",
+          "order_independent",
+          "oiom_protected",
+          "lww_oiom_protected",
+          "summary"
+        ],
+        "title": "SyncOutcome"
+      },
       "TermStat": {
         "properties": {
           "term": {
@@ -343,6 +1098,43 @@
           "share_pct"
         ],
         "title": "TermStat"
+      },
+      "TimelinePoint": {
+        "properties": {
+          "t_min": {
+            "type": "number",
+            "title": "T Min"
+          },
+          "fuel_l": {
+            "type": "number",
+            "title": "Fuel L"
+          },
+          "battery_kwh": {
+            "type": "number",
+            "title": "Battery Kwh"
+          },
+          "load_kw": {
+            "type": "number",
+            "title": "Load Kw"
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "generator",
+              "battery"
+            ],
+            "title": "Source"
+          }
+        },
+        "type": "object",
+        "required": [
+          "t_min",
+          "fuel_l",
+          "battery_kwh",
+          "load_kw",
+          "source"
+        ],
+        "title": "TimelinePoint"
       },
       "ValidationError": {
         "properties": {

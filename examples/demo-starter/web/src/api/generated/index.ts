@@ -1,2 +1,3 @@
 export * from './health/health';
+export * from './lifeclock/lifeclock';
 export * from './sample/sample';

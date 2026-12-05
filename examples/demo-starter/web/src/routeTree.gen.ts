@@ -10,11 +10,17 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as LifeclockRouteImport } from './routes/lifeclock'
 import { Route as SampleRouteImport } from './routes/sample'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LifeclockRoute = LifeclockRouteImport.update({
+  id: '/lifeclock',
+  path: '/lifeclock',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SampleRoute = SampleRouteImport.update({
@@ -25,27 +31,31 @@ const SampleRoute = SampleRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/lifeclock': typeof LifeclockRoute
   '/sample': typeof SampleRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/lifeclock': typeof LifeclockRoute
   '/sample': typeof SampleRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/lifeclock': typeof LifeclockRoute
   '/sample': typeof SampleRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/sample'
+  fullPaths: '/' | '/lifeclock' | '/sample'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/sample'
-  id: '__root__' | '/' | '/sample'
+  to: '/' | '/lifeclock' | '/sample'
+  id: '__root__' | '/' | '/lifeclock' | '/sample'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  LifeclockRoute: typeof LifeclockRoute
   SampleRoute: typeof SampleRoute
 }
 
@@ -56,6 +66,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/lifeclock': {
+      id: '/lifeclock'
+      path: '/lifeclock'
+      fullPath: '/lifeclock'
+      preLoaderRoute: typeof LifeclockRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/sample': {
@@ -70,6 +87,7 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  LifeclockRoute: LifeclockRoute,
   SampleRoute: SampleRoute,
 }
 export const routeTree = rootRouteImport

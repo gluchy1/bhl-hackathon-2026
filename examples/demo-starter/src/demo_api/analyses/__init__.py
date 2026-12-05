@@ -9,6 +9,8 @@ from typing import Any
 
 from fastapi import APIRouter
 
+from demo_api.analyses.lifeclock.pipeline import LifeClockPipeline
+from demo_api.analyses.lifeclock.router import router as lifeclock_router
 from demo_api.analyses.sample.pipeline import SamplePipeline
 from demo_api.analyses.sample.router import router as sample_router
 from demo_api.jobs import Pipeline
@@ -24,4 +26,5 @@ class Analysis:
 
 ANALYSES: list[Analysis] = [
     Analysis(SamplePipeline(), sample_router),
+    Analysis(LifeClockPipeline(), lifeclock_router),
 ]

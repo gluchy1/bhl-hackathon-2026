@@ -4,6 +4,18 @@
  * BHL 2026 Demo Workbench API
  * OpenAPI spec version: 0.1.0
  */
+export interface AuditEntry {
+  consumer: string;
+  label: string;
+  priority_class: number;
+  stamp_s: number;
+  replica: string;
+  requested_l: number;
+  granted_l: number;
+  lww_granted_l: number;
+  verdict: string;
+}
+
 export type ValidationErrorCtx = { [key: string]: unknown };
 
 export interface ValidationError {
@@ -36,6 +48,227 @@ export interface JobStep {
   key: string;
   label: string;
   state: JobStepState;
+}
+
+export type LifeClockJobState = typeof LifeClockJobState[keyof typeof LifeClockJobState];
+
+
+export const LifeClockJobState = {
+  queued: 'queued',
+  running: 'running',
+  done: 'done',
+  failed: 'failed',
+} as const;
+
+export interface LifeClockRequest {
+  /**
+     * Diesel left on site for the generator (litres)
+     * @minimum 20
+     * @maximum 20000
+     */
+  fuel_l?: number;
+  /**
+     * Usable UPS energy; carries Group 2 loads only
+     * @minimum 1
+     * @maximum 2000
+     */
+  battery_kwh?: number;
+  /**
+     * Planned fuel convoy arrival (minutes from now)
+     * @minimum 30
+     * @maximum 4320
+     */
+  convoy_eta_min?: number;
+  /**
+     * Delay added to the convoy by a verified road alert
+     * @minimum 0
+     * @maximum 2880
+     */
+  alert_delay_min?: number;
+  /**
+     * Independent reports confirming the road alert (>= 2 verifies)
+     * @minimum 0
+     * @maximum 10
+     */
+  alert_sources?: number;
+  /**
+     * Buffer the plan must keep beyond the convoy ETA
+     * @minimum 0
+     * @maximum 1440
+     */
+  safety_margin_min?: number;
+  /**
+     * Reserve fuel stock the tablets allocate from (litres)
+     * @minimum 0
+     * @maximum 60000
+     */
+  pool_l?: number;
+  /**
+     * OIOM tablet reservation (litres)
+     * @minimum 0
+     * @maximum 60000
+     */
+  oiom_reserve_l?: number;
+  /**
+     * Maszynownia tablet reservation (litres)
+     * @minimum 0
+     * @maximum 60000
+     */
+  machine_reserve_l?: number;
+  /**
+     * Seconds after the OIOM write that the machine room writes
+     * @minimum 0
+     * @maximum 600
+     */
+  machine_written_after_s?: number;
+  /**
+     * Litres each tablet already dispensed from the pool offline
+     * @minimum 0
+     * @maximum 5000
+     */
+  dispensed_l?: number;
+}
+
+export type ScenarioStatus = typeof ScenarioStatus[keyof typeof ScenarioStatus];
+
+
+export const ScenarioStatus = {
+  ok: 'ok',
+  tight: 'tight',
+  critical: 'critical',
+} as const;
+
+export type TimelinePointSource = typeof TimelinePointSource[keyof typeof TimelinePointSource];
+
+
+export const TimelinePointSource = {
+  generator: 'generator',
+  battery: 'battery',
+} as const;
+
+export interface TimelinePoint {
+  t_min: number;
+  fuel_l: number;
+  battery_kwh: number;
+  load_kw: number;
+  source: TimelinePointSource;
+}
+
+export interface Scenario {
+  label: string;
+  eta_min: number;
+  ttz_min: number;
+  /** Time-to-Zero minus convoy ETA; negative = blackout first */
+  gap_min: number;
+  status: ScenarioStatus;
+  load_kw: number;
+  burn_lph: number;
+  fuel_out_min: number;
+  timeline: TimelinePoint[];
+}
+
+export interface RoadAlert {
+  accepted: boolean;
+  sources: number;
+  required_sources: number;
+  delay_min: number;
+  eta_before_min: number;
+  eta_after_min: number;
+  text: string;
+}
+
+export interface ShedItem {
+  key: string;
+  name: string;
+  kw: number;
+  utility: number;
+}
+
+export interface SurvivalPlan {
+  shed: ShedItem[];
+  kept: string[];
+  group2_kw: number;
+  load_before_kw: number;
+  load_after_kw: number;
+  ttz_before_min: number;
+  ttz_after_min: number;
+  extension_min: number;
+  target_min: number;
+  utility_lost: number;
+  utility_total: number;
+  utility_retained_pct: number;
+  feasible: boolean;
+  subsets_searched: number;
+  group2_intact: boolean;
+}
+
+export type LoadRowTier = typeof LoadRowTier[keyof typeof LoadRowTier];
+
+
+export const LoadRowTier = {
+  group2: 'group2',
+  sheddable: 'sheddable',
+} as const;
+
+export interface LoadRow {
+  key: string;
+  name: string;
+  tier: LoadRowTier;
+  kw: number;
+  utility: number;
+  shed: boolean;
+}
+
+export interface SyncOp {
+  replica: string;
+  t_s: number;
+  op: string;
+  detail: string;
+}
+
+export interface SyncOutcome {
+  ops: SyncOp[];
+  pool_l: number;
+  ledger_l: number;
+  requested_total_l: number;
+  audit: AuditEntry[];
+  order_independent: boolean;
+  oiom_protected: boolean;
+  lww_oiom_protected: boolean;
+  summary: string;
+}
+
+export interface Payload {
+  hex: string;
+  base45: string;
+  size_bytes: number;
+  json_equivalent_bytes: number;
+  reduction_pct: number;
+  qr_version: number | null;
+  qr_modules: number | null;
+  encoding: string;
+  roundtrip_ok: boolean;
+}
+
+export interface LifeClockResult {
+  baseline: Scenario;
+  alert: RoadAlert;
+  degraded: Scenario;
+  optimized: Scenario;
+  plan: SurvivalPlan;
+  loads: LoadRow[];
+  sync: SyncOutcome;
+  payload: Payload;
+  summary: string;
+}
+
+export interface LifeClockJob {
+  id: string;
+  state: LifeClockJobState;
+  steps: JobStep[];
+  error: string | null;
+  request: LifeClockRequest;
+  result?: LifeClockResult | null;
 }
 
 export type SampleJobState = typeof SampleJobState[keyof typeof SampleJobState];
