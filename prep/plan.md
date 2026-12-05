@@ -6,11 +6,6 @@ Claim disjoint files/directories before launching parallel human or agent work.
 
 | Area / Path | Owner | Branch / Worktree | Status | Next handoff |
 |---|---|---|---|---|
-| `examples/demo-starter/**/tarczapass*` | agent (T3) | `feat/demo-all` | integrating | user review |
-| `examples/demo-starter/**/lifeclock*` | agent (T3) | `feat/demo-all` | integrating | user review |
-| `examples/demo-starter/**/pulsegrid*` | agent (T3) | `feat/demo-all` | integrating | user review |
-| `examples/demo-starter/**/aegisdispatch*` | agent (T3) | `feat/demo-all` | integrating | user review |
-| `examples/demo-starter/` overview/shared: `web/src/components/demo-home*`, `demo-summary*`, `web/src/features/summaries.ts`, `src/demo_api/backtest_all.py`, `mise.toml`, `web/vite.config.ts`, `README.md` | agent (T3) | `feat/demo-all` | integrating | user review |
 
 ## Before the event
 
@@ -33,4 +28,4 @@ Claim disjoint files/directories before launching parallel human or agent work.
 
 ## Open decisions
 
-- Track locked: **Software** (Cyfrowa Tarcza); pick winning idea from [ideas.md](ideas.md) and lock stack in [methods.md](methods.md).
+- Track locked: **Software** (Cyfrowa Tarcza); **blocking next step:** choose the winning idea from [ideas.md](ideas.md) and open prep PRs (`#6` red-team, `#7` research synthesis, `#8` PulseGrid, `#9` LifeClock Pro, plus `docs/tarczapass-spec`), then lock stack in [methods.md](methods.md) and scaffold `solution/`.
