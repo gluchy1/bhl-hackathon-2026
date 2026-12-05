@@ -1,6 +1,6 @@
 # solution
 
-Run these steps only while this directory contains only this file.
+Run these steps only while this directory contains only this file and its `CLAUDE.md` pointer.
 
 1. Confirm stack choices in [methods.md](../prep/methods.md) and invariants in [brief.md](../prep/brief.md#invariants); copy patterns from `../examples/` rather than importing them.
 2. Add `solution/mise.toml` exposing `dev`, `fmt`, and `test` (Python extends `py:test`) with exact cross-OS tool pins.
