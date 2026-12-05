@@ -12,7 +12,7 @@ Tag every substantive claim in candidate evaluations and backtests:
 
 ## Falsification standard (candidate card template)
 
-Before promoting any candidate from `hypothesis` to `go`, fill every field below:
+Before promoting any candidate from `hypothesis` to `go`, fill every field below, following the stages and verdict rubric in [validation.md](validation.md):
 
 ```markdown
 ### <Idea name>
