@@ -11,7 +11,7 @@ export const Route = createFileRoute("/aegisdispatch")({
       description: "Odfiltruj fałszywe alarmy, wyznacz objazd i przekaż blokadę bez sieci.",
       tags: ["Powiśle", "Trasa offline", "QR Courier"],
       icon: ShieldAlert,
-      accent: "text-amber-400",
+      accent: "text-violet-400",
       order: 4,
     },
   },
