@@ -25,6 +25,7 @@
 | USK Wrocław (2026-03): flooded transformer kept hospital on emergency power + `3` RARS reserve generators for ~`2` weeks | [RMF24](https://www.rmf24.pl/regiony/wroclaw/news-wroclawski-szpital-dwa-tygodnie-po-awarii-wraca-normalne-zas,nId,8072545) | 2026-12-05 |
 | Mastercard Europe offline card rollout: bank-set caps up to `€200`/tx (new cards from Feb 2027, terminals from May 2027) | [The Paypers](https://thepaypers.com/payments/news/mastercard-expands-offline-payments-across-europe) | 2026-12-05 |
 | Offline-first frameworks lack semantic/context-aware conflict reconciliation; emergency P2P broadcasts require extreme payload compactness | [MDPI 2026](https://www.mdpi.com/1999-5903/18/4/180), [IETF OEPB 2026](https://datatracker.ietf.org/doc/draft-sharma-oepb/00) | 2026-12-05 |
+| Polish CER act (Dz.U. 2026 poz. 815) transposes Directive 2022/2557: critical entities incl. healthcare do a risk assessment within `9` months of listing, measures within `3` months, audit every `3` years; fines `15,000–150,000 zł` | [Dziennik Ustaw PDF](https://dziennikustaw.gov.pl/D2026000081501.pdf) (art. 6zt, 6zz, 6zzr) | 2026-12-05 |
 | Kogito Ventures invests `0.5–2M PLN` (up to `4M PLN` follow-on) in early-stage B2B SaaS / Enterprise / Industry 4.0 | [Startup Poland](https://startuppoland.org/fundusz/kogito-ventures) | 2026-12-05 |
 
 ## Decisions
