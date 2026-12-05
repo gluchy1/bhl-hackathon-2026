@@ -22,11 +22,11 @@ Claim disjoint files/directories before launching parallel human or agent work.
 | Kickoff / ideation (`Sat 10:20–12:00`) | Track locked (**Software**); idea chosen in [ideas.md](ideas.md). Invariants locked in [brief.md](brief.md#invariants). |
 | Repo & vertical slice (`Sat 12:00–14:00`) | Repo email sent to `katarzyna.kowalska@best.pw.edu.pl` by **14:00**; `solution/` scaffolded (`solution/AGENTS.md`) with end-to-end path + offline tests passing. |
 | Mentoring checkpoint (`Sat afternoon`) | Working end-to-end flow on real or realistic sample data; business/user case checked with mentors (note Coffee Break with VC at **14:30**). |
-| **Idea lock / research cutoff (`Sat 19:00`)** | **Hard stop on open-ended research, new idea proposals, and `examples/` prototyping** (or earlier once `solution/` is scaffolded). Winning idea locked in [ideas.md](ideas.md), invariants locked in [brief.md](brief.md#invariants), stack locked in [methods.md](methods.md); all agents switch strictly to building `solution/` (targeted technical lookups for `solution/` only). |
+| **Idea lock / research cutoff (`Sat 20:00`)** | **Hard stop on open-ended research, new idea proposals, and `examples/` prototyping** (or earlier once `solution/` is scaffolded). Winning idea locked in [ideas.md](ideas.md), invariants locked in [brief.md](brief.md#invariants), stack locked in [methods.md](methods.md); all agents switch strictly to building `solution/` (targeted technical lookups for `solution/` only). |
 | **Feature freeze (`Sun 09:30–10:00`)** | **Only bugfixes and polish after this point** (deck due **11:45**!). Backup demo video recorded externally. One full 5-min pitch rehearsal done. |
 | Presentation & portal buffer (`Sun 11:30–11:45`) | Multimedia presentation emailed to `katarzyna.kowalska@best.pw.edu.pl` by **11:45**; every field of [submission.md](../submission/submission.md) and [data-ledger.md](../submission/data-ledger.md) verified. |
 | Hard deadline (`Sun 12:00`) | Final code & docs (solutions + technologies) pushed to `main`; ready for preeliminations (`12:00–13:00`) & finals (`13:30`, 5+3 min). |
 
 ## Open decisions
 
-- Track locked: **Software** (Cyfrowa Tarcza); **blocking next step:** choose the winning idea from [ideas.md](ideas.md) and [mvp-proposal.md](mvp-proposal.md) (prep specs `#6`–`#10` merged), lock stack in [methods.md](methods.md), and scaffold `solution/` by **Sat 19:00** (research cutoff).
+- Track locked: **Software** (Cyfrowa Tarcza); **blocking next step:** choose the winning idea from [ideas.md](ideas.md) and [mvp-proposal.md](mvp-proposal.md) (prep specs `#6`–`#10` merged), lock stack in [methods.md](methods.md), and scaffold `solution/` by **Sat 20:00** (research cutoff).
