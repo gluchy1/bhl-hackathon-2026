@@ -2,13 +2,22 @@
 
 ## Goals
 
-- Define the target user, input, and core decision/output once the hackathon challenge is selected.
+- **Product:** B2B2B Offline Flood Engine SDK. An embeddable, on-device flood-field forecast (`P10/P50/P90` depth, `p_flood`, `UNCERTAIN`) and a flood-aware, time-aware 3-zone A\* router. It runs 100% offline from a `< 5 MB` `RegionPack`.
+- **Buyer (B2):** navigation, TMS and fleet-telematics platforms that embed the SDK. **End users (B3):** logistics, courier and field-service fleets (dispatchers and drivers), who decide "which route do we send this vehicle on in the next 0–24 h, given this vehicle's wading depth?" when the network may be down.
+- **Demo:** a 100% offline map sandbox (developer/operations look, no alarm banners) with 3 real packs: `nysa-2024`, `krapkowice-2024` (EMSR756 hindcast, cross-validated) and `warszawa-powisle` (zero-shot). It shows baseline shortest A\* vs flood-aware A\* in one click per preset corridor.
+- **Evidence:** a pre-registered, leak-free backtest on real 2024 data (`mise run backtest`, results in `solution/docs/data.md`). Only numbers from there go into the pitch.
 
 ## Invariants
 
 | Priority | Invariant | Verification |
 |---|---|---|
-| P0 | End-to-end demo path works reliably on local laptops without manual patching | Offline tests + smoke run |
+| P0 | 100% offline: after one online visit the app works in airplane mode, including after a hard reload; zero runtime requests to tile servers or APIs | `mise run preview` + DevTools offline + reload; no external URL in `solution/web/src` |
+| P0 | On-device inference: flood field + A\* `< 20 ms` per update on a laptop browser | SDK telemetry card (`computeMs`, `routeMs`); vitest timing smoke |
+| P0 | Deterministic Python ↔ TypeScript parity: depths within `< 1e-4 m`, identical A\* paths and statuses | `solution/tests/fixtures/golden_vectors.json` in pytest and vitest |
+| P0 | Explicit refusal states: `NO_SAFE_ROUTE` when start/goal are cut off; `UNCERTAIN` on stale, missing or out-of-range gauge data; never the word "safe" | Unit tests + UI states |
+| P0 | Safety: flood-aware A\* sends no more trips through observed water than the static-ISOK baseline (pre-registered gate G1) | `mise run backtest` |
+| P1 | No truth leakage: calibration is fit on one AOI and scored on the other; the engine API cannot read EMS layers | Backtest folds + `test_no_truth_access` |
+| P1 | End-to-end demo path works on local laptops without manual patching | `mise run check` + smoke run |
 
 ## Approved claims
 
@@ -32,3 +41,4 @@
 
 | Date | Decision | Rationale / Dropped alternative |
 |---|---|---|
+| 2026-12-05 | **Direction locked: B2B2B Offline Flood Engine SDK + 3-zone time-aware A\*** (`solution/` is the only build target; branch `feat/offline-flood-engine-sdk`). The team overrides the judge's Handoff recommendation. | Pre-build audit: (1) D8 HAND on a 30 m DSM breaks on buildings and bridges, so we use REM + priority-flood spill level (hydraulic connectivity); (2) the floodroute "gauge blind" result is partly a daily-mean artifact, so stage, trend and data age are inputs and the IMGW timing regimes are reported separately; (3) ISOK becomes a soft CAUTION penalty that can never cut a route off (it caused 45/80 needless cut-offs as a hard rule); (4) GFM at 05:01 is the same SAR scene as the EMS truth, so it is only a flagged, one-sided ablation; (5) the open EGMS mirror has no Polish data, so the field stays optional. Dropped for good: Handoff/Pokwitowanie, Pieczęć, LifeClock (all), TarczaPass, PulseGrid, AegisDispatch, B2C alert apps, crisis-HQ panels, CER/hospital/A4 reports, shelter maps, citizen reports, anti-disinformation, QR/CRDT/Ed25519, blockchain ([archive](archive/README.md)). |

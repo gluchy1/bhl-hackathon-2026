@@ -2,7 +2,7 @@
 
 > **Status:** Propozycja architektury i specyfikacji implementacyjnej (ustalona w `/grill-me`, 2026-12-05) — gotowa do akceptacji zespołu i równoległej implementacji przez ludzi oraz agentów w `solution/`.
 >
-> **Powiązane dokumenty (nie duplikować faktów — linkować):** [event.md](event.md#judging) (kryteria `30/20/20/20/10` i deadline'y), [brief.md](brief.md#approved-claims) (zatwierdzone fakty i niezmienniki), [methods.md](methods.md#shared-resilience-architecture) (wspólne wzorce odpornościowe), [validation.md](validation.md) (standard backtestu), [data-sources.md](data-sources.md), [plan.md](plan.md#hackathon-schedule), [research/07-cer-prior-art-and-pitch-notes.md](research/07-cer-prior-art-and-pitch-notes.md) (CER, prior art, `EMSR756`), [research/idea-tests/blockchain.md](research/idea-tests/blockchain.md) (wariant krypto bez konsensusu), [research/idea-tests/pieczec.md](research/idea-tests/pieczec.md) i [research/idea-tests/handoff.md](research/idea-tests/handoff.md) (limity QR / iOS Safari), [data-ledger.md](../submission/data-ledger.md).
+> **Powiązane dokumenty (nie duplikować faktów — linkować):** [event.md](../event.md#judging) (kryteria `30/20/20/20/10` i deadline'y), [brief.md](../brief.md#approved-claims) (zatwierdzone fakty i niezmienniki), [methods.md](../methods.md) (wspólne wzorce odpornościowe), [validation.md](../validation.md) (standard backtestu), [data-sources.md](../data-sources.md), [plan.md](../plan.md#hackathon-schedule), [research/07-cer-prior-art-and-pitch-notes.md](../research/07-cer-prior-art-and-pitch-notes.md) (CER, prior art, `EMSR756`), [research/idea-tests/blockchain.md](../research/idea-tests/blockchain.md) (wariant krypto bez konsensusu), [research/idea-tests/pieczec.md](../research/idea-tests/pieczec.md) i [research/idea-tests/handoff.md](../research/idea-tests/handoff.md) (limity QR / iOS Safari), [data-ledger.md](../../submission/data-ledger.md).
 
 ---
 
@@ -18,14 +18,14 @@
   2. `warszawa-powisle` (Warszawa / Wisła — okolice The Tides i Szpitala Solec) — **dowód przenośności silnika** (przełączanie w UI bez hardcodingu) + lokalny kontekst demo.
 - **Interaktywna mapa offline na osi czasu (`T+0 / +6h / +12h / +24h`)** z pasmem niepewności (`P10 / P50 / P90`), porównywarką warstw (*ISOK bazowy* vs *Satelita 2024* vs *Prognoza skorygowana*), suwakami **„What-If”** (tempo przyrostu wody, wymuszenie opadu, przerwanie wału) i jawnym stanem **`NIEPEWNE / BRAK DANYCH`**.
 - **Pełna asymilacja danych terenowych offline + rozwiązywanie konfliktów:** 2 urządzenia w trybie samolotowym wprowadzają podpisane (Ed25519) obserwacje (`< 150 B` w Base45 QR lub sync przez lokalny relay po powrocie sieci) → CRDT + filtr anomalii fizycznych scalają odczyty i wyświetlają **Conflict Audit Diff** na mapie prognozy.
-- **Minimalna warstwa krypto:** wyłącznie podpisy **Ed25519** (`RFC 8032`, reużycie [crypto.py](../examples/demo-starter/src/demo_api/analyses/tarczapass/crypto.py) `[verified in code/data]`) + wbudowany klucz główny w paczce PWA + krótki `TTL` (≤ 6h) i numer sekwencji `seq` — **bez łańcucha hashy, bez pokwitowań i bez buzzwordu „blockchain”** (zgodnie z [blockchain.md](research/idea-tests/blockchain.md) `[confirmed in source]`).
+- **Minimalna warstwa krypto:** wyłącznie podpisy **Ed25519** (`RFC 8032`, reużycie [crypto.py](../../examples/demo-starter/src/demo_api/analyses/tarczapass/crypto.py) `[verified in code/data]`) + wbudowany klucz główny w paczce PWA + krótki `TTL` (≤ 6h) i numer sekwencji `seq` — **bez łańcucha hashy, bez pokwitowań i bez buzzwordu „blockchain”** (zgodnie z [blockchain.md](../research/idea-tests/blockchain.md) `[confirmed in source]`).
 - **Warstwa CER (Dz.U. 2026 poz. 815 / Dyrektywa 2022/2557 Art. 12(2)):** katalog obiektów krytycznych (`hospital`, `substation`, `waterworks`, `bridge`) z `Time-to-Inundation`, prosty graf zależności międzysektorowych (np. `Podstacja -> Szpital`) oraz 1-klikowy eksport raportu A4 (`@media print`) jako wsad do oceny ryzyka art. 6zt `[confirmed in source]`.
 
 ### Czego świadomie NIE robimy w MVP (Out-of-Scope)
 
 - **Żadnych planów ucieczki ani aplikacji B2C dla „szarego człowieka”** (zero routingu ewakuacyjnego A\* w tym MVP — może wejść w kolejnym etapie roadmapy).
 - **Żadnego konsensusu blockchain / P2P tokenów / IPFS** (psują się przy partycji sieci).
-- **Żadnego „live satellite feed” w trybie samolotowym** — mówimy wprost, że satelity mają `17–19h` opóźnienia ([07 §4](research/07-cer-prior-art-and-pitch-notes.md#4-evidence-usable-in-the-pitch) `[confirmed in source]`) i służą jako historyczna baza kalibracyjno-walidacyjna, a w kryzysie model aktualizują lokalne obserwacje.
+- **Żadnego „live satellite feed” w trybie samolotowym** — mówimy wprost, że satelity mają `17–19h` opóźnienia ([07 §4](../research/07-cer-prior-art-and-pitch-notes.md#4-evidence-usable-in-the-pitch) `[confirmed in source]`) i służą jako historyczna baza kalibracyjno-walidacyjna, a w kryzysie model aktualizują lokalne obserwacje.
 - **Żadnych zewnętrznych kafelków mapowych (OSM/Mapbox tiles) w runtime** — mapa działa w 100% z pre-bundlowanych wektorów i siatki.
 
 ---
@@ -66,14 +66,14 @@ W_P50 = W_hat                  (wariant bazowy)
 W_P90 = W_hat + 1.28 * sigma   (pasmo ostrożności dla obiektów CER)
 ```
 
-- **Jawny stan wstrzymania (`ABSTAIN / UNCERTAIN`):** gdy `age > TTL` (domyślnie `6h`) lub `sigma > sigma_max` (np. `1.5 m`), UI wyświetla wyraźny baner `NIEPEWNE / BRAK ŚWIEŻYCH POMIARÓW` zamiast udawać precyzyjną linię wody (wymóg [methods.md](methods.md#shared-resilience-architecture)).
+- **Jawny stan wstrzymania (`ABSTAIN / UNCERTAIN`):** gdy `age > TTL` (domyślnie `6h`) lub `sigma > sigma_max` (np. `1.5 m`), UI wyświetla wyraźny baner `NIEPEWNE / BRAK ŚWIEŻYCH POMIARÓW` zamiast udawać precyzyjną linię wody (wymóg [methods.md](../methods.md)).
 
 ### Warstwa 3: Asymilacja obserwacji offline, Ed25519 i rozwiązywanie konfliktów
 
 Gdy padają automatyczne stacje IMGW/LSOP (udokumentowane w audycie NIK D/25/507 `[confirmed in source]`), urządzenia w terenie wprowadzają lokalne pomiary:
 
 - **Typy obserwacji:** `gauge_reading` (ręczny odczyt wodowskazu w cm), `water_depth` (zaobserwowana głębokość wody w punkcie `(lat, lon)`), `levee_breach` (potwierdzone przelanie/przerwanie wału w sektorze), `sensor_fault` (oznaczenie uszkodzonej stacji).
-- **Weryfikacja kryptograficzna offline:** każdy rekord podpisany jest `Ed25519` (klucz główny wbudowany w kod PWA — mitygacja czyszczenia `IndexedDB` przez iOS Safari wg [pieczec.md](research/idea-tests/pieczec.md) `[confirmed in source]`). Niepoprawny podpis → natychmiastowe odrzucenie (`REJECTED_INVALID_SIG`), nigdy nie wpływa na mapę.
+- **Weryfikacja kryptograficzna offline:** każdy rekord podpisany jest `Ed25519` (klucz główny wbudowany w kod PWA — mitygacja czyszczenia `IndexedDB` przez iOS Safari wg [pieczec.md](../research/idea-tests/pieczec.md) `[confirmed in source]`). Niepoprawny podpis → natychmiastowe odrzucenie (`REJECTED_INVALID_SIG`), nigdy nie wpływa na mapę.
 - **Bramka fizyczna i rozwiązywanie konfliktów (CRDT + Plausibility Gate):**
   1. Rejestr obserwacji to **G-Set CRDT** (unia zbiorów po unikalnym `obs_id = hash(issuer_id, seq)` — deterministyczna zbieżność dla dowolnej kolejności synchronizacji).
   2. **Plausibility Gate:** odczyt łamiący fizyczne maksimum przyrostu cieku (`|dH/dt| > v_max`, np. `> 120 cm/h` bez potwierdzonego zdarzenia `levee_breach`) zostaje oznaczony jako `CONFLICT_ANOMALY` i wykluczony z korekty pola wody.
@@ -211,7 +211,7 @@ solution/
   - `lat_e5` (4 B signed int) | `lon_e5` (4 B signed int) | `value_cm` (2 B signed int) | `target_idx` (2 B: indeks wodowskazu lub sektora)
   - `signature` (64 B Ed25519)
 - **Kodowanie QR:** `Base45` (`RFC 9285`, tryb alfanumeryczny QR).
-- **Weryfikacja iOS/Android ([handoff.md](research/idea-tests/handoff.md) `[confirmed in source]`):**
+- **Weryfikacja iOS/Android ([handoff.md](../research/idea-tests/handoff.md) `[confirmed in source]`):**
   - `Web Crypto Ed25519` (Chrome 137+, Safari 17+, Firefox 129+) z automatycznym fallbackiem na `@noble/ed25519`.
   - Skaner QR: `ZXing-WASM` / `jsQR` (bo `BarcodeDetector` jest wyłączony na iOS Safari) + **fallback ręcznego krótkiego kodu** (kopiuj/wklej Base45) na wypadek słabego oświetlenia na scenie.
   - Klucz publiczny root jest **wbudowany w bundlu JS** (nie tylko w `IndexedDB`, by uniknąć eksmisji Safari).
@@ -240,7 +240,7 @@ solution/
 
 ## 5. Plan falsyfikacji i Backtest (Hindcast 2024)
 
-Wszystkie liczby w prezentacji muszą pochodzić z `solution/docs/data.md` (wygenerowanego przez `mise run backtest`) lub z [brief.md](brief.md#approved-claims).
+Wszystkie liczby w prezentacji muszą pochodzić z `solution/docs/data.md` (wygenerowanego przez `mise run backtest`) lub z [brief.md](../brief.md#approved-claims).
 
 ### 3 uczciwe baseline'y vs Kandydat
 
@@ -262,14 +262,14 @@ Wszystkie liczby w prezentacji muszą pochodzić z `solution/docs/data.md` (wyge
 
 - Model `HAND` jest modelem quasi-statycznym (wysokościowym), **nie zastępuje pełnej hydrodynamiki 2D** w wąskich kanałach, przepustach burzowych i przy cofce kanalizacji.
 - Bez aktualizacji lokalnych (brak nowych pomiarów przez `> 6h`) szerokość pasma `P10–P90` rośnie aż do jawnego stanu `NIEPEWNE` — aplikacja celowo odmawia udawania pewności.
-- Skradziony klucz `Ed25519` pozostaje ważny offline do momentu dotarcia komunikatu `REVOKE` (ograniczenie strukturalne kryptografii offline udokumentowane w [pieczec.md](research/idea-tests/pieczec.md) `[confirmed in source]`).
+- Skradziony klucz `Ed25519` pozostaje ważny offline do momentu dotarcia komunikatu `REVOKE` (ograniczenie strukturalne kryptografii offline udokumentowane w [pieczec.md](../research/idea-tests/pieczec.md) `[confirmed in source]`).
 - Na terenach bez historycznego śladu satelitarnego (np. paczka `warszawa-powisle`) kalibracja `EMSR` jest wyłączona (`delta_cal = 0`), o czym informuje interfejs (`provenance.has_satellite_calibration = false`).
 
 ---
 
 ## 6. Podział na 3 równoległe strumienie i kamienie milowe
 
-> **Zasada repo ([AGENTS.md](../AGENTS.md)):** Przed startem prac każdy strumień wpisuje swój zakres do [plan.md](plan.md#active-ownership) i pracuje wyłącznie na swoich plikach/katalogach (na osobnym branchu lub worktree). Każde zewnętrzne źródło danych/API użyte w `solution/` trafia w tym samym PR do [data-ledger.md](../submission/data-ledger.md).
+> **Zasada repo ([AGENTS.md](../../AGENTS.md)):** Przed startem prac każdy strumień wpisuje swój zakres do [plan.md](../plan.md#active-ownership) i pracuje wyłącznie na swoich plikach/katalogach (na osobnym branchu lub worktree). Każde zewnętrzne źródło danych/API użyte w `solution/` trafia w tym samym PR do [data-ledger.md](../../submission/data-ledger.md).
 
 | Strumień | Własność plików | Kamień milowy 1 (`~02:30`) | Kamień milowy 2 (`~08:30`, przed freeze `09:30`) |
 |---|---|---|---|
@@ -281,4 +281,4 @@ Wszystkie liczby w prezentacji muszą pochodzić z `solution/docs/data.md` (wyge
 
 1. `mise run fmt && mise run check` oraz `cd solution && mise run backtest` przechodzą na zielono na `main`.
 2. Pełny przepływ działa w **trybie samolotowym** na publicznym HTTPS (Cloudflare Pages / GitHub Pages dla kamery QR i WebCrypto) po odświeżeniu strony (`Ctrl+R`).
-3. Nagrane zapasowe wideo demo (90 s) i zsynchronizowane liczby między `solution/docs/data.md`, [brief.md](brief.md#approved-claims) i prezentacją (deadline mailowy prezentacji: **`Nd 11:45`**, [event.md](event.md#schedule)).
+3. Nagrane zapasowe wideo demo (90 s) i zsynchronizowane liczby między `solution/docs/data.md`, [brief.md](../brief.md#approved-claims) i prezentacją (deadline mailowy prezentacji: **`Nd 11:45`**, [event.md](../event.md#schedule)).

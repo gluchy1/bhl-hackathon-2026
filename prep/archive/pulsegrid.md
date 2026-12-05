@@ -2,7 +2,7 @@
 
 > **W dwóch zdaniach:** Wewnątrz szpitala (bez internetu i bez czujników IoT) aplikacja liczy, na ile godzin wystarczy paliwa i prądu, oraz podpowiada technikowi, które niekrytyczne obwody wyłączyć, żeby utrzymać OIOM przy życiu. Na zewnątrz ten sam system — synchronizowany przez szczątkową sieć albo skanowanie kodów QR między telefonami — odsiewa fałszywe zgłoszenia o zablokowanych ulicach i wyznacza na wgranej offline mapie najkrótszą trasę dla cystern do szpitala, któremu czas kończy się najszybciej.
 
-Pełna specyfikacja kandydata #1 z [ideas.md](ideas.md#scoring). Powiązane źródła prawdy w repo (bez duplikacji): [event.md](event.md#judging) (kryteria i deadline'y), [brief.md](brief.md#approved-claims) (zatwierdzone liczby), [data-sources.md](data-sources.md#domain--regulatory-evidence) (regulacje, incydenty i źródła danych), [methods.md](methods.md#shared-resilience-architecture) (wspólny rdzeń odpornościowy), [pitch.md](../submission/pitch.md) (skrypt 5-min i Q&A). Tagi twierdzeń zgodne z [ideas.md](ideas.md#claim-tagging).
+Pełna specyfikacja kandydata #1 z [ideas.md](../ideas.md#scoring). Powiązane źródła prawdy w repo (bez duplikacji): [event.md](../event.md#judging) (kryteria i deadline'y), [brief.md](../brief.md#approved-claims) (zatwierdzone liczby), [data-sources.md](../data-sources.md#domain--regulatory-evidence) (regulacje, incydenty i źródła danych), [methods.md](../methods.md) (wspólny rdzeń odpornościowy), [pitch.md](../../submission/pitch.md) (skrypt 5-min i Q&A). Tagi twierdzeń zgodne z [ideas.md](../ideas.md#claim-tagging).
 
 ---
 
@@ -12,7 +12,7 @@ Podczas blackoutu lub klęski żywiołowej zawodzą jednocześnie **dwa światy,
 
 1. **Wewnątrz obiektu krytycznego (szpital, schron, stacja uzdatniania wody):**
    - Agregaty palą paliwo, baterie UPS się rozładowują, a zużycie skacze po podpięciu respiratorów lub awarii jednego generatora.
-   - Zapas w zbiorniku dziennym wystarcza typowo na `8–12 h` (łączny zapas projektowy `24–48 h`), a norma **PN-HD 60364-7-710** (Grupa 2: OIOM / blok operacyjny) wymaga bezprzerwowego zasilania (UPS `<= 0,5 s`, agregat `<= 15 s`; §42 Rozporządzenia MZ: min. `30%` mocy szczytowej) `[confirmed in source]` ([data-sources.md](data-sources.md#domain--regulatory-evidence)).
+   - Zapas w zbiorniku dziennym wystarcza typowo na `8–12 h` (łączny zapas projektowy `24–48 h`), a norma **PN-HD 60364-7-710** (Grupa 2: OIOM / blok operacyjny) wymaga bezprzerwowego zasilania (UPS `<= 0,5 s`, agregat `<= 15 s`; §42 Rozporządzenia MZ: min. `30%` mocy szczytowej) `[confirmed in source]` ([data-sources.md](../data-sources.md#domain--regulatory-evidence)).
    - Personel w stresie nie wie, które niekrytyczne obwody odciąć w pierwszej kolejności ani jak zsynchronizować rezerwacje paliwa między maszynownią a oddziałami bez sieci.
 2. **Na zewnątrz (sztab kryzysowy, cysterny z paliwem, służby):**
    - Baterie stacji bazowych GSM (BTS) wytrzymują średnio `2–4 h` (w szczycie paniki padają w kilkadziesiąt minut) `[confirmed in source]`. Chmura i Google Maps przestają działać.
@@ -65,7 +65,7 @@ PulseGrid nie zakłada inteligentnego budynku, drogiego IoT ani specjalnego radi
 
 ## 4. Wyniki wstępnego backtestu i uczciwe ograniczenia
 
-Prototyp i deterministyczny backtest działają w `examples/demo-starter` (`uv run --locked python -m demo_api.analyses.pulsegrid.backtest`, `n = 10` syntetycznych scenariuszy blackoutu, zweryfikowane `2026-12-05`). Są to deterministyczne testy prototypu (`[verified in code/data]`), a nie dane terenowe ani zatwierdzone twierdzenia w [brief.md](brief.md#approved-claims). Baseline to próg `>= 3` zgłoszeń dla blokady drogi, zrzut całej Grupy 0, kolejka FIFO i JSON:
+Prototyp i deterministyczny backtest działają w `examples/demo-starter` (`uv run --locked python -m demo_api.analyses.pulsegrid.backtest`, `n = 10` syntetycznych scenariuszy blackoutu, zweryfikowane `2026-12-05`). Są to deterministyczne testy prototypu (`[verified in code/data]`), a nie dane terenowe ani zatwierdzone twierdzenia w [brief.md](../brief.md#approved-claims). Baseline to próg `>= 3` zgłoszeń dla blokady drogi, zrzut całej Grupy 0, kolejka FIFO i JSON:
 
 | Metoda | `n` | Precyzja blokad | Czułość blokad | Konwój w zablokowaną drogę | Szpital przeżywa do konwoju | Śr. opóźnienie vs wyrocznia (min) | Utrzymana moc niekrytyczna (kW) | Spełnione rezerwacje OIOM | Bajty syncu / przypadek (śr.) |
 |---|---|---|---|---|---|---|---|---|---|
@@ -93,7 +93,7 @@ Prototyp i deterministyczny backtest działają w `examples/demo-starter` (`uv r
 
 ## 6. Rynek, sprzedaż (Land-and-Expand) i porównanie z konkurencją
 
-Wszystkie liczby rynkowe i prawne są zatwierdzone w [brief.md](brief.md#approved-claims) i udokumentowane w [data-sources.md](data-sources.md#domain--regulatory-evidence):
+Wszystkie liczby rynkowe i prawne są zatwierdzone w [brief.md](../brief.md#approved-claims) i udokumentowane w [data-sources.md](../data-sources.md#domain--regulatory-evidence):
 
 - **Faza 1 — LAND (B2B SaaS dla szpitali):** `888` szpitali ogólnych (`159,9 tys.` łóżek) + `231` dziennych, deadline KSC/NIS2 **3 kwietnia 2027** z osobistą odpowiedzialnością dyrektorów, zużycie `500–3000 MWh/rok` (~`7%` budżetu), redukcja Energy Not Supplied o `55–63%` przy `>95%` ciągłości krytycznej (*Scientific Reports* 01.2026) `[confirmed in source]`. Sprzedaż na wirtualne ćwiczenia + raport 1 klik + peak-shaving.
 - **Faza 2 — EXPAND (gminy i PCZK):** gdy 2–3 szpitale w powiecie nadają status przetrwania, gmina dokupuje panel dyspozytorski z budżetu **Programu OLiOC (`33,9 mld zł` w latach 2025–2026)** `[confirmed in source]`.
@@ -109,6 +109,6 @@ Wszystkie liczby rynkowe i prawne są zatwierdzone w [brief.md](brief.md#approve
 
 ## 7. Szybki test falsyfikacji (Go/No-Go < 60 min)
 
-Zgodnie z [ideas.md](ideas.md#falsification-standard-candidate-card-template):
+Zgodnie z [ideas.md](../ideas.md#falsification-standard-candidate-card-template):
 - **Status:** **`hypothesis`** — wstępny backtest prototypu w `examples/demo-starter` (`uv run --locked python -m demo_api.analyses.pulsegrid.backtest`, `n=10`, `[verified in code/data]`) poprawia przeżywalność (`9/10` vs `7/10`) i rozmiar paczki (`61 B` vs `1098 B`), ale nie przechodzi bramki bezpieczeństwa trasy konwoju (`3/10` wjazdów w zablokowaną drogę vs `0/10` w baseline).
 - **Test przed wejściem do `solution/` (< 60 min):** Zmodyfikować Trust Engine (stan trasy „niezweryfikowana — omijaj jeśli istnieje objazd” + okno przesuwne) i ponownie uruchomić `uv run --locked python -m demo_api.analyses.pulsegrid.backtest` — próg zaliczenia: `convoy into blocked road == 0/10`, `hospital survives >= 9/10`, średni rozmiar paczki `< 100 B` oraz fizyczny odczyt kodu QR z ekranu na kamerę smartfona `< 2 s` w Trybie Samolotowym.

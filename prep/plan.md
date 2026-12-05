@@ -6,6 +6,10 @@ Claim disjoint files/directories before launching parallel human or agent work.
 
 | Area / Path | Owner | Branch / Worktree | Status | Next handoff |
 |---|---|---|---|---|
+| `prep/`, `submission/`, `AGENTS.md` (knowledge-base freeze) | @gluchy1 + agent | `feat/offline-flood-engine-sdk` | in progress | merge with the SDK PR |
+| `solution/data_pipeline/`, `solution/engine/`, `solution/tests/`, `solution/docs/` | @gluchy1 + agent | `feat/offline-flood-engine-sdk` | in progress | backtest table → `submission/` |
+| `solution/web/` (TS SDK + offline map sandbox) | @gluchy1 + agent | `feat/offline-flood-engine-sdk` | in progress | demo rehearsal before `Sun 09:30` |
+| `.github/workflows/release.yml` | @gluchy1 + agent | `feat/offline-flood-engine-sdk` | in progress | first prerelease `v0.1.0-rc.1` |
 
 ## Before the event
 
@@ -29,4 +33,5 @@ Claim disjoint files/directories before launching parallel human or agent work.
 
 ## Open decisions
 
-- Track locked: **Software** (Cyfrowa Tarcza); **blocking next step (research cutoff Sat 20:00 has passed):** the team picks one idea. The options are the judge's recommendation, [Handoff / Pokwitowanie](ideas.md#current-status-2026-12-05-2100) (plan B: Pieczęć), or the [flood evacuation MVP](mvp-proposal.md) / [flood-prediction-proposal.md](flood-prediction-proposal.md) (offline flood prediction + CER exposure implementation spec; related real-data tests are no-go). Record the choice in [brief.md#decisions](brief.md#decisions), lock the stack in [methods.md](methods.md), and scaffold `solution/` immediately.
+- None blocking. The direction is locked: **B2B2B Offline Flood Engine SDK + 3-zone A\*** ([brief.md#decisions](brief.md#decisions), [ideas.md#current-status](ideas.md#current-status)); stack in [methods.md](methods.md#locked-architecture). `solution/` is the only build target; no new ideation or `examples/` work.
+- Remaining human tasks: fill [team.md](../submission/team.md) roles, record the backup demo video, and sign off the backtest verdict in `solution/docs/data.md` (the team, not an agent, signs verdicts per [validation.md](validation.md#pipeline)).

@@ -5,6 +5,18 @@ Shortlist of candidate & unified hybrid ideas before locking MVP scope and prior
 Agent research swarm (input only, not decisions): [research/README.md](research/README.md).
 CER law, prior art, offline data, and pitch notes (desk research): [research/07-cer-prior-art-and-pitch-notes.md](research/07-cer-prior-art-and-pitch-notes.md).
 
+## Current status
+
+> **FINAL TEAM DECISION LOCKED (2026-12-05, late evening).** We build only the **B2B2B Offline Flood Engine SDK**: an on-device flood-field forecast plus a flood-aware 3-zone A\* router, sold to navigation, TMS and fleet-telematics platforms (B2), which embed it for logistics, courier and field-service fleets (B3). It is demoed as a 100% offline map sandbox. The decision overrides the judge's `Handoff` recommendation below. Owner of the decision: [brief.md#decisions](brief.md#decisions); stack: [methods.md](methods.md#locked-architecture); build target: `solution/` only.
+>
+> **Why this is not the failed `floodroute` / `floodmap` again:**
+>
+> - `floodroute` failed because (1) the gauge rule only switched static ISOK zones on or off, so it inherited ISOK's 9.1 % precision and 45/80 needless cut-offs, and (2) its only leak-free input, the 14.09 daily mean, was below warning ([floodroute.md](research/idea-tests/floodroute.md), [review](research/idea-tests/floodroute-review.md)). The SDK changes both: terrain (Copernicus DEM → relative elevation + hydraulic spill level) decides *where* water goes for a given stage, a damped stage trend that includes the data age decides *when*, and ISOK only raises risk (CAUTION penalty), so it can never cut a route off on its own.
+> - `floodmap` failed as a product because SAR misses 78 % of urban flooding and GFM/EMS already exist ([floodmap.md](research/idea-tests/floodmap.md)). We do not sell a map; Sentinel-1 GFM enters only as an optional, one-sided observation (it may raise risk, never lower it) and as permanent-water / SAR-blind masks.
+> - Whether this works is decided by the pre-registered, cross-validated backtest (Nysa ↔ Krapkowice) in `solution/docs/data.md`, not by this banner. Until it runs, the card below stays `hypothesis`.
+>
+> **Rejected for good:** Handoff/Pokwitowanie, Pieczęć, LifeClock (all variants), TarczaPass, PulseGrid, AegisDispatch, any B2C alert app, crisis-HQ panel, CER/hospital reports, shelter maps, citizen reports, anti-disinformation, QR/CRDT/Ed25519 and blockchain. Reasons: [archive](archive/README.md).
+
 ## Claim tagging
 
 Tag every substantive claim in candidate evaluations and backtests:
@@ -92,7 +104,7 @@ Filled from the demos in `examples/demo-starter/` per [validation.md](validation
 
 ### Current status (2026-12-05 21:00)
 
-**Pending team decision.** Input: five kill-tests and an independent judge ([idea-tests/README.md](research/idea-tests/README.md), [00-judge.md](research/idea-tests/00-judge.md)), plus a newly scoped `solution/` implementation proposal: **[Offline Flood Prediction & CER Exposure](#offline-flood-prediction--cer-exposure-proposed-solution-idea)** ([full spec](flood-prediction-proposal.md)). All backtest data is synthetic (`[verified in code/data]`, judge re-ran every backtest). Scores are the judge's, not approved claims.
+**Superseded by the [locked decision](#current-status); kept as history.** Input: five kill-tests and an independent judge ([idea-tests/README.md](research/idea-tests/README.md), [00-judge.md](research/idea-tests/00-judge.md)), plus a newly scoped `solution/` implementation proposal: **[Offline Flood Prediction & CER Exposure](#offline-flood-prediction--cer-exposure-proposed-solution-idea)** ([full spec](archive/flood-prediction-proposal.md)). All backtest data is synthetic (`[verified in code/data]`, judge re-ran every backtest). Scores are the judge's, not approved claims.
 
 | Rank | Idea | Judge verdict | Score |
 |---|---|---|---|
@@ -101,14 +113,16 @@ Filled from the demos in `examples/demo-starter/` per [validation.md](validation
 | 3 | [LifeClock Drill](#lifeclock-drill-blackout-drill--fuel-request-handoff) | no-go standalone; scenario inside handoff | 56 |
 | 4 | [Puk-Puk](#puk-puk-absence-alerts-for-people-living-alone-in-a-block) | no-go | 60 |
 | 5 | [Reach-Check](#reach-check-who-never-received-the-warning) | no-go | 52 |
-| – | [Flood evacuation MVP](mvp-proposal.md) (team proposal) | not tested directly; related real-data tests [floodroute](research/idea-tests/floodroute.md) and [floodmap](research/idea-tests/floodmap.md) are no-go | – |
+| – | [Flood evacuation MVP](archive/mvp-proposal.md) (team proposal) | not tested directly; related real-data tests [floodroute](research/idea-tests/floodroute.md) and [floodmap](research/idea-tests/floodmap.md) are no-go | – |
 
 The judge ranks by value, so scores are not monotonic with rank.
 
 ### Offline Flood Prediction & CER Exposure (Proposed solution idea)
 
+> Superseded: the CER exposure, field-data QR/Ed25519 and A4 report parts are dropped; the prediction core lives on in the locked SDK ([current status](#current-status)).
+
 - **Track:** Software (Cyfrowa Tarcza — offline crisis prediction, data assimilation & critical-infrastructure continuity)
-- **Verdict:** `hypothesis` (proposed `solution/` implementation spec from `/grill-me`, 2026-12-05; awaiting team sign-off and first real-data hindcast). **Full implementation spec for agents:** [flood-prediction-proposal.md](flood-prediction-proposal.md).
+- **Verdict:** `hypothesis` (proposed `solution/` implementation spec from `/grill-me`, 2026-12-05; awaiting team sign-off and first real-data hindcast). **Full implementation spec for agents:** [flood-prediction-proposal.md](archive/flood-prediction-proposal.md).
 - **User / Payer & concrete decision:**
   - **Users:** Municipal/county crisis HQ (`PCZK`/`gmina`), duty hydrologist, and critical-entity (`CER`) resilience officer (100% focused on offline prediction — explicitly no B2C citizen evacuation app in MVP).
   - **Decision:** Which areas and critical assets (`hospital`, `substation`, `waterworks`, `bridge`) face direct or cascading inundation at `T+6h / +12h / +24h` (with explicit `P10/P50/P90` uncertainty and `UNCERTAIN` abstain state) when GSM/telemetry fails, and how incoming field observations shift the flood line.
@@ -118,7 +132,7 @@ The judge ranks by value, so scores are not monotonic with rank.
   - 4-layer deterministic hybrid model (`< 20 ms` in browser): `HAND` terrain grid + `ISOK` zones + historical `EMSR756` calibration residual + damped wave propagation (`P10/P50/P90`) + offline `Ed25519`-signed field data assimilation (`<= 150 B` Base45 QR + `G-Set CRDT` + physical `Plausibility Gate` + Conflict Audit Diff) + `CER` dependency cascade & A4 `@media print` report.
   - No blockchain/consensus; minimal `Ed25519` signatures with bundled root public key + short `TTL`/`seq` (per [blockchain.md](research/idea-tests/blockchain.md)).
   - Stack: Python (`data_pipeline/`, reference `engine/`, `pytest` hindcast, lightweight FastAPI `relay/`) + React/Vite PWA (`web/` with 1:1 TS engine port verified by `golden_vectors.json`, tileless offline Leaflet + Canvas overlay, `IndexedDB`, `WebCrypto Ed25519`, `ZXing-WASM`/`jsQR`).
-- **Empirical evidence / Backtest:** Not yet run (`[hypothesis]`). Pre-registered hindcast plan (`nysa-2024` against `Copernicus EMSR756`, baselines `B0` EMS 17–19h satellite lag, `B1` static `ISOK Q1%`, `B2` naive linear LWW without `HAND`/anomaly gate) documented in [flood-prediction-proposal.md#5-plan-falsyfikacji-i-backtest-hindcast-2024](flood-prediction-proposal.md#5-plan-falsyfikacji-i-backtest-hindcast-2024).
+- **Empirical evidence / Backtest:** Not yet run (`[hypothesis]`). Pre-registered hindcast plan (`nysa-2024` against `Copernicus EMSR756`, baselines `B0` EMS 17–19h satellite lag, `B1` static `ISOK Q1%`, `B2` naive linear LWW without `HAND`/anomaly gate) documented in [flood-prediction-proposal.md#5-plan-falsyfikacji-i-backtest-hindcast-2024](archive/flood-prediction-proposal.md#5-plan-falsyfikacji-i-backtest-hindcast-2024).
 - **Edge cases / Honest misses (expected):** `HAND` is quasi-static (not full 2D CFD for narrow culverts/sewer backflow); prolonged lack of fresh readings widens `P10–P90` into `UNCERTAIN`; compromised `Ed25519` key stays valid offline until `REVOKE` arrives; regions without historical `EMSR` lack satellite residual calibration (`has_satellite_calibration = false`).
 - **Prior art / substitutes:** Cloud flood-forecasting startups (`FloodMapp`, `Previsico`, `ICEYE`/`SENSORBITE`) require internet/cloud; offline crisis maps (`BlackoutNav`, `GdzieSięUkryć.pl`) lack time-evolving `HAND+ISOK` uncertainty forecasting, signed offline field assimilation with conflict resolution, and `CER` dependency cascades ([07 §2](research/07-cer-prior-art-and-pitch-notes.md#2-rivals-and-prior-art)).
 - **1 fast falsification test (Go/No-Go):** Build `nysa-2024` pack from real keyless `DEM` + `ISOK` + `EMSR756` + `IMGW` data and run `solution/engine/backtest.py`. **Pass:** higher `CSI/F1` than `B1`/`B2` across wave regimes, `Lead Time >= 12h` vs `B0`, `CER P90 Recall >= 0.90`, `0` forged `Ed25519` accepts, `0` corrupted forecasts on injected `+400 cm` sensor anomaly, `100/100` CRDT convergence, `QR <= 150 B`, browser compute `< 50 ms`.
@@ -359,40 +373,40 @@ Rebutted:
 ## Backlog
 
 **1. PulseGrid — Unified Compromise A: Survival-Driven Crisis Dispatch** (Software: #2 + #3 + #4 combined)
-- **Full spec:** [pulsegrid.md](pulsegrid.md) (3 role PWA, Zero-Hardware Poziom 0/1/2, backtest `n=10` `[verified in code/data]`, podział na 3 osoby, test Go/No-Go)
+- **Full spec:** [pulsegrid.md](archive/pulsegrid.md) (3 role PWA, Zero-Hardware Poziom 0/1/2, backtest `n=10` `[verified in code/data]`, podział na 3 osoby, test Go/No-Go)
 - **User / Buyer:** Hospitals/critical facilities (`Szpital Solec`) + municipal/utility dispatchers (`PCZK`) under OLiOC / NIS2 / CER budgets (see [data-sources.md](data-sources.md#domain--regulatory-evidence)).
 - **Problem:** In blackouts/floods like Nysa 2024 or Iberia 2025, isolated hospitals burn through `8–12h` fuel reserves blindly while blocked roads & false alarms delay fuel convoys.
-- **Core tech / data:** Unified [shared resilience layer](methods.md#shared-resilience-architecture) (60–90B CRDT packets + QR Courier + OLED Stress UI) powering two views: (a) Facility `Time-to-Zero` beacon & load-shedding solver, and (b) HQ Dispatcher receiving verified field alerts, running offline Powiśle A\* routing to prioritize dying hospitals first.
+- **Core tech / data:** Unified [shared resilience layer](methods.md) (60–90B CRDT packets + QR Courier + OLED Stress UI) powering two views: (a) Facility `Time-to-Zero` beacon & load-shedding solver, and (b) HQ Dispatcher receiving verified field alerts, running offline Powiśle A\* routing to prioritize dying hospitals first.
 - **Demo story:** 90 s: (1) Hospital drops to `5h` fuel (red beacon); (2) Field spam burst filtered by Trust Engine while real bridge flood cuts road -> A\* reroutes fuel convoy around Powiśle; (3) Offline tablet syncs load-shedding + route via QR (<90B) and CRDT resolves fuel conflict in favor of OIOM.
 - **Biggest risk:** Trying to build two full apps in 22h — must keep HQ + Facility as two clean views of one shared state model if chosen.
 
 **2. LifeClock Pro + Convoy Link — Compromise B: 80% Facility Survival / 20% Outage-Aware ETA** (Software: #4 + light #2/#3)
-- **Full spec:** [lifeclock-pro.md](lifeclock-pro.md) (Zero-Hardware Poziom 0/1/2, Human-in-the-Loop runbook, backtest `n=12` `[verified in code/data]`, podział na 3 osoby, test Go/No-Go)
+- **Full spec:** [lifeclock-pro.md](archive/lifeclock-pro.md) (Zero-Hardware Poziom 0/1/2, Human-in-the-Loop runbook, backtest `n=12` `[verified in code/data]`, podział na 3 osoby, test Go/No-Go)
 - **User / Buyer:** Hospital technical directors (`>= 50` staff facing **2027-04-03** NIS2/KSC BCP deadline with personal director liability), data centers, pharma cold-chain.
 - **Peacetime ROI:** Mandatory NIS2/CER blackout drills without cutting live power + daily peak-shaving saving 5–10% on electricity bills.
 - **Problem:** Facilities lack an offline, norm-aware (PN-HD 60364-7-710 Group 2) survival optimizer that adapts load-shedding dynamically when external road/convoy disruptions delay fuel resupply.
-- **Core tech / data:** [Shared resilience architecture](methods.md#shared-resilience-architecture) + [Facility Survival & Load-Shedding Solver](methods.md#domain-engine-options) + lightweight verified road-disruption feed shifting Convoy ETA (no heavy interactive map needed).
+- **Core tech / data:** [Shared resilience architecture](methods.md) + [Facility Survival & Load-Shedding Solver](methods.md) + lightweight verified road-disruption feed shifting Convoy ETA (no heavy interactive map needed).
 - **Demo story:** 90 s: (1) Hospital has `6h 40m` battery/fuel vs `8h` convoy ETA; (2) Verified flood alert pushes Convoy ETA to `11h` -> UI goes critical; (3) Click `[Optimize Survival Plan]` -> solver sheds elevators/HVAC, extends OIOM to `14h 15m`; (4) Two offline tablets (Maszynownia + OIOM) reserve fuel concurrently -> CRDT resolves conflict protecting OIOM.
 - **Biggest risk:** Must clearly highlight multi-station offline sync & conflict resolution so it is never seen as a single-user calculator.
 
 **3. LifeClock — Pure Cyfrowy Bliźniak Przetrwania Obiektu Autonomicznego** (Software: #4)
 - **User / Buyer:** Same hospital / critical infrastructure B2B buyers as #2.
 - **Problem:** Isolated facilities cannot accurately simulate non-linear fuel/battery depletion or coordinate multi-ward power rationing when cloud telemetry and GSM fail.
-- **Core tech / data:** [Shared resilience architecture](methods.md#shared-resilience-architecture) + deep PN-HD 60364-7-710 Group 2 solver + interactive What-If failure simulator + multi-ward CRDT sync.
+- **Core tech / data:** [Shared resilience architecture](methods.md) + deep PN-HD 60364-7-710 Group 2 solver + interactive What-If failure simulator + multi-ward CRDT sync.
 - **Demo story:** 90 s: Toggle generator failure -> Time-to-Zero drops -> apply solver shedding plan -> merge conflicting offline ward updates via QR/reconnect.
 - **Biggest risk:** Slightly narrower crisis-coordination narrative than #2 if Jury expects external field-to-HQ loop.
 
 **4. AegisDispatch — Offline-First Dyspozytornia Kryzysowa i Weryfikacja Zagrożeń** (Software: #2 + #3)
 - **User / Buyer:** Municipal crisis HQs (2,477 Polish gminas under `0.3% PKB` OLiOC law), water/power utilities, emergency fleets.
 - **Problem:** During blackouts, unverified duplicate/spam citizen reports paralyze dispatchers while failing roads break cloud routing.
-- **Core tech / data:** [Shared resilience architecture](methods.md#shared-resilience-architecture) + [Anti-Disinfo Trust Engine & Offline A\* Router](methods.md#domain-engine-options) on bounded Warsaw Powiśle/The Tides OSM graph (`<200 KB`).
+- **Core tech / data:** [Shared resilience architecture](methods.md) + [Anti-Disinfo Trust Engine & Offline A\* Router](methods.md) on bounded Warsaw Powiśle/The Tides OSM graph (`<200 KB`).
 - **Demo story:** 90 s: Flood of duplicate/bot spam reports filtered by Trust Engine -> confirmed road outage cuts graph edge -> A\* reroutes ambulance to Szpital Solec in `<20 ms` offline -> 74B QR Courier sync.
 - **Biggest risk:** Map/graph UI complexity in 22h; crowded category if other teams also build crisis maps.
 
 **5. TriageMesh — Dual-Use Offline START Triage & Hospital Capacity Routing** (Software: Wildcard #2 + #4)
 - **User / Buyer:** DefenseTech / NATO medical units, Państwowe Ratownictwo Medyczne (PRM), mass-casualty coordinators (OLiOC casualty-flow mandate).
 - **Problem:** In mass blackouts/disasters, ambulances overwhelm the nearest hospital blindly without knowing which SOR still has power, CT, or OIOM capacity.
-- **Core tech / data:** [Shared resilience architecture](methods.md#shared-resilience-architecture) + 3-tap gloved START triage -> 80B QR patient tag + CRDT hospital bed/power ledger + offline routing.
+- **Core tech / data:** [Shared resilience architecture](methods.md) + 3-tap gloved START triage -> 80B QR patient tag + CRDT hospital bed/power ledger + offline routing.
 - **Demo story:** 90 s: Paramedic tags Red patient in 3 taps offline -> generates 80B QR wristband -> ambulance routes to powered hospital with open OIOM instead of flooded/blackout SOR.
 - **Biggest risk:** Domain-specific medical triage accuracy questions from Jury if not strictly scoped.
 
@@ -404,16 +418,16 @@ Rebutted:
 - **Biggest risk:** Too abstract for a 5-min hackathon visual pitch unless wrapped inside #1 or #2.
 
 **7. TarczaPass — Offline'owy Paszport Kryzysowy: TarczaPay + SafeRoster** (Software: Fintech/Retail + Zero-PII Evacuation; **Proponowany przez: Jakub Polak**)
-- **Full spec:** [tarczapass.md](tarczapass.md) (pełny opis, backtest `n=10` `[verified in code/data]`, podział na 3 osoby, test Go/No-Go)
+- **Full spec:** [tarczapass.md](archive/tarczapass.md) (pełny opis, backtest `n=10` `[verified in code/data]`, podział na 3 osoby, test Go/No-Go)
 - **User / Buyer:** Citizens in blackout + retail/pharmacies/fuel stations & banks/BLIK (offline payment continuity) + municipal shelters & PCZK (`33.9 mld zł` OLiOC budget, see [data-sources.md](data-sources.md#domain--regulatory-evidence)).
 - **Peacetime ROI:** Instant offline fallback during card-terminal/cloud outages for shops, pharmacies, and gas stations + RODO-safe check-in for shelters and mass events.
 - **Empirical evidence / Backtest (`[verified in code/data]`):** `uv run --locked python -m demo_api.analyses.tarczapass.backtest` (`n=10`): `0` unpaid merchants (vs `16` baseline), `0` stock error (vs `11`), sync `984 B` vs `7,411 B` (`96 B` in `blackout_90s`), roster `20,084 B` vs `103,840 B`; honest misses: `0.14%` Bloom FP in `blackout_90s` (`25.15%` if `3000` evacuees crammed into `1 KB`, fixed to `0.27%` with `4 KB`), `50–200 zł` bank exposure on double-spend.
 - **Problem:** When blackouts kill card terminals, BLIK, e-Recepta, and GSM, people without paper cash cannot buy water, fuel, or insulin, while panicked families jam 112 trying to locate evacuated relatives without leaking sensitive PII.
-- **Core tech / data:** One unified offline-first PWA Citizen Pass ([shared resilience layer](methods.md#shared-resilience-architecture)): (1) **TarczaPay** — `Web Crypto API` (ECDSA/Ed25519) pre-signed emergency spending/ration/Rx vouchers (~90B QR spend token) verified completely offline by a POS tablet with CRDT stock deduction and deterministic **double-spend conflict detection** on reconnect; (2) **SafeRoster** — the exact same QR pass checks the citizen into a shelter via `SHA-256` hash inserted into a fixed ~1 KB **Bloom Filter** (~1,000 evacuees, zero plaintext PII), where bitwise `OR` acts as a mathematically pure constant-size CRDT synced across shelters via QR/2G so families can verify safety offline.
+- **Core tech / data:** One unified offline-first PWA Citizen Pass ([shared resilience layer](methods.md)): (1) **TarczaPay** — `Web Crypto API` (ECDSA/Ed25519) pre-signed emergency spending/ration/Rx vouchers (~90B QR spend token) verified completely offline by a POS tablet with CRDT stock deduction and deterministic **double-spend conflict detection** on reconnect; (2) **SafeRoster** — the exact same QR pass checks the citizen into a shelter via `SHA-256` hash inserted into a fixed ~1 KB **Bloom Filter** (~1,000 evacuees, zero plaintext PII), where bitwise `OR` acts as a mathematically pure constant-size CRDT synced across shelters via QR/2G so families can verify safety offline.
 - **Demo story:** 90 s (Airplane Mode): (1) Citizen buys insulin/fuel in 2 taps via signed QR -> offline POS verifies bank signature instantly and updates local stock; (2) Attacker spends the same offline voucher at Shop B -> reconnect clearing catches exact double-spend conflict and protects honest merchant; (3) Citizen checks into a shelter with the same QR -> 1 KB Bloom Filter syncs via QR -> family confirms offline *"Mama bezpieczna w Szkole nr 4"* with zero PII leak.
 - **Biggest risk:** Must explain pre-crisis provisioning clearly in 1 sentence (bank app / mObywatel refreshes the signed emergency limit & public key once daily in the background while online).
 
-*(Note: Pure B2C `MeshAid` neighborhood map was deprioritized as Red Ocean with weak peacetime monetization; its QR Courier mechanism is kept in [methods.md](methods.md#shared-resilience-architecture).)*
+*(Note: Pure B2C `MeshAid` neighborhood map was deprioritized as Red Ocean with weak peacetime monetization; its QR Courier mechanism is kept in [methods.md](methods.md).)*
 
 ### Divergent swarm backlog (2026-12-05)
 
@@ -432,7 +446,7 @@ Log disproven or deprioritized concepts here so teammates and agents do not re-i
 
 | Idea | What was tested | Hard result | Reason for rejection |
 |---|---|---|---|
-| MeshAid (pure B2C neighborhood map) | Market/prior-art & peacetime monetization review (`[confirmed in source]`) | Crowded B2C crisis-map category with weak buyer/payer loop | Red Ocean with weak peacetime ROI; QR Courier transport retained in [methods.md](methods.md#shared-resilience-architecture) |
+| MeshAid (pure B2C neighborhood map) | Market/prior-art & peacetime monetization review (`[confirmed in source]`) | Crowded B2C crisis-map category with weak buyer/payer loop | Red Ocean with weak peacetime ROI; QR Courier transport retained in [methods.md](methods.md) |
 | Standalone flood routing / shelter map | Online prior-art and state-tool desk review (`[confirmed in source]`) | BlackoutNav plus 40+ EU flood/shelter projects; state GdzieSięUkryć.pl has 88,218 shelter points (2.11.2026) | Crowded, state service exists, no distinct payer; routing only as a feature ([07 §3](research/07-cer-prior-art-and-pitch-notes.md#3-why-standalone-flood-routing-and-shelter-maps-are-weak)) |
 | Pharmacy Passport (M) | Rubric 06 §4 + shallow novelty check, 2026-12-05 (`[hypothesis]`), [synthesis §2](research/divergent/00-divergent-synthesis.md#2-oceny-rubryka-06-4-ściśle) | 75 (I 3.5 / T 4.5 / P 3 / D 4 / C 4) | Signed Rx card plus a CRDT ledger to catch double dispensing. Already covered in-house by TarczaPass (#7) Rx vouchers with double-spend detection. The card is covered by SMART Health Cards and IPS. Pharmacy-law risk. The red team adds that its evidence is about ambulances, not pharmacies, and that the card is self-signed, so anyone can mint one. [g2](research/divergent/g2-unusual-users.md) |
 | Assist-Drill (F) | Rubric 06 §4 + shallow novelty check, 2026-12-05 (`[hypothesis]`), [synthesis §2](research/divergent/00-divergent-synthesis.md#2-oceny-rubryka-06-4-ściśle) | 70 | Reads as an attendance list. Low innovation. [g1](research/divergent/g1-problem-first.md) |
@@ -466,7 +480,7 @@ Log disproven or deprioritized concepts here so teammates and agents do not re-i
 | Ile jeszcze nie wiemy: capture–recapture nowcast (g4 #5) | Rubric 06 §4, scored by this review from the late g4 retry (not in the synthesis), 2026-12-05 (`[hypothesis]`) | 62 (I 4 / T 2.5 / P 2.5 / D 3 / C 3) | Its independence assumptions cannot be tested. The "we estimate 60–75" figure cannot be defended in Q&A without field data. Weak resilience story. [g4](research/divergent/g4-analogies-inversion.md) |
 | HaltBoard: circuit breaker for report spikes (g4 #6) | Rubric 06 §4, scored by this review from the late g4 retry (not in the synthesis), 2026-12-05 (`[hypothesis]`) | 64 (I 3 / T 3 / P 3.5 / D 3.5 / C 3) | A wrong halt delays a genuine alarm, which is a safety risk. Facebook's virality breaker is a precedent. Too close to the AegisDispatch trust engine, which failed its red team. [g4](research/divergent/g4-analogies-inversion.md) |
 | Fault Bisect: query-minimising fault localisation (g4 #7) | Rubric 06 §4, scored by this review from the late g4 retry (not in the synthesis), 2026-12-05 (`[hypothesis]`) | 61 (I 3.5 / T 3 / P 2.5 / D 3 / C 3) | Needs a believable feeder or pipe topology, which we would have to invent. Synthetic only. [g4](research/divergent/g4-analogies-inversion.md) |
-| NIE-DWA-RAZY: conflict advisories and bounded counters (g4 #8) | Rubric 06 §4, scored by this review from the late g4 retry (not in the synthesis), 2026-12-05 (`[hypothesis]`) | 63 (I 2.5 / T 4.5 / P 3.5 / D 2.5 / C 3) | This is the existing direction's fuel double-claim block (see [mvp-proposal.md](mvp-proposal.md)) and TarczaPass. Not a new idea. Visually dry. [g4](research/divergent/g4-analogies-inversion.md) |
+| NIE-DWA-RAZY: conflict advisories and bounded counters (g4 #8) | Rubric 06 §4, scored by this review from the late g4 retry (not in the synthesis), 2026-12-05 (`[hypothesis]`) | 63 (I 2.5 / T 4.5 / P 3.5 / D 2.5 / C 3) | This is the existing direction's fuel double-claim block (see [mvp-proposal.md](archive/mvp-proposal.md)) and TarczaPass. Not a new idea. Visually dry. [g4](research/divergent/g4-analogies-inversion.md) |
 | Pieczęć (offline signed bulletins) | Kill-test 2026-12-05 (`[verified in code/data]`): `cd examples/demo-starter && uv run --locked python -m demo_api.analyses.pieczec.backtest`; judge re-ran it, [report](research/idea-tests/pieczec.md) | 64/100 (judge); false accepts B0 24 / Pieczęć 6 / B1 0 (blackout 2 vs 10 for B0; T1 2 vs 0, T3 5/17 unresolved) | No-go as a product: the safety gate fails against the abstaining baseline, no documented forged municipal bulletin, a stolen key verifies until revoked. Keep as a 4–6 h module and plan B. The [card](#pieczęć-offline-verifiable-official-bulletins-and-a-rumour-loop) stays |
 | Reach-Check | Kill-test 2026-12-05 (`[verified in code/data]`): `cd examples/demo-starter && uv run --locked python -m demo_api.analyses.reachcheck.backtest`; [report](research/idea-tests/reachcheck.md) | 52/100; unwarned households 1046 vs 1051 (sołtys memory), 1042 (online form), 40 villages; 28 false "reached" | No-go: 0.5% gain (needs ≥ 20%); offline adds nothing over an online form. The merge itself is correct (0 of 16,220 lost). [Card](#reach-check-who-never-received-the-warning) |
 | Puk-Puk | Kill-test 2026-12-05 (`[verified in code/data]`): `cd examples/demo-starter && uv run --locked python -m demo_api.analyses.pukpuk.backtest`; [report](research/idea-tests/pukpuk.md) | 60/100; pre-registered gate FAIL: +5.9 pp vs +10 pp needed, false escalations +61% (1450 vs 898) | No-go as the main build: one more volunteer beats the software; the door-QR concept has prior art (HowAreYou, a 2024 submission). May return as a ranked knock-list feature. [Card](#puk-puk-absence-alerts-for-people-living-alone-in-a-block) |

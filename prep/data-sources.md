@@ -4,8 +4,13 @@ Record each external API, dataset, or hosted model **once** here (auth, limits, 
 
 | Source | Endpoint / Location | Auth | Limits & gotchas | Verified date |
 |---|---|---|---|---|
-| OpenStreetMap / Overpass API (static pre-extract) | `https://overpass-api.de/api/interpreter` | None | ODbL licence (`© OpenStreetMap contributors`, Share-Alike). Shared public servers rate-limit/timeout on large bbox queries — extract **once** pre-demo for Powiśle/Śródmieście (`The Tides ul. Wioślarska 8` + `Szpital Solec ul. Solec 93`) and bundle offline (`<200 KB` JSON); never call live at runtime. | 2026-12-05 |
-| Hospital Resilience Norm Fixtures (synthetic) | Local repo fixtures (derived from Polish Rozporządzenie MZ §42 & PN-HD 60364-7-710) | None | Zero external API dependency; deterministic offline parameters for Group 2 medical loads (OIOM/OR), SZR generators, UPS buffers, and fuel tanks. | 2026-12-05 |
+| Copernicus DEM GLO-30 (DSM, 1 arcsec) | Public AWS bucket `copernicus-dem-30m` (`Copernicus_DSM_COG_10_N50_00_E017_00_DEM.tif`, `…N52_00_E021_00…`), read as windowed COG | None | A **surface** model (buildings, trees, bridge decks) → used as REM + spill level, not D8 HAND; ~31 MB per 1° tile, but only a window is read over HTTP ranges; heights EGM2008. © DLR/Airbus, Copernicus licence (free, attribution) | 2026-12-05 |
+| Copernicus GFM (Sentinel-1) | STAC `https://stac.eodc.eu/api/v1/collections/GFM/items` | None | 6 scenes 2024-09-15 05:00:59–05:01:49 over both AOIs (Equi7 tiles `E051N018T3`, `E054N018T3`, 20 m); assets `ensemble_flood_extent`, `exclusion_mask`, `reference_water_mask`; the flood extent is the **same scene** as the EMS truth → flagged ablation only | 2026-12-05 |
+| Copernicus EMS EMSR756 AOI03 | `https://rapidmapping.emergency.copernicus.eu/backend/EMSR756/AOI03/DEL_PRODUCT/EMSR756_AOI03_DEL_PRODUCT_v1.zip` (22.8 MB) | None | `observedEventA` (655 polygons) + `areaOfInterestA`; truth from S1 at 2024-09-15 05:01 UTC, delivered 23:58; SAR-derived, under-maps towns; © European Union, Copernicus EMS | 2026-12-05 |
+| ISOK MZP / MRP (Wody Polskie) | INSPIRE WFS `https://wody.isok.gov.pl/wss/INSPIRE/INSPIRE_NZ_HY_MZPMRP_WFS` | None | Only WFS `1.1.0` works; GML with lat-lon WKT; classify by `qualitativeLikelihood` text, not `probabilityOfOccurrence` (0.2 % is reported as 0.02, breach as 0.01); Krapkowice bbox = 77 MB GML; CC BY 4.0 | 2026-12-05 |
+| IMGW hydro (daily archive + live API) | `https://danepubliczne.imgw.pl/data/dane_pomiarowo_obserwacyjne/dane_hydrologiczne/dobowe/2024/codz_2024.zip`, `https://danepubliczne.imgw.pl/api/data/hydro` | None | Archive is **daily means only** (cp1250, hydrological year: September = month 11) → no hourly truth at image time; live API: strings, CORS `*`, gives `stan_ostrzegawczy`/`stan_alarmowy` (Nysa 380/450, Krapkowice 340/450, Warszawa-Bulwary 700/750 on 2026-12-05) and gauge zero; attribution "Źródłem pochodzenia danych jest IMGW-PIB" | 2026-12-05 |
+| OpenStreetMap via Overpass | `https://overpass-api.de/api/interpreter` | None | Build time only, never at runtime; 502/429 under load → retry with User-Agent; today's network, not 2024's; roads, `bridge=*`, rivers/canals, `man_made=dyke`, POIs; ODbL (© OpenStreetMap contributors) | 2026-12-05 |
+| EGMS (InSAR ground motion) | Open mirror `https://data.source.coop/youssef-harby/egms-copernicus/`; official CLMS download needs `CLMS_EGMS_TOKEN` | None (mirror) / token (CLMS) | Probe: the mirror lists **only Cyprus** (L2a 2019–2023 Parquet + 24 GB DuckDB) → no Polish coverage; the RegionPack field stays optional and empty | 2026-12-05 |
 
 ## Domain & regulatory evidence
 
@@ -29,5 +34,6 @@ Verified `2026-12-05` — market, legal, academic, VC, and real-incident facts f
 
 | Source | Why rejected | Date |
 |---|---|---|
-| Live Google Maps / Mapbox Directions API | Cloud-dependent; breaks offline-first 20% resilience requirement | 2026-12-05 |
-| Live Overpass API calls at runtime | Rate-limited and requires internet; replaced by pre-extracted static Powiśle graph | 2026-12-05 |
+| Live Google Maps / Mapbox Directions API | Cloud-dependent; breaks the offline-first invariant | 2026-12-05 |
+| Live Overpass API / tile servers at runtime | Rate-limited and requires internet; replaced by vectors inside each RegionPack | 2026-12-05 |
+| Raw Sentinel-1 GRD via CDSE (`CDSE_CLIENT_ID` / `CDSE_CLIENT_SECRET`) | Needs an account and an async job; GFM already exposes the same scene keylessly. Kept as an optional `.env` hook only | 2026-12-05 |

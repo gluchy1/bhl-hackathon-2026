@@ -12,20 +12,24 @@ Confirm submission rules in [event.md](../prep/event.md#logistics) before submit
 
 ## Project name / one-liner
 
-- **Name:** TBD
-- **One-liner:** TBD
+- **Name:** Offline Flood Engine SDK
+- **One-liner:** An embeddable on-device flood forecast plus a flood-aware 3-zone A\* router for navigation, TMS and fleet platforms, running 100% offline from a `< 5 MB` region pack.
 
 ## Summary
 
-Cover the problem, solution, target users, what we built during the hackathon, and next steps.
+- **Problem:** in the September 2024 flood the observed flood map (Copernicus EMS) arrived about 19 h after the satellite image, static hazard maps (ISOK) over-close roads, and the network fails exactly when fleets need to re-route.
+- **Solution:** a B2B2B SDK. Platforms (B2) embed it for logistics, courier and field-service fleets (B3). From a region pack (Copernicus DEM terrain → relative elevation + spill level, ISOK zones, OSM roads) and a gauge reading, it forecasts the flood field `P10/P50/P90` for `T+0…24 h` and routes each vehicle profile around water at its arrival time, with explicit `UNCERTAIN` and `NO_SAFE_ROUTE` states.
+- **Built during the hackathon:** data pipeline for 3 real regions, a Python reference engine, a pre-registered cross-validated backtest on EMSR756 (results: `solution/docs/data.md`), a TypeScript SDK checked against golden vectors, and an offline PWA map sandbox.
+- **Results:** TBD(data.md), copied only from the backtest output.
+- **Next steps:** hourly gauge feeds, more calibration events, a lidar DTM in towns, a native mobile SDK.
 
 ## Challenge fit
 
-State the selected track and how the solution addresses it.
+Software, Cyfrowa Tarcza: offline operation without cloud dependency (P0 invariant), minimal transfer (one pack, zero runtime requests), dynamic routing during outages, and explicit uncertainty instead of false certainty ([event.md](../prep/event.md#judging)).
 
 ## Tech stack & external data
 
-Summarize from `solution/` dependencies and [data-ledger.md](data-ledger.md).
+Python 3.14 (numpy; rasterio/scipy at build time only), React 19 + TypeScript + Vite+ PWA (Service Worker + IndexedDB), canvas vector map with no tile server. External data: [data-ledger.md](data-ledger.md).
 
 ## Demo video / screenshots
 
