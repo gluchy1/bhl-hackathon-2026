@@ -4,6 +4,6 @@ Team members fill every `[placeholder]` by hand. Agents leave placeholders untou
 
 | Member | GitHub | Role / Focus | Bio / Contact |
 |---|---|---|---|
-| Member 1 | [placeholder] | [placeholder] | [placeholder] |
-| Member 2 | [placeholder] | [placeholder] | [placeholder] |
-| Member 3 | [placeholder] | [placeholder] | [placeholder] |
+| Michał Słonowski | @gluchy1 | Owner / TBD | [placeholder] |
+| Jakub Polak | @JakupBee | TBD | [placeholder] |
+| Mateusz Drabik | @dondoggo | TBD | [placeholder] |
