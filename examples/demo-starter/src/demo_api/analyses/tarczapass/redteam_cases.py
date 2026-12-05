@@ -33,7 +33,10 @@ def build_cases(case_type: type["Case"]) -> tuple["Case", ...]:
         case_type(
             "overnight_intake",
             TarczaPassRequest(
-                offline_floor_limit_pln=700, evacuees_szkola=820, evacuees_hala=420, bloom_bytes=2048
+                offline_floor_limit_pln=700,
+                evacuees_szkola=820,
+                evacuees_hala=420,
+                bloom_bytes=2048,
             ),
             "820 school and 420 hall evacuee arrivals; overnight intake with provisioned 2 KB QR.",
         ),
