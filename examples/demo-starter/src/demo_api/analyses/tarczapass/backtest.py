@@ -1,6 +1,6 @@
 """Offline backtest: naive offline sync baseline vs TarczaPass on deterministic blackout cases.
 
-Run: `uv run --locked python -m demo_api.analyses.tarczapass.backtest`
+Run: `uv run --locked python -m demo_api.analyses.tarczapass.backtest [--suite redteam]`
 
 Baseline ("naive offline sync") uses the same Ed25519 checks at the till (no strawman), but
     - no offline floor limit at the till,
@@ -14,6 +14,10 @@ receipt passed offline checks + binary packets + a fixed-size Bloom filter.
 
 from __future__ import annotations
 
+import argparse
+import operator
+import sys
+from collections.abc import Sequence
 from dataclasses import dataclass
 
 from demo_api.analyses.tarczapass.engine import (
@@ -23,6 +27,7 @@ from demo_api.analyses.tarczapass.engine import (
     simulate,
 )
 from demo_api.analyses.tarczapass.models import TarczaPassRequest
+from demo_api.analyses.tarczapass.redteam_cases import THRESHOLDS, build_cases
 
 
 @dataclass(frozen=True)
@@ -213,20 +218,45 @@ def honest_misses(rows: list[Row]) -> list[str]:
     return [f"{', '.join(cases)}: {message}." for message, cases in grouped.items()]
 
 
-def render() -> tuple[str, list[str], list[Row]]:
-    rows = [evaluate(case) for case in CASES]
+def render(cases: tuple[Case, ...] = CASES) -> tuple[str, list[str], list[Row]]:
+    rows = [evaluate(case) for case in cases]
     table = summary_table(rows) + "\n\n" + case_table(rows)
     return table, honest_misses(rows), rows
 
 
-def main() -> None:
-    table, misses, _ = render()
+def evaluate_thresholds(rows: list[Row]) -> list[tuple[str, float | None, bool]]:
+    occurred = sum(r.double_spends[1] for r in rows)
+    measurements = (
+        sum(r.false_safe[1] - r.false_safe[0] for r in rows),
+        100 * sum(r.caught for r in rows) / occurred if occurred else None,
+        sum(r.unpaid[1] for r in rows),
+    )
+    compare = {"<=": operator.le, ">=": operator.ge}
+    return [
+        (f"{metric} {op} {limit}", value, value is not None and compare[op](value, limit))
+        for (metric, op, limit), value in zip(THRESHOLDS, measurements, strict=True)
+    ]
+
+
+def main(argv: Sequence[str] = ()) -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--suite", choices=("default", "redteam"), default="default")
+    args = parser.parse_args(argv)
+    redteam = args.suite == "redteam"
+
+    table, misses, rows = render(build_cases(Case) if redteam else CASES)
     print("## TarczaPass backtest (deterministic, offline)\n")
     print(table)
     print("\n### Honest misses\n")
     for miss in misses:
         print(f"- {miss}")
 
+    if redteam:
+        print("\n### Pre-registered thresholds\n")
+        for criterion, value, passed in evaluate_thresholds(rows):
+            measured = "not measured" if value is None else f"{value:g}"
+            print(f"- {criterion}: {measured} ({'PASS' if passed else 'FAIL'})")
+
 
 if __name__ == "__main__":
-    main()
+    main(sys.argv[1:])

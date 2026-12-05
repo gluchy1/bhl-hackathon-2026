@@ -12,8 +12,9 @@ Reusable engineering core regardless of final idea choice in [ideas.md](ideas.md
 
 ## Domain engine options
 
-- **Facility Survival & Load-Shedding Solver (`LifeClock` / `PulseGrid`):** Discrete 15-min horizon simulation enforcing PN-HD 60364-7-710 Group 2 constraints (`OIOM`/`OR` uninterruptible), non-linear generator fuel curves, UPS buffers, and greedy/LP load-shedding optimization maximizing `Time-to-Zero` past Convoy ETA.
+- **Facility Survival & Load-Shedding Solver (`LifeClock` / `PulseGrid`):** Discrete 15-min horizon simulation enforcing PN-HD 60364-7-710 Group 2 constraints (`OIOM`/`OR` uninterruptible), non-linear generator fuel curves, UPS buffers, and greedy/LP load-shedding optimization maximizing `Time-to-Zero` past Convoy ETA. Operates on a **3-tier Zero-Hardware model** (Level 0: one-time CSV/panel schematic + 2-tap manual technician readings — works in 100% of buildings Day 1; Level 1: optional read-only Modbus/BACnet LAN agent; Level 2: optional BMS) with **Human-in-the-Loop runbook checklists** (technician flips physical breaker and taps confirm, generating an audit log; see [lifeclock-pro.md](lifeclock-pro.md)).
 - **Anti-Disinfo Trust Engine & Offline A\* Router (`AegisDispatch` / `PulseGrid`):** Spatio-temporal clustering (Haversine + time window) merging duplicate citizen reports, burst/spoofing anomaly penalty + role-weighted Trust Score filtering false alarms, and pre-extracted Warsaw Powiśle/Śródmieście OSM graph (`<200 KB`) with dynamic blocked-edge weights and hospital-priority A\*.
+- **Offline Cryptographic Clearing & Bloom-Filter Roster (`TarczaPass`):** `Ed25519` / `Web Crypto API` pre-signed offline vouchers (`~90–96 B`), per-till floor limits + `PN-Counter` stock CRDT + deterministic `double-spend` clearing guaranteeing honest merchant payout, paired with `SHA-256` adaptive Bloom filters (`1–4 KB`) whose bitwise `OR` forms a constant-size, zero-PII state-based CRDT (see [tarczapass.md](tarczapass.md)).
 
 ## Stack & architecture
 

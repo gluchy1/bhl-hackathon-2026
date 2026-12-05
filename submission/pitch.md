@@ -48,6 +48,12 @@ Flagship narrative: **LifeClock Pro → PulseGrid** (*Land* in hospitals via NIS
 - **Slajd 2 (Kupujący):** 2 477 gmin + powiaty pod ustawą OLiOC (**33,9 mld zł** w 2025–2026) + raport NIK z powodzi 2024 + **>100 incydentów** fałszywych alertów i oszustw powodziowych.
 - **Slajd 3–4 (Demo):** Od zgłoszenia obywatela offline → **Byzantine Trust Engine** (odsiew burstów botów) → odcięcie krawędzi na pre-ekstraktowanym grafie Powiśla (`<200 KB` OSM) → offline A\* do Szpitala Solec + 70-bajtowy QR Courier Bridge.
 
+## Moduł zamienny (gdyby zespół wybrał `TarczaPass`)
+
+- **Slajd 1–2 (Problem & Kupujący):** Blackout Hiszpania 2025 (terminale kartowe i BLIK stanęły w minuty mimo pieniędzy na kontach) + Powódź Nysa 2024 (padły BTS, rodziny zablokowały 112, ryzyko wycieku RODO z list w schronach). Kupujący: sieci retail/apteki/stacje + banki/BLIK (White-Label SDK) + samorządy (OLiOC **33,9 mld zł**).
+- **Slajd 3–4 (Demo w Trybie Samolotowym):** (1) 2-tap zakup insuliny/paliwa przez podpisany `Ed25519` kod QR → offline POS weryfikuje podpis i limit bez internetu; (2) atakujący wydaje ten sam voucher w drugim sklepie → po syncu silnik wykrywa `double-spend` i chroni uczciwych sprzedawców (*docelowo `<100 B` delta* — dokładne metryki z `solution/` do zmierzenia i zatwierdzenia w [brief.md](../prep/brief.md#approved-claims) przed oddaniem decku; wstępny backtest prototypu w [tarczapass.md](../prep/tarczapass.md#3-wyniki-backtestu-i-uczciwe-ograniczenia)); (3) ten sam QR melduje obywatela w schronie w Filtrze Blooma (`1–4 KB`, bitowe `OR` jako CRDT, zero jawnego RODO).
+- **Q&A (2 kluczowe odpowiedzi):** (a) *Skąd aplikacja i limit w blackoucie?* — White-Label w apce bankowej / mObywatelu odświeżany raz dziennie w tle; (b) *Co z false positives w Filtrze Blooma?* — rozmiar filtra skalujemy adaptacyjnie (`1–4 KB`) w zależności od pojemności schronu, a dokładny zapis może dodatkowo potwierdzać wynik przy synchronizacji.
+
 ---
 
 ## 3-Minute Q&A Battlecard (Jury & Kogito Ventures)

@@ -20,6 +20,7 @@
 
 - [event rules](prep/event.md), [challenges](prep/challenges.md), [ideas](prep/ideas.md) — before selecting a track or proposing features.
 - [product brief](prep/brief.md) — before writing public copy or changing core UX/product invariants.
+- [validation playbook](prep/validation.md) — before writing a backtest, judging an idea Go/No-Go, or quoting any number.
 - [data sources](prep/data-sources.md) & [methods](prep/methods.md) — before integrating external APIs, datasets, or choosing the stack/baseline.
 - [plan](prep/plan.md) & [feedback](prep/feedback.md) — for active ownership, milestones, and raw mentor/jury notes.
 - [archive](prep/archive/README.md) — when asked why an earlier direction was dropped.
