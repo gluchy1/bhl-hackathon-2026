@@ -75,10 +75,7 @@ def redteam_cases() -> list[RedteamCase]:
             "adversarial",
             "Truth: nothing is blocked; 30 distinct bot accounts post about Solec within 3 s, so "
             "unique-source counting alone would be fooled.",
-            [
-                report(FLOOD, f"bot-{i}", i % 3, offset=(i % 5 - 2) * 0.00001)
-                for i in range(30)
-            ],
+            [report(FLOOD, f"bot-{i}", i % 3, offset=(i % 5 - 2) * 0.00001) for i in range(30)],
             set(),
         ),
         RedteamCase(
