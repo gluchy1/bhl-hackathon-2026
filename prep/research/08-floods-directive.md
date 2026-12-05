@@ -158,7 +158,7 @@ Pułapki:
 ## 9. Co z tego wynika dla nas (interpretacja, nie fakty ze źródeł)
 
 - **Argument za problemem:** dyrektywa daje planowanie i mapy w cyklu 6-letnim; nie daje mieszkańcowi ani sztabowi informacji „co jest przejezdne teraz, bez sieci”. NIK po 2024 r. pokazuje luki w ostrzeganiu i łączności.
-- **Ostrożnie z mapami ISOK w routingu:** nasz [test floodroute](idea-tests/floodroute.md) dał werdykt no-go: statyczne strefy niepotrzebnie odcinały 45/80 par, a przepuszczały część zalanych odcinków. Dotyczy to [propozycji MVP](../mvp-proposal.md).
+- **Ostrożnie z mapami ISOK w routingu:** nasz [test floodroute](idea-tests/floodroute.md) dał werdykt no-go: statyczne strefy niepotrzebnie odcinały 45/80 par, a przepuszczały część zalanych odcinków. Dotyczy to [propozycji MVP](../archive/mvp-proposal.md).
 - **Powodzie opadowe** to luka potwierdzona przez WORP 2025 i zalecenie KE.
 - **Czego nie mówić jury:** „Polska nie wdrożyła dyrektywy” (wdrożyła; problemem jest wykonanie działań) ani „56% inwestycji porzucono” (to udział działań raportowanych do EIONET, o różnej skali).
 

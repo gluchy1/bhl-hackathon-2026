@@ -1,6 +1,6 @@
 # TarczaPass (`TarczaPay + SafeRoster`) — Specyfikacja Pomysłu (BHL 2026 — Software)
 
-Pełna specyfikacja kandydata #7 z [ideas.md](ideas.md#scoring) (**proponowany przez: Jakub Polak**). Źródła rynkowe, prawne i incydentowe są utrzymywane w [data-sources.md](data-sources.md#domain--regulatory-evidence) oraz [brief.md](brief.md#approved-claims); wspólny rdzeń techniczny w [methods.md](methods.md#shared-resilience-architecture); skrypt wystąpienia w [submission/pitch.md](../submission/pitch.md). Tagi twierdzeń zgodne z [ideas.md](ideas.md#claim-tagging).
+Pełna specyfikacja kandydata #7 z [ideas.md](../ideas.md#scoring) (**proponowany przez: Jakub Polak**). Źródła rynkowe, prawne i incydentowe są utrzymywane w [data-sources.md](../data-sources.md#domain--regulatory-evidence) oraz [brief.md](../brief.md#approved-claims); wspólny rdzeń techniczny w [methods.md](../methods.md); skrypt wystąpienia w [submission/pitch.md](../../submission/pitch.md). Tagi twierdzeń zgodne z [ideas.md](../ideas.md#claim-tagging).
 
 > **W dwóch zdaniach:** Aplikacja działa w pełni offline w Trybie Samolotowym jako Paszport Kryzysowy Obywatela (PWA), w którym jeden kod QR pozwala jednocześnie kupować wodę, paliwo i leki w aptece bez internetu i gotówki (`TarczaPay` z podpisem kryptograficznym i wykrywaniem konfliktów `double-spend` po powrocie sieci) oraz meldować się w schronach tak, by rodzina mogła potwierdzić bezpieczeństwo bliskiego bez wycieku danych osobowych RODO (`SafeRoster` na Filtrach Blooma).
 
@@ -13,7 +13,7 @@ Kiedy w mieście gaśnie prąd i po 2–4 godzinach padają stacje bazowe GSM, z
 1. **Paraliż płatności, aptek i stacji paliw (`TarczaPay`):** terminale kartowe, BLIK i e-Recepta wymagają połączenia z chmurą. Towar stoi na półce, ludzie mają pieniądze na koncie, ale nie noszą gotówki — a kasjer bez sieci nie sprawdzi salda ani nie uchroni się przed wielokrotnym wydaniem tego samego vouchera.
 2. **Chaos ewakuacji, zapchane 112 i ryzyko RODO (`SafeRoster`):** bliscy nie wiedzą, w którym schronie lub szpitalu jest ewakuowana rodzina. Zapisywanie na papierze gubi dane, a trzymanie jawnych list z nazwiskami i PESEL-ami na telefonach wolontariuszy stwarza ryzyko wycieku danych osobowych.
 
-**Kluczowe dowody rynkowe i incydentowe (`[confirmed in source]`, pełne linki w [data-sources.md](data-sources.md#domain--regulatory-evidence)):**
+**Kluczowe dowody rynkowe i incydentowe (`[confirmed in source]`, pełne linki w [data-sources.md](../data-sources.md#domain--regulatory-evidence)):**
 
 - **Iberia Blackout (`2025-04-28`):** ~`60 mln` ludzi bez prądu przez `12–30+` godzin; padły sieci komórkowe (`1–2h`), terminale płatnicze i łączność alarmowa.
 - **Powódź w Nysie (`2024-09-15`) i raport NIK:** baterie BTS wytrzymują `2–4h` (krócej pod lawiną połączeń), doszło do pełnej ewakuacji szpitala, a raport NIK wykazał paraliż łączności i błędne alerty RCB w `11` województwach.
@@ -50,7 +50,7 @@ Aplikacja to lekka **strona webowa PWA** (`Service Worker` + `IndexedDB`) dział
 
 ## 3. Wyniki backtestu i uczciwe ograniczenia
 
-Prototyp i deterministyczny backtest działają w `examples/demo-starter` (`uv run --locked python -m demo_api.analyses.tarczapass.backtest`, `n = 10` syntetycznych scenariuszy blackoutu, zweryfikowane `2026-12-05`). Są to deterministyczne testy prototypu (`[verified in code/data]`), a nie dane terenowe ani zatwierdzone twierdzenia w [brief.md](brief.md#approved-claims). Baseline to naiwna synchronizacja offline z tymi samymi podpisami Ed25519, ale bez limitu kasowego, ze stanem magazynu LWW, rozliczeniem *first-arrival-wins*, JSON-em oraz jawną listą 8-bajtowych tagów zamiast Filtra Blooma:
+Prototyp i deterministyczny backtest działają w `examples/demo-starter` (`uv run --locked python -m demo_api.analyses.tarczapass.backtest`, `n = 10` syntetycznych scenariuszy blackoutu, zweryfikowane `2026-12-05`). Są to deterministyczne testy prototypu (`[verified in code/data]`), a nie dane terenowe ani zatwierdzone twierdzenia w [brief.md](../brief.md#approved-claims). Baseline to naiwna synchronizacja offline z tymi samymi podpisami Ed25519, ale bez limitu kasowego, ze stanem magazynu LWW, rozliczeniem *first-arrival-wins*, JSON-em oraz jawną listą 8-bajtowych tagów zamiast Filtra Blooma:
 
 | Metoda | `n` | Wykryte `double-spend` | Odmowy uczciwym | Nieopłaceni sprzedawcy | Ekspozycja banku (zł) | Błąd stanu magazynu (szt.) | Ukryty oversell | Fałszywe „bezpieczny” | Bajty syncu (łącznie) | Bajty listy schronów (łącznie) |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -88,7 +88,7 @@ Kluczowe przypadki z backtestu (`[verified in code/data]`):
   1. **Sieci retail, apteki i stacje paliw (B2B SaaS — „Ubezpieczenie od awarii terminali”):** każda godzina awarii operatora płatności lub chmury oznacza realną utratę przychodu (`[hypothesis]` do walidacji w pilotażu); prosty abonament za punkt POS lub mikro-prowizja od transakcji awaryjnych.
   2. **Banki i operatorzy płatności (White-Label SDK):** wpinają moduł do istniejącej aplikacji mobilnej / mObywatela, co usuwa problem dystrybucji aplikacji podczas blackoutu (bezpośrednie dopasowanie do tezy **Fintech + B2B SaaS** funduszu **Kogito Ventures**, `[confirmed in source]`).
   3. **Samorządy i imprezy masowe (`SafeRoster`):** finansowanie modułu schronów z programu **OLiOC (`33,9 mld zł` `[confirmed in source]`)** oraz w czasie pokoju RODO-bezpieczny check-in na festiwalach/maratonach.
-- **Kryteria BHL 2026 ([event.md](event.md#judging)):**
+- **Kryteria BHL 2026 ([event.md](../event.md#judging)):**
   - *Innowacyjność (30%):* Kryptografia offline + detekcja `double-spend` + Filtry Blooma (`OR`-CRDT) bez RODO.
   - *Inżynieria odpornościowa (20%):* 100% Tryb Samolotowy, pakiety `96 B` (sync) / `1.8 KB` (roster) (`[verified in code/data]`), OLED Battery Saver.
   - *Praktyczne zastosowanie (20%):* Pełna pętla od wydania paszportu przez zakup/meldunek po rozliczenie i odnalezienie rodziny.
@@ -99,6 +99,6 @@ Kluczowe przypadki z backtestu (`[verified in code/data]`):
 
 ## 6. Szybki test falsyfikacji (Go/No-Go < 60 min)
 
-Zgodnie z [ideas.md](ideas.md#falsification-standard-candidate-card-template):
-- **Status:** **`hypothesis`** — wstępny backtest prototypu w `examples/demo-starter` (`uv run --locked python -m demo_api.analyses.tarczapass.backtest`, `n=10`, `[verified in code/data]`) potwierdza mechanizm `TarczaPay` (`0` nieopłaconych sprzedawców, `0` błędów stanu magazynu, `96 B` sync w `blackout_90s`), ale wymaga ograniczenia fałszywych trafień `SafeRoster` oraz wypełnienia pełnej karty kandydata w [ideas.md](ideas.md#falsification-standard-candidate-card-template) przed zespołową promocją do `go` / `go with changes`.
+Zgodnie z [ideas.md](../ideas.md#falsification-standard-candidate-card-template):
+- **Status:** **`hypothesis`** — wstępny backtest prototypu w `examples/demo-starter` (`uv run --locked python -m demo_api.analyses.tarczapass.backtest`, `n=10`, `[verified in code/data]`) potwierdza mechanizm `TarczaPay` (`0` nieopłaconych sprzedawców, `0` błędów stanu magazynu, `96 B` sync w `blackout_90s`), ale wymaga ograniczenia fałszywych trafień `SafeRoster` oraz wypełnienia pełnej karty kandydata w [ideas.md](../ideas.md#falsification-standard-candidate-card-template) przed zespołową promocją do `go` / `go with changes`.
 - **Ostatni test przed `solution/` (< 30 min):** Zweryfikować skanowanie kodu QR (`96 B` voucher oraz `1–4 KB` Filtr Blooma) z ekranu na kamerę smartfona w rzeczywistym oświetleniu sali The Tides przy włączonym Trybie Samolotowym — próg zaliczenia: odczyt `< 2 s` w `10/10` prób.

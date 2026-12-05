@@ -1,42 +1,38 @@
 # Methods & Architecture
 
-## Shared resilience architecture
+Locked 2026-12-05 for the B2B2B Offline Flood Engine SDK ([decision](brief.md#decisions)). Earlier multi-idea options (CRDT sync, QR courier, load-shedding solver, Ed25519 vouchers) are retired; see [archive](archive/README.md).
 
-Reusable engineering core regardless of final idea choice in [ideas.md](ideas.md):
+## Locked architecture
 
-1. **Offline-First PWA:** Service Worker precaching (`<1 MB` bundle) + local `IndexedDB` append-only event log; full functionality in Airplane Mode.
-2. **Deterministic CRDT Sync & Conflict Resolver:** `LWW-Element-Set` for status/blocked nodes + `PN-Counter` for consumable stock (fuel, water, meds) + **priority-aware domain resolver** (life-critical Group 2 / OIOM reservations win over non-critical allocations, surfaced in a visual Conflict Audit Diff on merge).
-3. **Compact Wire Format & Byte Meter:** Binary/CBOR bit-packed delta packets (`~60–90 B` per update vs multi-KB JSON) with a live UI transfer-savings meter proving low-bandwidth resilience.
-4. **Dual Transport (Auto-Sync + Zero-Internet QR Courier):** Automatic delta-sync when any link returns, plus phone-to-phone QR code store-and-forward bridge when cellular BTS towers are dead (`0%` network).
-5. **Stress UX & Battery Saver:** High-contrast OLED dark mode (AAA contrast), suspended animations/background polling, and max 2–3 taps per critical action.
-6. **Explicit Uncertainty & Abstain States:** Display conservative ranges (e.g., derated survival windows) and explicit `pending verification` / `no data` states instead of single overconfident point estimates; avoid simulated or placeholder screens in the live app.
-7. **Printable Audit Artifact:** Provide a 1-click `@media print` A4 drill/incident report (data-only, zero external assets) so peacetime buyers get a tangible operational/audit output.
+Four layers, implemented once as a Python reference (`solution/engine/`) and ported 1:1 to TypeScript (`solution/web/src/sdk/`). Parity is a test, not a promise: `solution/tests/fixtures/golden_vectors.json` must pass in both languages (`< 1e-4 m`, identical A\* paths and statuses).
 
-## Domain engine options
+1. **Static terrain + priors (in the `RegionPack`, built offline).**
+   - **REM instead of D8 HAND.** Copernicus DEM GLO-30 is a *surface* model: buildings, trees and bridge decks create fake dams that break D8 flow routing at 30 m. We compute a relative elevation model: `REM = DEM − river surface`, where the river surface comes from OSM river/canal centrelines plus GFM permanent water, smoothed with a low percentile of nearby channel cells (removes bridges and overhanging trees).
+   - **Spill level (hydraulic connectivity).** A priority-flood from the channel stores, per cell, the lowest water height at which the cell first connects to the river (`spill ≥ REM`). At runtime a cell floods only if `h ≥ spill`, with depth `h − REM`. This removes "bathtub" false alarms in isolated hollows and lets levee crests visible in the DSM act as barriers, at `O(1)` per cell on the device.
+   - ISOK MZP zones as bits (`Q10 / Q1 / Q0.2 / BREACH / DAM`), slope, GFM permanent water and SAR-exclusion masks, OSM roads (bridge flag, class speed), rivers and dykes for offline vector rendering. Optional EGMS vertical velocity (`Int16`, 0.1 mm/yr), absent when no open data covers the region.
+2. **Stage forecast + uncertainty (`T+0 … T+24 h`).** `H50(t) = H + rate · τ · (1 − e^{−(age+t)/τ})` (damped trend, so +24 h cannot run away), plus an optional upstream wave `ΔH_up` arriving after `lag_h`. Spread `σ` grows with `age + t` and `|rate|`. Water height above the river is `h_q = k · (H_q − H_ref) / 100`, where `H_ref` is the gauge's pre-event median (Nov 2023–Aug 2024) and `k` is calibrated. Quantiles `P10 / P50 / P90`. The output is `UNCERTAIN` when the reading is stale, missing, or outside the calibrated range.
+3. **Light spatial calibration.** A logistic `p_flood` on `clip(h50 − spill)`, ISOK tier bits, the breach scenario and slope, with optional, **one-sided** GFM (SAR may raise risk, never lower it, because SAR misses most urban water). The weights are a small JSON. **Anti-leakage:** fit on one EMSR756 AOI and test blind on the other (Nysa ↔ Krapkowice); zero-shot regions use the mean of the fold weights. The engine API cannot read truth layers (enforced by a test).
+4. **3-zone, time-aware A\*.** Vehicle profiles `car 15 cm / van 30 cm / truck 45 cm` (or custom). Each edge is judged at the arrival time `t_arrival(u)`:
+   - **BLOCKED** if `depth_p50 ≥ d_crit` or `p ≥ p_block`;
+   - **CAUTION** if `depth_p90 ≥ d_crit` or `p ≥ p_warn`, with a ×`penalty` cost;
+   - **CLEAR** otherwise ("no signal in our data", never "safe").
 
-- **Facility Survival & Load-Shedding Solver (`LifeClock` / `PulseGrid`):** Discrete 15-min horizon simulation enforcing PN-HD 60364-7-710 Group 2 constraints (`OIOM`/`OR` uninterruptible), non-linear generator fuel curves, UPS buffers, and greedy/LP load-shedding optimization maximizing `Time-to-Zero` past Convoy ETA. Operates on a **3-tier Zero-Hardware model** (Level 0: one-time CSV/panel schematic + 2-tap manual technician readings — works in 100% of buildings Day 1; Level 1: optional read-only Modbus/BACnet LAN agent; Level 2: optional BMS) with **Human-in-the-Loop runbook checklists** (technician flips physical breaker and taps confirm, generating an audit log; see [lifeclock-pro.md](lifeclock-pro.md)).
-- **Anti-Disinfo Trust Engine & Offline A\* Router (`AegisDispatch` / `PulseGrid`):** Spatio-temporal clustering (Haversine + time window) merging duplicate citizen reports, burst/spoofing anomaly penalty + role-weighted Trust Score filtering false alarms, and pre-extracted Warsaw Powiśle/Śródmieście OSM graph (`<200 KB`) with dynamic blocked-edge weights and hospital-priority A\*.
-- **Offline Cryptographic Clearing & Bloom-Filter Roster (`TarczaPass`):** `Ed25519` / `Web Crypto API` pre-signed offline vouchers (`~90–96 B`), per-till floor limits + `PN-Counter` stock CRDT + deterministic `double-spend` clearing guaranteeing honest merchant payout, paired with `SHA-256` adaptive Bloom filters (`1–4 KB`) whose bitwise `OR` forms a constant-size, zero-PII state-based CRDT (see [tarczapass.md](tarczapass.md)).
-- **Offline Flood Prediction & CER Exposure Engine (Proposed `solution/` candidate):** Universal region-pack engine (`< 5 MB` packs: `nysa-2024` for scientific hindcast + `warszawa-powisle` for portability proof) combining pre-computed `HAND` terrain grids, `ISOK` zones, and historical `Copernicus EMSR756` calibration with damped wave propagation (`T+0/+6h/+12h/+24h`, `P10/P50/P90` uncertainty + explicit `UNCERTAIN` abstain state), offline `Ed25519`-signed field data assimilation (`<= 150 B` Base45 QR + `G-Set CRDT` + physical `Plausibility Gate` + Conflict Audit Diff), and `CER` Art. 12(2) inter-sector dependency cascade + A4 print report. Full agent-ready implementation spec: [flood-prediction-proposal.md](flood-prediction-proposal.md).
+   Bridges ignore the cells under the deck until the water exceeds the bridge reserve. The heuristic is `haversine / v_max`, which stays admissible. Explicit `NO_SAFE_ROUTE`. Ties are broken by node index, so Python and TS return identical paths. A naive shortest A\* runs alongside for comparison.
 
-## Stack & architecture
+## Stack
 
-Candidate stacks (to lock with team once idea priority is finalized):
-
-- **Option A (Full TypeScript):** React + Vite PWA (`vite-plugin-pwa`, IndexedDB, QR encode/scan) + optional lightweight Node/Fastify sync relay (single deployable bundle for free hosting per Regulamin §4 ust. 3).
-- **Option B (TS Frontend + Python Backend):** React + Vite PWA + FastAPI (Python) for solver/routing/sync API and offline `pytest` verification.
-- **HTTPS & Offline Data Bundling:** Mobile `Web Crypto API` (Ed25519) and camera QR scanning (`getUserMedia`) require a public **HTTPS** origin — prefer static PWA hosting (Cloudflare Pages, Vercel, or GitHub Pages) over sleeping or paid container hosts. Never call live public map/GIS endpoints (Overpass, WCS) at runtime; pre-bundle static extracts (Geofabrik `.osm.pbf`, `dane.gov.pl`, local JSON/SQLite fixtures) inside the app bundle.
+- **Data pipeline:** Python 3.14 + `uv`; `numpy` (core); `rasterio` + `scipy` only in the `pipeline` dependency group (windowed COG reads over HTTP, no full-tile downloads). Raw data in ignored `solution/data/`; packs in `solution/demo-data/packs/` (Git LFS), served by the PWA as its public dir.
+- **RegionPack format:** JSON with zlib-deflated, base64 typed arrays (`Uint16` REM/spill cm, `Uint8` masks/slope, `Int16` EGMS), a contracted road graph with per-edge cell samples, and vector layers. Budget `< 5 MB` per pack; the browser inflates with the native `DecompressionStream`.
+- **Web:** React 19 + TypeScript + Vite+ (`vp`) + Tailwind, 100% static PWA (`vite-plugin-pwa` precache of the bundle and packs, IndexedDB pack cache). No tile server: a canvas map renders the pack's vectors plus the forecast overlay.
+- **Tasks:** `mise run dev`, `preview` (production build + Service Worker, for the airplane-mode test), `build-packs`, `backtest`, `fmt`, `test`. Releases: `.github/workflows/release.yml` on `v*` tags attaches packs, the PWA bundle, the backtest report and `SHA256SUMS.txt`.
 
 ## Baselines & evaluation
 
-Target offline verification gates once `solution/` is scaffolded:
-
-- **CRDT convergence & conflict tests:** Deterministic merge across out-of-order/concurrent offline partitions; critical-priority conflict resolution verified via unit tests.
-- **Transfer efficiency benchmark:** Delta packet size `<100 B` vs baseline JSON payload (`>1 KB`).
-- **Domain performance:** Offline Powiśle A\* reroute `<20 ms`; survival solver monotonicity (shedding non-critical loads strictly increases `Time-to-Zero` without violating Group 2 constraints).
+Owned by the pre-registered docstring in `solution/engine/backtest.py`; results in `solution/docs/data.md`. Baselines: B0 naive A\*, B1 static ISOK (Q1 % + Q0.2 % closed), B2 floodroute gauge-only rule, oracle = observed EMSR756. Ablations: no terrain, no connectivity (plain REM threshold), + GFM (same-scene, flagged), + EGMS (if data exists). Inputs are reported under several IMGW timing regimes (strict as-of 14.09 mean, + damped trend, interpolated proxy-live, same-day mean).
 
 ## Trade-offs
 
-- **Bounded offline OSM extract (`<200 KB`) vs live map tiles:** Guarantees zero-network routing reliability and tiny bundle size at the cost of scoping the demo to Warsaw Powiśle/Śródmieście (`The Tides` + `Szpital Solec`).
-- **Custom lightweight CRDT + bit-packed delta vs heavy sync DB:** Keeps bundle tiny, makes conflict resolution transparent for Jury demo, and avoids black-box external sync services.
-- **QR Courier Bridge vs WebBluetooth / LoRa hardware:** Works immediately on any smartphone camera/screen in Software track without special hardware (`Hardware` track) or iOS WebBluetooth restrictions.
+- **REM + spill vs a hydraulic model (HEC-RAS/LISFLOOD):** minutes to build, runs in milliseconds on a phone, explainable; no momentum, culverts, sewer backflow or dam breaks.
+- **30 m DSM vs lidar DTM:** keyless, EU-wide, small; it inflates towns (buildings), so towns under-predict. ISOK priors and the CAUTION zone partly compensate.
+- **Soft ISOK penalty vs hard closure:** never cuts a fleet off on a static map alone; the safety gate checks that it does not route more trips through water.
+- **Canvas vector map vs map tiles:** zero network at runtime and tiny packs, at the cost of no basemap imagery.

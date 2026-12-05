@@ -1,6 +1,6 @@
 # LifeClock Pro + Convoy Link — Specyfikacja Pomysłu (BHL 2026 — Software)
 
-Pełna specyfikacja kandydata #2 z [ideas.md](ideas.md#scoring). Źródła rynkowe, prawne i normatywne są utrzymywane w [data-sources.md](data-sources.md#domain--regulatory-evidence) oraz [brief.md](brief.md#approved-claims); wspólny rdzeń techniczny w [methods.md](methods.md#shared-resilience-architecture); pełny skrypt wystąpienia w [submission/pitch.md](../submission/pitch.md). Tagi twierdzeń zgodne z [ideas.md](ideas.md#claim-tagging).
+Pełna specyfikacja kandydata #2 z [ideas.md](../ideas.md#scoring). Źródła rynkowe, prawne i normatywne są utrzymywane w [data-sources.md](../data-sources.md#domain--regulatory-evidence) oraz [brief.md](../brief.md#approved-claims); wspólny rdzeń techniczny w [methods.md](../methods.md); pełny skrypt wystąpienia w [submission/pitch.md](../../submission/pitch.md). Tagi twierdzeń zgodne z [ideas.md](../ideas.md#claim-tagging).
 
 > **W dwóch zdaniach:** Aplikacja działa w pełni offline na zwykłych telefonach i tabletach personelu: na podstawie wpisanych obwodów budynku, zapasu paliwa oraz opóźnień dostawy z zewnątrz liczy dokładny czas do wyczerpania zasilania i podpowiada technikowi, które niekrytyczne bezpieczniki (np. windy, klimatyzację) wyłączyć ręcznie w rozdzielni, żeby uratować OIOM. Gdy w budynku nie ma internetu ani zasięgu, pracownicy synchronizują swoje zmiany skanując sobie nawzajem malutkie kody QR, a system sam rozstrzyga konflikty zawsze na korzyść najważniejszych oddziałów.
 
@@ -15,7 +15,7 @@ Kiedy w szpitalu (lub innym obiekcie krytycznym: centrum danych, magazynie chło
 3. **Dostawa paliwa się spóźnia, a budynek o tym nie wie na czas:** na mieście zalało most lub zablokowało ulicę, więc cysterna nie przyjedzie za 8h, tylko za 11h — a obecny plan wystarcza tylko na 7h.
 4. **Działy w budynku wchodzą sobie w drogę bez internetu:** maszynownia i OIOM pracują offline, zapisują sprzeczne decyzje (np. obie rezerwują ostatnie 200 L paliwa), a zwykła aplikacja po powrocie sieci nadpisuje cudze dane („kto ostatni, ten wygrywa”).
 
-**Kluczowe dowody rynkowe i prawne (`[confirmed in source]`, pełne linki w [data-sources.md](data-sources.md#domain--regulatory-evidence)):**
+**Kluczowe dowody rynkowe i prawne (`[confirmed in source]`, pełne linki w [data-sources.md](../data-sources.md#domain--regulatory-evidence)):**
 
 - **888 szpitali ogólnych** (`159,9 tys.` łóżek) w Polsce, zużycie energii `500–3000 MWh/rok` (~`7%` budżetu).
 - **Deadline KSC/NIS2 (`2027-04-03`):** obowiązek wdrożenia BCP i SZBI dla szpitali `>= 50` osób z osobistą odpowiedzialnością dyrektorów.
@@ -64,7 +64,7 @@ Aplikacja to lekka **strona webowa PWA** — otwierasz raz na laptopie/tablecie/
 
 ## 3. Architektura techniczna — zero „fugazi” (działa w KAŻDYM budynku)
 
-Szczegóły wspólnej warstwy odpornościowej i metryk bazowych: [methods.md](methods.md#shared-resilience-architecture).
+Szczegóły wspólnej warstwy odpornościowej i metryk bazowych: [methods.md](../methods.md).
 
 ### A. Model 3 poziomów danych (bez drogiego IoT na start)
 - **Poziom 0 — „Zero-Hardware” (działa w 100% budynków od Dnia 1, cel prototypu BHL):** każdy szpital ma schemat jednokreskowy rozdzielni, wykaz obwodów Grupy 2, tabliczkę znamionową agregatu (moc i spalanie w L/h z karty katalogowej producenta) oraz pojemność zbiornika. Wpisuje się to raz przy wdrożeniu (lub import z CSV). W awarii technik wklepuje odczyt ze wskaźnika paliwa/kW co 30–60 min w 2 tapnięciach.
@@ -83,7 +83,7 @@ Szczegóły wspólnej warstwy odpornościowej i metryk bazowych: [methods.md](me
 
 ## 4. Wyniki wstępnego backtestu i uczciwe ograniczenia
 
-Prototyp i deterministyczny backtest działają w `examples/demo-starter` (`uv run --locked python -m demo_api.analyses.lifeclock.backtest`, `n = 12` syntetycznych scenariuszy, zweryfikowane `2026-12-05`). Są to deterministyczne testy prototypu (`[verified in code/data]`), a nie dane terenowe ani zatwierdzone twierdzenia w [brief.md](brief.md#approved-claims). Baseline to liniowe skalowanie spalania, reguła zrzutu wszystkiego poza Grupą 2 oraz rozstrzyganie konfliktów *Last-Write-Wins*:
+Prototyp i deterministyczny backtest działają w `examples/demo-starter` (`uv run --locked python -m demo_api.analyses.lifeclock.backtest`, `n = 12` syntetycznych scenariuszy, zweryfikowane `2026-12-05`). Są to deterministyczne testy prototypu (`[verified in code/data]`), a nie dane terenowe ani zatwierdzone twierdzenia w [brief.md](../brief.md#approved-claims). Baseline to liniowe skalowanie spalania, reguła zrzutu wszystkiego poza Grupą 2 oraz rozstrzyganie konfliktów *Last-Write-Wins*:
 
 | Metryka | `n` | Baseline | **LifeClock** |
 |---|---:|---:|---:|
@@ -122,7 +122,7 @@ Prototyp i deterministyczny backtest działają w `examples/demo-starter` (`uv r
   2. Twardy deadline **KSC/NIS2 (`2027-04-03`)** — 1 klik generuje raport z ćwiczeń bez wyłączania prądu w szpitalu.
   3. Etap 2 (*peak-shaving*): przy rachunkach za prąd sięgających ~`7%` budżetu szpitala (`[confirmed in source]`), ten sam model obciążeń obniża koszty energii przed jakimkolwiek kryzysem (`[hypothesis]` do walidacji w pilotażu).
 - **Land-and-Expand:** Faza 1 — B2B SaaS dla szpitali/klinik/data center (`3 000–6 000 zł/mies.` `[hypothesis]`); Faza 2 — ekspansja na powiatowe sztaby kryzysowe (`PulseGrid`) w oparciu o budżet OLiOC (`33,9 mld zł` `[confirmed in source]`).
-- **Kryteria BHL 2026 ([event.md](event.md#judging)):**
+- **Kryteria BHL 2026 ([event.md](../event.md#judging)):**
   - *Innowacyjność (30%):* Solver PN-HD 60364-7-710 + Semantic Priority CRDT + Trust Engine w Convoy Link.
   - *Inżynieria odpornościowa (20%):* 100% offline PWA, QR Courier, licznik bajtów, OLED Battery Saver.
   - *Praktyczne zastosowanie (20%):* Pełna pętla od alertu/odczytu po akcję technika i 1-klik raport NIS2.
@@ -133,6 +133,6 @@ Prototyp i deterministyczny backtest działają w `examples/demo-starter` (`uv r
 
 ## 7. Szybki test falsyfikacji (Go/No-Go < 60 min)
 
-Zgodnie z [ideas.md](ideas.md#falsification-standard-candidate-card-template):
+Zgodnie z [ideas.md](../ideas.md#falsification-standard-candidate-card-template):
 - **Status:** **`hypothesis`** — wstępny backtest prototypu w `examples/demo-starter` (`uv run --locked python -m demo_api.analyses.lifeclock.backtest`, `n=12`, `[verified in code/data]`) wyraźnie poprawia MAE prognozy (`9.8` vs `14.9 min`), użyteczność niekrytyczną (`51.6%` vs `9.1%`) i ochronę paliwa Grupy 2 (`4/5` vs `2/5`), ale gubi `1/11` wykonalnych przypadków przez brak konserwatywnego marginesu zużycia silnika.
 - **Test przed wejściem do `solution/` (< 60 min):** Dodać konserwatywny derating spalania / margines bezpieczeństwa oraz kalibrację na bieżąco w solverze i powtórzyć `uv run --locked python -m demo_api.analyses.lifeclock.backtest` — próg zaliczenia: plany dotrzymujące do konwoju `11/11`, niebezpieczne zawyżenia `<= 1/12`, stosunek MAE `<= 0.70`, deterministyczne scalanie CRDT konfliktu `200 L` na korzyść OIOM z paczką `< 100 B` oraz fizyczny odczyt kodu QR `< 2 s` w Trybie Samolotowym.

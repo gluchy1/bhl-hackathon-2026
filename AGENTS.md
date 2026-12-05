@@ -2,6 +2,7 @@
 
 ## Decision rules
 
+- **Locked direction:** B2B2B Offline Flood Engine SDK + 3-zone A\* ([decision](prep/brief.md#decisions), [architecture](prep/methods.md#locked-architecture)); build only in [solution/](solution/AGENTS.md).
 - **Scoring:** Prioritize what maximizes jury score ([judging criteria](prep/event.md#judging)) and unmet [product invariants](prep/brief.md#invariants).
 - **Research cutoff:** After the idea-lock cutoff ([schedule](prep/plan.md#hackathon-schedule)) or once `solution/` is scaffolded, stop open-ended research, new ideation, and `examples/` prototyping — lock one idea and build `solution/` only.
 - **Freeze:** Between the feature freeze and submission deadline ([schedule](prep/plan.md#hackathon-schedule)), only fix bugs and polish.
@@ -18,7 +19,7 @@
 
 ## Where to look
 
-- [event rules](prep/event.md), [challenges](prep/challenges.md), [ideas](prep/ideas.md), [flood prediction solution proposal](prep/flood-prediction-proposal.md) — before selecting a track, proposing features, or implementing `solution/`.
+- [event rules](prep/event.md), [challenges](prep/challenges.md), [ideas](prep/ideas.md#current-status) — before proposing features (ideation is closed).
 - [product brief](prep/brief.md) — before writing public copy or changing core UX/product invariants.
 - [validation playbook](prep/validation.md) — before writing a backtest, judging an idea Go/No-Go, or quoting any number.
 - [data sources](prep/data-sources.md) & [methods](prep/methods.md) — before integrating external APIs, datasets, or choosing the stack/baseline.
