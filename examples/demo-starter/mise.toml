@@ -9,27 +9,31 @@ dir = "web"
 run = "vp install --frozen-lockfile"
 
 [tasks.dev]
-description = "API and frontend together with reload; open http://localhost:5173"
+description = "API and frontend together with reload; open http://localhost:$WEB_PORT (default 5173)"
 depends = ["api", "web"]
 
 [tasks.api]
-description = "FastAPI on :8000 with auto-reload"
-run = "uv run uvicorn demo_api.main:app --reload --port 8000"
+description = "FastAPI on :$API_PORT (default 8000) with auto-reload"
+run = "uv run uvicorn demo_api.main:app --reload --port ${API_PORT:-8000}"
 
 [tasks.web]
-description = "Vite dev server on :5173 (proxies /api to :8000)"
+description = "Vite dev server on :$WEB_PORT (default 5173), proxying /api to :$API_PORT (default 8000)"
 depends = ["install"]
 dir = "web"
 run = "vp dev"
 
 [tasks.serve]
-description = "Production build: FastAPI serves API and web/dist on http://localhost:8000"
+description = "Production build: FastAPI serves API and web/dist on http://localhost:$API_PORT (default 8000)"
 depends = ["install"]
 dir = "web"
-run = ["vp build", "uv run uvicorn demo_api.main:app --port 8000"]
+run = ["vp build", "uv run uvicorn demo_api.main:app --port ${API_PORT:-8000}"]
 
 [tasks.backtest]
-description = "Run offline backtest (Baseline vs Candidate) and print Markdown table; see `mise run backtest -- --help`"
+description = "Run every offline backtest (sample + all demos) under headings; fails if any suite fails"
+run = "uv run --locked python -m demo_api.backtest_all"
+
+[tasks."backtest:sample"]
+description = "Sample backtest only, with args; see `mise run backtest:sample -- --help`"
 run = "uv run --locked python -m demo_api.backtest"
 
 [tasks.gen]

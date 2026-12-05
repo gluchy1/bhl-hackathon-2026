@@ -9,7 +9,12 @@ const generated = ["src/api/generated/**", "src/routeTree.gen.ts"];
 
 export default defineConfig({
   resolve: { alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) } },
-  server: { proxy: { "/api": "http://127.0.0.1:8000" } },
+  // API_PORT / WEB_PORT let the demo run next to other local projects (see README).
+  server: {
+    port: Number(process.env.WEB_PORT ?? 5173),
+    strictPort: true,
+    proxy: { "/api": `http://127.0.0.1:${process.env.API_PORT ?? 8000}` },
+  },
   fmt: { ignorePatterns: ["openapi.json", ...generated] },
   lint: {
     ignorePatterns: ["src/components/ui/**", ...generated],
