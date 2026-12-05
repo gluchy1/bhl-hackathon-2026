@@ -29,4 +29,4 @@ Claim disjoint files/directories before launching parallel human or agent work.
 
 ## Open decisions
 
-- Track locked: **Software** (Cyfrowa Tarcza); **blocking next step:** choose the winning idea from [ideas.md](ideas.md) and [mvp-proposal.md](mvp-proposal.md) (prep specs `#6`–`#10` merged), lock stack in [methods.md](methods.md), and scaffold `solution/` by **Sat 20:00** (research cutoff).
+- Track locked: **Software** (Cyfrowa Tarcza); **blocking next step (research cutoff Sat 20:00 has passed):** the team picks one idea. The options are the judge's recommendation, [Handoff / Pokwitowanie](ideas.md#current-status-2026-12-05-2100) (plan B: Pieczęć), or the [flood evacuation MVP](mvp-proposal.md), whose related real-data tests are no-go. Record the choice in [brief.md#decisions](brief.md#decisions), lock the stack in [methods.md](methods.md), and scaffold `solution/`.

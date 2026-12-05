@@ -1,5 +1,13 @@
 # Propozycja MVP do decyzji zespołu: Wyprzedzająca Ewakuacja Powodziowa Offline (**„Polski Offline FloodMapp + Genasys EVAC”**)
 
+> **Status (2026-12-05):** propozycja czeka na decyzję zespołu, razem z [rekomendacją sędziego (Handoff)](ideas.md#current-status-2026-12-05-2100). Jej rdzeń, czyli prognoza „za ile godzin woda dojdzie do tej drogi” z `EMSR756 + DEM + OSM`, **nie był backtestowany bezpośrednio**. Pokrewne testy na prawdziwych danych z powodzi 2024 wypadły tak:
+> - [floodroute](research/idea-tests/floodroute.md): przejezdność dróg na podstawie wodowskazów, **no-go**, 47/100; wynik powtórzony w [niezależnym review](research/idea-tests/floodroute-review.md);
+> - [floodmap](research/idea-tests/floodmap.md): mapa zalewu z Sentinel-1, **no-go**, 31/100;
+> - [floods-navigation](research/idea-tests/floods-navigation.md): research, wniosek „nie przewidujemy przejezdności”, bo czasu dojścia wody nie da się uczciwie zwalidować, a HAND/DEM zaniża zasięg zalewu;
+> - podobny pomysł „Water-to-Door Clock” leży w [backlogu](ideas.md#divergent-swarm-backlog-2026-12-05) z powodem odrzucenia.
+>
+> Wybór tej propozycji oznacza świadome pójście wbrew tym wynikom. Ograniczenia i warunki są wtedy w [ideas.md](ideas.md#current-status-2026-12-05-2100).
+
 > **Koncepcja w 1 zdaniu:** Aplikacja działająca w **Trybie Samolotowym**, która łączy spakowane offline dane satelitarno-terenowe (**Copernicus `EMSR756` + wysokości terenu `DEM` + graf dróg `OSM`**) z szybkimi lokalnymi aktualizacjami poziomu wody/blokad (`QR / SMS`), aby powiedzieć użytkownikowi **ile czasu zostało zanim jedyna sucha droga zniknie pod wodą** i poprowadzić go bezpieczną trasą ewakuacji.
 
 Powiązane dokumenty w repo: [event.md](event.md#judging) (kryteria `30/20/20/20/10` i deadline'y), [brief.md](brief.md#approved-claims) (zatwierdzone fakty), [data-sources.md](data-sources.md#domain--regulatory-evidence) (źródła danych), [research/07-cer-prior-art-and-pitch-notes.md](research/07-cer-prior-art-and-pitch-notes.md) (desk research: CER, prior art i `EMSR756`), [plan.md](plan.md#hackathon-schedule) (harmonogram).

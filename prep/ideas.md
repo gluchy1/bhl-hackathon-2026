@@ -101,6 +101,7 @@ Filled from the demos in `examples/demo-starter/` per [validation.md](validation
 | 3 | [LifeClock Drill](#lifeclock-drill-blackout-drill--fuel-request-handoff) | no-go standalone; scenario inside handoff | 56 |
 | 4 | [Puk-Puk](#puk-puk-absence-alerts-for-people-living-alone-in-a-block) | no-go | 60 |
 | 5 | [Reach-Check](#reach-check-who-never-received-the-warning) | no-go | 52 |
+| – | [Flood evacuation MVP](mvp-proposal.md) (team proposal) | not tested directly; related real-data tests [floodroute](research/idea-tests/floodroute.md) and [floodmap](research/idea-tests/floodmap.md) are no-go | – |
 
 The judge ranks by value, so scores are not monotonic with rank.
 
@@ -123,7 +124,7 @@ Rebutted:
 - **"The synthesis missed Pieczęć":** g4 and g6 were not inputs to the synthesis, so it could not have included them.
 - **"Reach-Check targets a system about to be replaced":** Cell Broadcast is planned for H2 2027. That raises the value of measuring reach; it does not remove it.
 - **g6/g4 self-scores of 5 (Pieczęć T 5, Puk-Puk P 5):** rejected, because there is no code.
-- **NIK D/25/507 "supports two opposite products":** our URL check opened the PDF. The "up to 8 h" finding is about RCB learning when an alert was *sent*, for two campaigns. It is not evidence that residents were not reached, so Reach-Check cites it only for that narrow claim. The final red team agrees that neither reading concerns residents who did not hear the alert. It could not decode the PDF. The red team is right that `mvp-proposal.md` cites the same audit for the separate claim that the Stronie Śląskie request never reached RCB. That reading is not yet verified against the PDF, so it is an **open item**: check it before either claim reaches the pitch.
+- **NIK D/25/507 "supports two opposite products":** our URL check opened the PDF. The "up to 8 h" finding is about RCB learning when an alert was *sent*, for two campaigns. It is not evidence that residents were not reached, so Reach-Check cites it only for that narrow claim. The final red team agrees that neither reading concerns residents who did not hear the alert. It could not decode the PDF. The red team pointed out that an earlier `mvp-proposal.md` cited the same audit for a separate claim, that news of the Stronie Śląskie dam breach never reached RCB. **Resolved (2026-12-05):** the voivode statement (p. 3) confirms it, as quoted in [handoff.md](research/idea-tests/handoff.md#c-evidence-and-usefulness) and checked by the [judge](research/idea-tests/00-judge.md) (`[confirmed in source]`). The current `mvp-proposal.md` no longer makes this claim.
 
 **Evidence URL check (2026-12-05).** All 8 URLs the cards rely on were reachable:
 
