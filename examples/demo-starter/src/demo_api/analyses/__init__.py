@@ -9,8 +9,16 @@ from typing import Any
 
 from fastapi import APIRouter
 
+from demo_api.analyses.aegisdispatch.pipeline import AegisDispatchPipeline
+from demo_api.analyses.aegisdispatch.router import router as aegisdispatch_router
+from demo_api.analyses.lifeclock.pipeline import LifeClockPipeline
+from demo_api.analyses.lifeclock.router import router as lifeclock_router
+from demo_api.analyses.pulsegrid.pipeline import PulseGridPipeline
+from demo_api.analyses.pulsegrid.router import router as pulsegrid_router
 from demo_api.analyses.sample.pipeline import SamplePipeline
 from demo_api.analyses.sample.router import router as sample_router
+from demo_api.analyses.tarczapass.pipeline import TarczaPassPipeline
+from demo_api.analyses.tarczapass.router import router as tarczapass_router
 from demo_api.jobs import Pipeline
 
 
@@ -24,4 +32,8 @@ class Analysis:
 
 ANALYSES: list[Analysis] = [
     Analysis(SamplePipeline(), sample_router),
+    Analysis(TarczaPassPipeline(), tarczapass_router),
+    Analysis(LifeClockPipeline(), lifeclock_router),
+    Analysis(PulseGridPipeline(), pulsegrid_router),
+    Analysis(AegisDispatchPipeline(), aegisdispatch_router),
 ]

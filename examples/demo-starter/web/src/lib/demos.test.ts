@@ -30,7 +30,13 @@ describe("listDemos", () => {
   it("finds every demo page in the app's route tree", () => {
     const router = createRouter({ routeTree, context: { queryClient: undefined! } });
     const demos = listDemos(Object.values(router.routesById));
-    expect(demos.map((d) => d.to)).toEqual(["/sample"]);
+    expect(demos.map((d) => d.to)).toEqual([
+      "/tarczapass",
+      "/lifeclock",
+      "/pulsegrid",
+      "/aegisdispatch",
+      "/sample",
+    ]);
     for (const demo of demos) expect(demo.tags.length).toBeGreaterThan(0);
 
     const pages = Object.values(router.routesById)

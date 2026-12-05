@@ -1,0 +1,980 @@
+{
+  "baseline": {
+    "label": "Beacon",
+    "eta_min": 480,
+    "ttz_min": 400,
+    "gap_min": -80,
+    "status": "critical",
+    "load_kw": 250.0,
+    "burn_lph": 63.7,
+    "fuel_out_min": 376,
+    "timeline": [
+      {
+        "t_min": 0.0,
+        "fuel_l": 399.0,
+        "battery_kwh": 25.0,
+        "load_kw": 250.0,
+        "source": "generator"
+      },
+      {
+        "t_min": 15.0,
+        "fuel_l": 383.1,
+        "battery_kwh": 25.0,
+        "load_kw": 250.0,
+        "source": "generator"
+      },
+      {
+        "t_min": 30.0,
+        "fuel_l": 367.1,
+        "battery_kwh": 25.0,
+        "load_kw": 250.0,
+        "source": "generator"
+      },
+      {
+        "t_min": 45.0,
+        "fuel_l": 351.2,
+        "battery_kwh": 25.0,
+        "load_kw": 250.0,
+        "source": "generator"
+      },
+      {
+        "t_min": 60.0,
+        "fuel_l": 335.3,
+        "battery_kwh": 25.0,
+        "load_kw": 250.0,
+        "source": "generator"
+      },
+      {
+        "t_min": 75.0,
+        "fuel_l": 319.4,
+        "battery_kwh": 25.0,
+        "load_kw": 250.0,
+        "source": "generator"
+      },
+      {
+        "t_min": 90.0,
+        "fuel_l": 303.4,
+        "battery_kwh": 25.0,
+        "load_kw": 250.0,
+        "source": "generator"
+      },
+      {
+        "t_min": 105.0,
+        "fuel_l": 287.5,
+        "battery_kwh": 25.0,
+        "load_kw": 250.0,
+        "source": "generator"
+      },
+      {
+        "t_min": 120.0,
+        "fuel_l": 271.6,
+        "battery_kwh": 25.0,
+        "load_kw": 250.0,
+        "source": "generator"
+      },
+      {
+        "t_min": 135.0,
+        "fuel_l": 255.7,
+        "battery_kwh": 25.0,
+        "load_kw": 250.0,
+        "source": "generator"
+      },
+      {
+        "t_min": 150.0,
+        "fuel_l": 239.7,
+        "battery_kwh": 25.0,
+        "load_kw": 250.0,
+        "source": "generator"
+      },
+      {
+        "t_min": 165.0,
+        "fuel_l": 223.8,
+        "battery_kwh": 25.0,
+        "load_kw": 250.0,
+        "source": "generator"
+      },
+      {
+        "t_min": 180.0,
+        "fuel_l": 207.9,
+        "battery_kwh": 25.0,
+        "load_kw": 250.0,
+        "source": "generator"
+      },
+      {
+        "t_min": 195.0,
+        "fuel_l": 192.0,
+        "battery_kwh": 25.0,
+        "load_kw": 250.0,
+        "source": "generator"
+      },
+      {
+        "t_min": 210.0,
+        "fuel_l": 176.0,
+        "battery_kwh": 25.0,
+        "load_kw": 250.0,
+        "source": "generator"
+      },
+      {
+        "t_min": 225.0,
+        "fuel_l": 160.1,
+        "battery_kwh": 25.0,
+        "load_kw": 250.0,
+        "source": "generator"
+      },
+      {
+        "t_min": 240.0,
+        "fuel_l": 144.2,
+        "battery_kwh": 25.0,
+        "load_kw": 250.0,
+        "source": "generator"
+      },
+      {
+        "t_min": 255.0,
+        "fuel_l": 128.3,
+        "battery_kwh": 25.0,
+        "load_kw": 250.0,
+        "source": "generator"
+      },
+      {
+        "t_min": 270.0,
+        "fuel_l": 112.3,
+        "battery_kwh": 25.0,
+        "load_kw": 250.0,
+        "source": "generator"
+      },
+      {
+        "t_min": 285.0,
+        "fuel_l": 96.4,
+        "battery_kwh": 25.0,
+        "load_kw": 250.0,
+        "source": "generator"
+      },
+      {
+        "t_min": 300.0,
+        "fuel_l": 80.5,
+        "battery_kwh": 25.0,
+        "load_kw": 250.0,
+        "source": "generator"
+      },
+      {
+        "t_min": 315.0,
+        "fuel_l": 64.6,
+        "battery_kwh": 25.0,
+        "load_kw": 250.0,
+        "source": "generator"
+      },
+      {
+        "t_min": 330.0,
+        "fuel_l": 48.6,
+        "battery_kwh": 25.0,
+        "load_kw": 250.0,
+        "source": "generator"
+      },
+      {
+        "t_min": 345.0,
+        "fuel_l": 32.7,
+        "battery_kwh": 25.0,
+        "load_kw": 250.0,
+        "source": "generator"
+      },
+      {
+        "t_min": 360.0,
+        "fuel_l": 16.8,
+        "battery_kwh": 25.0,
+        "load_kw": 250.0,
+        "source": "generator"
+      },
+      {
+        "t_min": 375.0,
+        "fuel_l": 0.9,
+        "battery_kwh": 25.0,
+        "load_kw": 250.0,
+        "source": "generator"
+      },
+      { "t_min": 390.0, "fuel_l": 0.0, "battery_kwh": 10.35, "load_kw": 62.0, "source": "battery" },
+      { "t_min": 400.0, "fuel_l": 0.0, "battery_kwh": 0.0, "load_kw": 0.0, "source": "battery" }
+    ]
+  },
+  "alert": {
+    "accepted": true,
+    "sources": 3,
+    "required_sources": 2,
+    "delay_min": 180,
+    "eta_before_min": 480,
+    "eta_after_min": 660,
+    "text": "Wisła flood closes the Powiśle bridge: 3 independent reports verified, convoy delayed +3h 00m."
+  },
+  "degraded": {
+    "label": "After road alert",
+    "eta_min": 660,
+    "ttz_min": 400,
+    "gap_min": -260,
+    "status": "critical",
+    "load_kw": 250.0,
+    "burn_lph": 63.7,
+    "fuel_out_min": 376,
+    "timeline": [
+      {
+        "t_min": 0.0,
+        "fuel_l": 399.0,
+        "battery_kwh": 25.0,
+        "load_kw": 250.0,
+        "source": "generator"
+      },
+      {
+        "t_min": 15.0,
+        "fuel_l": 383.1,
+        "battery_kwh": 25.0,
+        "load_kw": 250.0,
+        "source": "generator"
+      },
+      {
+        "t_min": 30.0,
+        "fuel_l": 367.1,
+        "battery_kwh": 25.0,
+        "load_kw": 250.0,
+        "source": "generator"
+      },
+      {
+        "t_min": 45.0,
+        "fuel_l": 351.2,
+        "battery_kwh": 25.0,
+        "load_kw": 250.0,
+        "source": "generator"
+      },
+      {
+        "t_min": 60.0,
+        "fuel_l": 335.3,
+        "battery_kwh": 25.0,
+        "load_kw": 250.0,
+        "source": "generator"
+      },
+      {
+        "t_min": 75.0,
+        "fuel_l": 319.4,
+        "battery_kwh": 25.0,
+        "load_kw": 250.0,
+        "source": "generator"
+      },
+      {
+        "t_min": 90.0,
+        "fuel_l": 303.4,
+        "battery_kwh": 25.0,
+        "load_kw": 250.0,
+        "source": "generator"
+      },
+      {
+        "t_min": 105.0,
+        "fuel_l": 287.5,
+        "battery_kwh": 25.0,
+        "load_kw": 250.0,
+        "source": "generator"
+      },
+      {
+        "t_min": 120.0,
+        "fuel_l": 271.6,
+        "battery_kwh": 25.0,
+        "load_kw": 250.0,
+        "source": "generator"
+      },
+      {
+        "t_min": 135.0,
+        "fuel_l": 255.7,
+        "battery_kwh": 25.0,
+        "load_kw": 250.0,
+        "source": "generator"
+      },
+      {
+        "t_min": 150.0,
+        "fuel_l": 239.7,
+        "battery_kwh": 25.0,
+        "load_kw": 250.0,
+        "source": "generator"
+      },
+      {
+        "t_min": 165.0,
+        "fuel_l": 223.8,
+        "battery_kwh": 25.0,
+        "load_kw": 250.0,
+        "source": "generator"
+      },
+      {
+        "t_min": 180.0,
+        "fuel_l": 207.9,
+        "battery_kwh": 25.0,
+        "load_kw": 250.0,
+        "source": "generator"
+      },
+      {
+        "t_min": 195.0,
+        "fuel_l": 192.0,
+        "battery_kwh": 25.0,
+        "load_kw": 250.0,
+        "source": "generator"
+      },
+      {
+        "t_min": 210.0,
+        "fuel_l": 176.0,
+        "battery_kwh": 25.0,
+        "load_kw": 250.0,
+        "source": "generator"
+      },
+      {
+        "t_min": 225.0,
+        "fuel_l": 160.1,
+        "battery_kwh": 25.0,
+        "load_kw": 250.0,
+        "source": "generator"
+      },
+      {
+        "t_min": 240.0,
+        "fuel_l": 144.2,
+        "battery_kwh": 25.0,
+        "load_kw": 250.0,
+        "source": "generator"
+      },
+      {
+        "t_min": 255.0,
+        "fuel_l": 128.3,
+        "battery_kwh": 25.0,
+        "load_kw": 250.0,
+        "source": "generator"
+      },
+      {
+        "t_min": 270.0,
+        "fuel_l": 112.3,
+        "battery_kwh": 25.0,
+        "load_kw": 250.0,
+        "source": "generator"
+      },
+      {
+        "t_min": 285.0,
+        "fuel_l": 96.4,
+        "battery_kwh": 25.0,
+        "load_kw": 250.0,
+        "source": "generator"
+      },
+      {
+        "t_min": 300.0,
+        "fuel_l": 80.5,
+        "battery_kwh": 25.0,
+        "load_kw": 250.0,
+        "source": "generator"
+      },
+      {
+        "t_min": 315.0,
+        "fuel_l": 64.6,
+        "battery_kwh": 25.0,
+        "load_kw": 250.0,
+        "source": "generator"
+      },
+      {
+        "t_min": 330.0,
+        "fuel_l": 48.6,
+        "battery_kwh": 25.0,
+        "load_kw": 250.0,
+        "source": "generator"
+      },
+      {
+        "t_min": 345.0,
+        "fuel_l": 32.7,
+        "battery_kwh": 25.0,
+        "load_kw": 250.0,
+        "source": "generator"
+      },
+      {
+        "t_min": 360.0,
+        "fuel_l": 16.8,
+        "battery_kwh": 25.0,
+        "load_kw": 250.0,
+        "source": "generator"
+      },
+      {
+        "t_min": 375.0,
+        "fuel_l": 0.9,
+        "battery_kwh": 25.0,
+        "load_kw": 250.0,
+        "source": "generator"
+      },
+      { "t_min": 390.0, "fuel_l": 0.0, "battery_kwh": 10.35, "load_kw": 62.0, "source": "battery" },
+      { "t_min": 400.0, "fuel_l": 0.0, "battery_kwh": 0.0, "load_kw": 0.0, "source": "battery" }
+    ]
+  },
+  "optimized": {
+    "label": "Survival plan",
+    "eta_min": 660,
+    "ttz_min": 856,
+    "gap_min": 196,
+    "status": "ok",
+    "load_kw": 110.0,
+    "burn_lph": 28.8,
+    "fuel_out_min": 832,
+    "timeline": [
+      {
+        "t_min": 0.0,
+        "fuel_l": 399.0,
+        "battery_kwh": 25.0,
+        "load_kw": 110.0,
+        "source": "generator"
+      },
+      {
+        "t_min": 15.0,
+        "fuel_l": 391.8,
+        "battery_kwh": 25.0,
+        "load_kw": 110.0,
+        "source": "generator"
+      },
+      {
+        "t_min": 30.0,
+        "fuel_l": 384.6,
+        "battery_kwh": 25.0,
+        "load_kw": 110.0,
+        "source": "generator"
+      },
+      {
+        "t_min": 45.0,
+        "fuel_l": 377.4,
+        "battery_kwh": 25.0,
+        "load_kw": 110.0,
+        "source": "generator"
+      },
+      {
+        "t_min": 60.0,
+        "fuel_l": 370.2,
+        "battery_kwh": 25.0,
+        "load_kw": 110.0,
+        "source": "generator"
+      },
+      {
+        "t_min": 75.0,
+        "fuel_l": 363.0,
+        "battery_kwh": 25.0,
+        "load_kw": 110.0,
+        "source": "generator"
+      },
+      {
+        "t_min": 90.0,
+        "fuel_l": 355.8,
+        "battery_kwh": 25.0,
+        "load_kw": 110.0,
+        "source": "generator"
+      },
+      {
+        "t_min": 105.0,
+        "fuel_l": 348.6,
+        "battery_kwh": 25.0,
+        "load_kw": 110.0,
+        "source": "generator"
+      },
+      {
+        "t_min": 120.0,
+        "fuel_l": 341.4,
+        "battery_kwh": 25.0,
+        "load_kw": 110.0,
+        "source": "generator"
+      },
+      {
+        "t_min": 135.0,
+        "fuel_l": 334.2,
+        "battery_kwh": 25.0,
+        "load_kw": 110.0,
+        "source": "generator"
+      },
+      {
+        "t_min": 150.0,
+        "fuel_l": 327.0,
+        "battery_kwh": 25.0,
+        "load_kw": 110.0,
+        "source": "generator"
+      },
+      {
+        "t_min": 165.0,
+        "fuel_l": 319.8,
+        "battery_kwh": 25.0,
+        "load_kw": 110.0,
+        "source": "generator"
+      },
+      {
+        "t_min": 180.0,
+        "fuel_l": 312.6,
+        "battery_kwh": 25.0,
+        "load_kw": 110.0,
+        "source": "generator"
+      },
+      {
+        "t_min": 195.0,
+        "fuel_l": 305.4,
+        "battery_kwh": 25.0,
+        "load_kw": 110.0,
+        "source": "generator"
+      },
+      {
+        "t_min": 210.0,
+        "fuel_l": 298.2,
+        "battery_kwh": 25.0,
+        "load_kw": 110.0,
+        "source": "generator"
+      },
+      {
+        "t_min": 225.0,
+        "fuel_l": 291.1,
+        "battery_kwh": 25.0,
+        "load_kw": 110.0,
+        "source": "generator"
+      },
+      {
+        "t_min": 240.0,
+        "fuel_l": 283.9,
+        "battery_kwh": 25.0,
+        "load_kw": 110.0,
+        "source": "generator"
+      },
+      {
+        "t_min": 255.0,
+        "fuel_l": 276.7,
+        "battery_kwh": 25.0,
+        "load_kw": 110.0,
+        "source": "generator"
+      },
+      {
+        "t_min": 270.0,
+        "fuel_l": 269.5,
+        "battery_kwh": 25.0,
+        "load_kw": 110.0,
+        "source": "generator"
+      },
+      {
+        "t_min": 285.0,
+        "fuel_l": 262.3,
+        "battery_kwh": 25.0,
+        "load_kw": 110.0,
+        "source": "generator"
+      },
+      {
+        "t_min": 300.0,
+        "fuel_l": 255.1,
+        "battery_kwh": 25.0,
+        "load_kw": 110.0,
+        "source": "generator"
+      },
+      {
+        "t_min": 315.0,
+        "fuel_l": 247.9,
+        "battery_kwh": 25.0,
+        "load_kw": 110.0,
+        "source": "generator"
+      },
+      {
+        "t_min": 330.0,
+        "fuel_l": 240.7,
+        "battery_kwh": 25.0,
+        "load_kw": 110.0,
+        "source": "generator"
+      },
+      {
+        "t_min": 345.0,
+        "fuel_l": 233.5,
+        "battery_kwh": 25.0,
+        "load_kw": 110.0,
+        "source": "generator"
+      },
+      {
+        "t_min": 360.0,
+        "fuel_l": 226.3,
+        "battery_kwh": 25.0,
+        "load_kw": 110.0,
+        "source": "generator"
+      },
+      {
+        "t_min": 375.0,
+        "fuel_l": 219.1,
+        "battery_kwh": 25.0,
+        "load_kw": 110.0,
+        "source": "generator"
+      },
+      {
+        "t_min": 390.0,
+        "fuel_l": 211.9,
+        "battery_kwh": 25.0,
+        "load_kw": 110.0,
+        "source": "generator"
+      },
+      {
+        "t_min": 405.0,
+        "fuel_l": 204.7,
+        "battery_kwh": 25.0,
+        "load_kw": 110.0,
+        "source": "generator"
+      },
+      {
+        "t_min": 420.0,
+        "fuel_l": 197.5,
+        "battery_kwh": 25.0,
+        "load_kw": 110.0,
+        "source": "generator"
+      },
+      {
+        "t_min": 435.0,
+        "fuel_l": 190.3,
+        "battery_kwh": 25.0,
+        "load_kw": 110.0,
+        "source": "generator"
+      },
+      {
+        "t_min": 450.0,
+        "fuel_l": 183.1,
+        "battery_kwh": 25.0,
+        "load_kw": 110.0,
+        "source": "generator"
+      },
+      {
+        "t_min": 465.0,
+        "fuel_l": 175.9,
+        "battery_kwh": 25.0,
+        "load_kw": 110.0,
+        "source": "generator"
+      },
+      {
+        "t_min": 480.0,
+        "fuel_l": 168.7,
+        "battery_kwh": 25.0,
+        "load_kw": 110.0,
+        "source": "generator"
+      },
+      {
+        "t_min": 495.0,
+        "fuel_l": 161.5,
+        "battery_kwh": 25.0,
+        "load_kw": 110.0,
+        "source": "generator"
+      },
+      {
+        "t_min": 510.0,
+        "fuel_l": 154.3,
+        "battery_kwh": 25.0,
+        "load_kw": 110.0,
+        "source": "generator"
+      },
+      {
+        "t_min": 525.0,
+        "fuel_l": 147.1,
+        "battery_kwh": 25.0,
+        "load_kw": 110.0,
+        "source": "generator"
+      },
+      {
+        "t_min": 540.0,
+        "fuel_l": 139.9,
+        "battery_kwh": 25.0,
+        "load_kw": 110.0,
+        "source": "generator"
+      },
+      {
+        "t_min": 555.0,
+        "fuel_l": 132.7,
+        "battery_kwh": 25.0,
+        "load_kw": 110.0,
+        "source": "generator"
+      },
+      {
+        "t_min": 570.0,
+        "fuel_l": 125.5,
+        "battery_kwh": 25.0,
+        "load_kw": 110.0,
+        "source": "generator"
+      },
+      {
+        "t_min": 585.0,
+        "fuel_l": 118.3,
+        "battery_kwh": 25.0,
+        "load_kw": 110.0,
+        "source": "generator"
+      },
+      {
+        "t_min": 600.0,
+        "fuel_l": 111.1,
+        "battery_kwh": 25.0,
+        "load_kw": 110.0,
+        "source": "generator"
+      },
+      {
+        "t_min": 615.0,
+        "fuel_l": 103.9,
+        "battery_kwh": 25.0,
+        "load_kw": 110.0,
+        "source": "generator"
+      },
+      {
+        "t_min": 630.0,
+        "fuel_l": 96.7,
+        "battery_kwh": 25.0,
+        "load_kw": 110.0,
+        "source": "generator"
+      },
+      {
+        "t_min": 645.0,
+        "fuel_l": 89.5,
+        "battery_kwh": 25.0,
+        "load_kw": 110.0,
+        "source": "generator"
+      },
+      {
+        "t_min": 660.0,
+        "fuel_l": 82.3,
+        "battery_kwh": 25.0,
+        "load_kw": 110.0,
+        "source": "generator"
+      },
+      {
+        "t_min": 675.0,
+        "fuel_l": 75.2,
+        "battery_kwh": 25.0,
+        "load_kw": 110.0,
+        "source": "generator"
+      },
+      {
+        "t_min": 690.0,
+        "fuel_l": 68.0,
+        "battery_kwh": 25.0,
+        "load_kw": 110.0,
+        "source": "generator"
+      },
+      {
+        "t_min": 705.0,
+        "fuel_l": 60.8,
+        "battery_kwh": 25.0,
+        "load_kw": 110.0,
+        "source": "generator"
+      },
+      {
+        "t_min": 720.0,
+        "fuel_l": 53.6,
+        "battery_kwh": 25.0,
+        "load_kw": 110.0,
+        "source": "generator"
+      },
+      {
+        "t_min": 735.0,
+        "fuel_l": 46.4,
+        "battery_kwh": 25.0,
+        "load_kw": 110.0,
+        "source": "generator"
+      },
+      {
+        "t_min": 750.0,
+        "fuel_l": 39.2,
+        "battery_kwh": 25.0,
+        "load_kw": 110.0,
+        "source": "generator"
+      },
+      {
+        "t_min": 765.0,
+        "fuel_l": 32.0,
+        "battery_kwh": 25.0,
+        "load_kw": 110.0,
+        "source": "generator"
+      },
+      {
+        "t_min": 780.0,
+        "fuel_l": 24.8,
+        "battery_kwh": 25.0,
+        "load_kw": 110.0,
+        "source": "generator"
+      },
+      {
+        "t_min": 795.0,
+        "fuel_l": 17.6,
+        "battery_kwh": 25.0,
+        "load_kw": 110.0,
+        "source": "generator"
+      },
+      {
+        "t_min": 810.0,
+        "fuel_l": 10.4,
+        "battery_kwh": 25.0,
+        "load_kw": 110.0,
+        "source": "generator"
+      },
+      {
+        "t_min": 825.0,
+        "fuel_l": 3.2,
+        "battery_kwh": 25.0,
+        "load_kw": 110.0,
+        "source": "generator"
+      },
+      { "t_min": 840.0, "fuel_l": 0.0, "battery_kwh": 16.36, "load_kw": 62.0, "source": "battery" },
+      { "t_min": 855.0, "fuel_l": 0.0, "battery_kwh": 0.86, "load_kw": 62.0, "source": "battery" },
+      { "t_min": 855.8, "fuel_l": 0.0, "battery_kwh": 0.0, "load_kw": 0.0, "source": "battery" }
+    ]
+  },
+  "plan": {
+    "shed": [
+      { "key": "hvac", "name": "HVAC comfort (wards, offices)", "kw": 46.0, "utility": 5 },
+      { "key": "ct", "name": "CT / imaging", "kw": 40.0, "utility": 7 },
+      { "key": "laundry", "name": "Laundry", "kw": 18.0, "utility": 2 },
+      { "key": "kitchen", "name": "Kitchen", "kw": 22.0, "utility": 4 },
+      { "key": "hot_water", "name": "Hot water boilers", "kw": 14.0, "utility": 2 }
+    ],
+    "kept": ["Ward lighting (non-critical)", "Elevators", "Admin IT & office lights"],
+    "group2_kw": 62.0,
+    "load_before_kw": 250.0,
+    "load_after_kw": 110.0,
+    "ttz_before_min": 400,
+    "ttz_after_min": 856,
+    "extension_min": 456,
+    "target_min": 840,
+    "utility_lost": 20,
+    "utility_total": 34,
+    "utility_retained_pct": 41.2,
+    "feasible": true,
+    "subsets_searched": 256,
+    "group2_intact": true
+  },
+  "loads": [
+    {
+      "key": "oiom",
+      "name": "OIOM / ICU",
+      "tier": "group2",
+      "kw": 24.0,
+      "utility": 0,
+      "shed": false
+    },
+    {
+      "key": "or",
+      "name": "Operating rooms",
+      "tier": "group2",
+      "kw": 30.0,
+      "utility": 0,
+      "shed": false
+    },
+    {
+      "key": "lifesafety",
+      "name": "Life-safety lighting & nurse call",
+      "tier": "group2",
+      "kw": 8.0,
+      "utility": 0,
+      "shed": false
+    },
+    {
+      "key": "hvac",
+      "name": "HVAC comfort (wards, offices)",
+      "tier": "sheddable",
+      "kw": 46.0,
+      "utility": 5,
+      "shed": true
+    },
+    {
+      "key": "ct",
+      "name": "CT / imaging",
+      "tier": "sheddable",
+      "kw": 40.0,
+      "utility": 7,
+      "shed": true
+    },
+    {
+      "key": "ward_light",
+      "name": "Ward lighting (non-critical)",
+      "tier": "sheddable",
+      "kw": 20.0,
+      "utility": 5,
+      "shed": false
+    },
+    {
+      "key": "elevators",
+      "name": "Elevators",
+      "tier": "sheddable",
+      "kw": 16.0,
+      "utility": 6,
+      "shed": false
+    },
+    {
+      "key": "laundry",
+      "name": "Laundry",
+      "tier": "sheddable",
+      "kw": 18.0,
+      "utility": 2,
+      "shed": true
+    },
+    {
+      "key": "kitchen",
+      "name": "Kitchen",
+      "tier": "sheddable",
+      "kw": 22.0,
+      "utility": 4,
+      "shed": true
+    },
+    {
+      "key": "hot_water",
+      "name": "Hot water boilers",
+      "tier": "sheddable",
+      "kw": 14.0,
+      "utility": 2,
+      "shed": true
+    },
+    {
+      "key": "admin_it",
+      "name": "Admin IT & office lights",
+      "tier": "sheddable",
+      "kw": 12.0,
+      "utility": 3,
+      "shed": false
+    }
+  ],
+  "sync": {
+    "ops": [
+      { "replica": "hq", "t_s": 0, "op": "deposit", "detail": "pool +1200 L" },
+      { "replica": "oiom", "t_s": 100, "op": "reserve", "detail": "OIOM generator feed 800 L" },
+      { "replica": "oiom", "t_s": 100, "op": "dispense", "detail": "-50 L day tank" },
+      {
+        "replica": "maszynownia",
+        "t_s": 112,
+        "op": "reserve",
+        "detail": "Maszynownia HVAC & boilers 900 L"
+      },
+      { "replica": "maszynownia", "t_s": 112, "op": "dispense", "detail": "-50 L boiler tank" }
+    ],
+    "pool_l": 1200,
+    "ledger_l": 1100,
+    "requested_total_l": 1700,
+    "audit": [
+      {
+        "consumer": "oiom",
+        "label": "OIOM generator feed",
+        "priority_class": 0,
+        "stamp_s": 100,
+        "replica": "oiom",
+        "requested_l": 800,
+        "granted_l": 800,
+        "lww_granted_l": 200,
+        "verdict": "Served in full; naive LWW would have short-changed it by 600 L"
+      },
+      {
+        "consumer": "machine_room",
+        "label": "Maszynownia: HVAC & boilers",
+        "priority_class": 2,
+        "stamp_s": 112,
+        "replica": "maszynownia",
+        "requested_l": 900,
+        "granted_l": 300,
+        "lww_granted_l": 900,
+        "verdict": "Reduced by 600 L to protect Group 2"
+      }
+    ],
+    "order_independent": true,
+    "oiom_protected": true,
+    "lww_oiom_protected": false,
+    "summary": "1700 L requested against 1100 L in the pool. OIOM served in full."
+  },
+  "payload": {
+    "hex": "17 01 02 94 03 58 00 73 02 01 03 20 03 20 00 64 02 03 03 84 01 2c 00 70 01 03 00 04 b0 00 00 01 00 00 00 32 02 00 00 00 32 8c ff",
+    "base45": "*+2UE01J0P20IB0ZH0ZH0A20KB00K0U60M20Y50400BBM100000510HB0000PH6U5",
+    "size_bytes": 43,
+    "json_equivalent_bytes": 297,
+    "reduction_pct": 85.5,
+    "qr_version": 4,
+    "qr_modules": 33,
+    "encoding": "Base45 (RFC 9285), QR alphanumeric mode, ECC M",
+    "roundtrip_ok": true
+  },
+  "summary": "Time-to-Zero 6h 40m vs convoy 8h 00m; after the alert the convoy is 11h 00m away. The plan sheds 5 loads and extends OIOM to 14h 16m."
+}

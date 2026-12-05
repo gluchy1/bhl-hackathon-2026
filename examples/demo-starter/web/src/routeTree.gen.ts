@@ -10,11 +10,30 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AegisdispatchRouteImport } from './routes/aegisdispatch'
+import { Route as LifeclockRouteImport } from './routes/lifeclock'
+import { Route as PulsegridRouteImport } from './routes/pulsegrid'
 import { Route as SampleRouteImport } from './routes/sample'
+import { Route as TarczapassRouteImport } from './routes/tarczapass'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AegisdispatchRoute = AegisdispatchRouteImport.update({
+  id: '/aegisdispatch',
+  path: '/aegisdispatch',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LifeclockRoute = LifeclockRouteImport.update({
+  id: '/lifeclock',
+  path: '/lifeclock',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PulsegridRoute = PulsegridRouteImport.update({
+  id: '/pulsegrid',
+  path: '/pulsegrid',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SampleRoute = SampleRouteImport.update({
@@ -22,31 +41,71 @@ const SampleRoute = SampleRouteImport.update({
   path: '/sample',
   getParentRoute: () => rootRouteImport,
 } as any)
+const TarczapassRoute = TarczapassRouteImport.update({
+  id: '/tarczapass',
+  path: '/tarczapass',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/aegisdispatch': typeof AegisdispatchRoute
+  '/lifeclock': typeof LifeclockRoute
+  '/pulsegrid': typeof PulsegridRoute
   '/sample': typeof SampleRoute
+  '/tarczapass': typeof TarczapassRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/aegisdispatch': typeof AegisdispatchRoute
+  '/lifeclock': typeof LifeclockRoute
+  '/pulsegrid': typeof PulsegridRoute
   '/sample': typeof SampleRoute
+  '/tarczapass': typeof TarczapassRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/aegisdispatch': typeof AegisdispatchRoute
+  '/lifeclock': typeof LifeclockRoute
+  '/pulsegrid': typeof PulsegridRoute
   '/sample': typeof SampleRoute
+  '/tarczapass': typeof TarczapassRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/sample'
+  fullPaths:
+    | '/'
+    | '/aegisdispatch'
+    | '/lifeclock'
+    | '/pulsegrid'
+    | '/sample'
+    | '/tarczapass'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/sample'
-  id: '__root__' | '/' | '/sample'
+  to:
+    | '/'
+    | '/aegisdispatch'
+    | '/lifeclock'
+    | '/pulsegrid'
+    | '/sample'
+    | '/tarczapass'
+  id:
+    | '__root__'
+    | '/'
+    | '/aegisdispatch'
+    | '/lifeclock'
+    | '/pulsegrid'
+    | '/sample'
+    | '/tarczapass'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AegisdispatchRoute: typeof AegisdispatchRoute
+  LifeclockRoute: typeof LifeclockRoute
+  PulsegridRoute: typeof PulsegridRoute
   SampleRoute: typeof SampleRoute
+  TarczapassRoute: typeof TarczapassRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -58,6 +117,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/aegisdispatch': {
+      id: '/aegisdispatch'
+      path: '/aegisdispatch'
+      fullPath: '/aegisdispatch'
+      preLoaderRoute: typeof AegisdispatchRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/lifeclock': {
+      id: '/lifeclock'
+      path: '/lifeclock'
+      fullPath: '/lifeclock'
+      preLoaderRoute: typeof LifeclockRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/pulsegrid': {
+      id: '/pulsegrid'
+      path: '/pulsegrid'
+      fullPath: '/pulsegrid'
+      preLoaderRoute: typeof PulsegridRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/sample': {
       id: '/sample'
       path: '/sample'
@@ -65,12 +145,23 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SampleRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/tarczapass': {
+      id: '/tarczapass'
+      path: '/tarczapass'
+      fullPath: '/tarczapass'
+      preLoaderRoute: typeof TarczapassRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AegisdispatchRoute: AegisdispatchRoute,
+  LifeclockRoute: LifeclockRoute,
+  PulsegridRoute: PulsegridRoute,
   SampleRoute: SampleRoute,
+  TarczapassRoute: TarczapassRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

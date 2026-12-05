@@ -1,78 +1,80 @@
 import { Link } from "@tanstack/react-router";
 import { ArrowRight, FlaskConical } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import { buttonVariants } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { DEMO_SUMMARIES } from "@/features/summaries";
 import { useDemos, type Demo } from "@/lib/demos";
 import { cn } from "@/lib/utils";
+import { SummaryAccentContext } from "./demo-summary-context";
+import { DemoSwitcher } from "./demo-switcher";
 
-/** Landing page listing every registered demo automatically from the router tree. */
+/**
+ * Overview on `/`: every demo with a registered summary runs its default scenario at once,
+ * in a 2×2 grid (stacked on mobile), ordered by `staticData.demo.order`.
+ */
 export function DemoHome() {
-  const demos = useDemos();
+  const demos = useDemos().filter((demo) => DEMO_SUMMARIES[demo.to]);
   return (
-    <div className="dark min-h-dvh w-full bg-background text-foreground">
-      <main className="mx-auto flex max-w-5xl flex-col gap-6 px-4 py-8 md:py-14">
-        <header className="flex flex-col gap-2">
-          <div className="flex items-center gap-2 text-sm text-muted-foreground">
-            <FlaskConical className="size-4 text-sky-400" />
-            BHL 2026 · Demo Workbench
-          </div>
-          <h1 className="font-heading text-2xl font-semibold md:text-3xl">Pick a demo</h1>
-          <p className="max-w-2xl text-muted-foreground">
-            Prototype and compare multiple hackathon ideas in one app. Every route that declares{" "}
-            <code className="rounded bg-muted px-1 py-0.5 text-xs">staticData.demo</code> appears
-            here and in the switcher automatically.
-          </p>
-        </header>
+    <div className="dark flex min-h-dvh w-full flex-col bg-background text-foreground lg:h-dvh">
+      <header className="flex items-center gap-3 border-b px-4 py-2.5">
+        <FlaskConical className="size-4 shrink-0 text-sky-400" />
+        <h1 className="min-w-0 truncate font-heading text-base font-semibold">
+          BHL 2026 · all demos, live
+        </h1>
+        <span className="hidden text-sm text-muted-foreground md:inline">
+          Each tile runs its default 90 s scenario now. Open one for the full walkthrough.
+        </span>
+        <DemoSwitcher className="ml-auto min-w-0 shrink" />
+      </header>
 
-        <ul className="grid gap-4 md:grid-cols-2">
-          {demos.map((demo) => (
-            <li key={demo.to} className="flex">
-              <DemoCard demo={demo} />
-            </li>
-          ))}
-        </ul>
+      <main className="grid flex-1 gap-3 p-3 lg:min-h-0 lg:grid-cols-2 lg:grid-rows-2">
+        {demos.map((demo) => (
+          <DemoTile key={demo.to} demo={demo} />
+        ))}
       </main>
     </div>
   );
 }
 
-function DemoCard({ demo }: { demo: Demo }) {
+function DemoTile({ demo }: { demo: Demo }) {
+  const Summary = DEMO_SUMMARIES[demo.to];
   return (
-    <Card className="w-full">
-      <CardHeader className="gap-1.5">
-        <div className="flex items-center gap-2">
-          <demo.icon className={cn("size-5", demo.accent)} />
-          <CardTitle className="text-lg">
-            <h2>{demo.label}</h2>
-          </CardTitle>
-        </div>
-        <CardDescription>{demo.description}</CardDescription>
-      </CardHeader>
-
-      <CardContent className="flex flex-1 flex-col gap-2">
-        <div className="flex flex-wrap items-center gap-1.5">
-          {demo.tags.map((tag) => (
-            <Badge key={tag} variant="secondary">
+    <section
+      aria-label={demo.label}
+      data-demo={demo.to}
+      className="flex min-h-0 flex-col overflow-hidden rounded-xl border bg-card/90 text-foreground"
+    >
+      <div aria-hidden className={cn("h-1 shrink-0 bg-current", demo.accent)} />
+      <div className={cn("flex items-center gap-2 px-4 pt-3 pb-2", demo.accent)}>
+        <demo.icon className="size-5 shrink-0" />
+        <h2 className="truncate font-heading text-base font-semibold text-foreground">
+          {demo.label}
+        </h2>
+        <div className="ml-auto hidden min-w-0 gap-1 overflow-hidden xl:flex">
+          {demo.tags.slice(0, 3).map((tag) => (
+            <Badge key={tag} variant="secondary" className="shrink-0">
               {tag}
             </Badge>
           ))}
         </div>
-      </CardContent>
+      </div>
 
-      <CardFooter className="mt-auto border-t">
-        <Link to={demo.to} className={cn(buttonVariants(), "w-full sm:w-auto")}>
-          Open {demo.label}
-          <ArrowRight data-icon="inline-end" />
+      <div className="scrollbar-thin flex min-h-40 flex-1 flex-col overflow-y-auto px-4 py-2">
+        <SummaryAccentContext value={demo.accent}>{Summary && <Summary />}</SummaryAccentContext>
+      </div>
+
+      <div className="flex items-center gap-2 border-t px-4 py-2">
+        <p className="line-clamp-1 min-w-0 flex-1 text-xs text-muted-foreground">
+          {demo.description}
+        </p>
+        <Link
+          to={demo.to}
+          search={{ run: true } as never}
+          className={cn("flex shrink-0 items-center gap-1 text-sm font-medium", demo.accent)}
+        >
+          Open demo
+          <ArrowRight className="size-4" />
         </Link>
-      </CardFooter>
-    </Card>
+      </div>
+    </section>
   );
 }
