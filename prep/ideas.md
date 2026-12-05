@@ -92,7 +92,7 @@ Filled from the demos in `examples/demo-starter/` per [validation.md](validation
 
 ### Current status (2026-12-05 21:00)
 
-**Pending team decision.** Input: five kill-tests and an independent judge ([idea-tests/README.md](research/idea-tests/README.md), [00-judge.md](research/idea-tests/00-judge.md)). All backtest data is synthetic (`[verified in code/data]`, judge re-ran every backtest). Scores are the judge's, not approved claims.
+**Pending team decision.** Input: five kill-tests and an independent judge ([idea-tests/README.md](research/idea-tests/README.md), [00-judge.md](research/idea-tests/00-judge.md)), plus a newly scoped `solution/` implementation proposal: **[Offline Flood Prediction & CER Exposure](#offline-flood-prediction--cer-exposure-proposed-solution-idea)** ([full spec](flood-prediction-proposal.md)). All backtest data is synthetic (`[verified in code/data]`, judge re-ran every backtest). Scores are the judge's, not approved claims.
 
 | Rank | Idea | Judge verdict | Score |
 |---|---|---|---|
@@ -103,6 +103,24 @@ Filled from the demos in `examples/demo-starter/` per [validation.md](validation
 | 5 | [Reach-Check](#reach-check-who-never-received-the-warning) | no-go | 52 |
 
 The judge ranks by value, so scores are not monotonic with rank.
+
+### Offline Flood Prediction & CER Exposure (Proposed solution idea)
+
+- **Track:** Software (Cyfrowa Tarcza — offline crisis prediction, data assimilation & critical-infrastructure continuity)
+- **Verdict:** `hypothesis` (proposed `solution/` implementation spec from `/grill-me`, 2026-12-05; awaiting team sign-off and first real-data hindcast). **Full implementation spec for agents:** [flood-prediction-proposal.md](flood-prediction-proposal.md).
+- **User / Payer & concrete decision:**
+  - **Users:** Municipal/county crisis HQ (`PCZK`/`gmina`), duty hydrologist, and critical-entity (`CER`) resilience officer (100% focused on offline prediction — explicitly no B2C citizen evacuation app in MVP).
+  - **Decision:** Which areas and critical assets (`hospital`, `substation`, `waterworks`, `bridge`) face direct or cascading inundation at `T+6h / +12h / +24h` (with explicit `P10/P50/P90` uncertainty and `UNCERTAIN` abstain state) when GSM/telemetry fails, and how incoming field observations shift the flood line.
+  - **Payer:** Gminas/powiats under `OLiOC` (`33.9 mld zł`, 2025–2026 `[confirmed in source]`) and critical entities under Polish `CER` Act (`Dz.U. 2026 poz. 815`, Art. 6zt / Art. 12(2) inter-sector dependency risk assessment `[confirmed in source]`, buyer willingness `[hypothesis]`).
+- **Core tech / data:**
+  - Universal geography-agnostic engine + pre-bundled **Offline Region Packs (`< 5 MB`)**: `nysa-2024` (scientific hindcast against real `Copernicus EMSR756`) + `warszawa-powisle` (portability proof without hardcoding).
+  - 4-layer deterministic hybrid model (`< 20 ms` in browser): `HAND` terrain grid + `ISOK` zones + historical `EMSR756` calibration residual + damped wave propagation (`P10/P50/P90`) + offline `Ed25519`-signed field data assimilation (`<= 150 B` Base45 QR + `G-Set CRDT` + physical `Plausibility Gate` + Conflict Audit Diff) + `CER` dependency cascade & A4 `@media print` report.
+  - No blockchain/consensus; minimal `Ed25519` signatures with bundled root public key + short `TTL`/`seq` (per [blockchain.md](research/idea-tests/blockchain.md)).
+  - Stack: Python (`data_pipeline/`, reference `engine/`, `pytest` hindcast, lightweight FastAPI `relay/`) + React/Vite PWA (`web/` with 1:1 TS engine port verified by `golden_vectors.json`, tileless offline Leaflet + Canvas overlay, `IndexedDB`, `WebCrypto Ed25519`, `ZXing-WASM`/`jsQR`).
+- **Empirical evidence / Backtest:** Not yet run (`[hypothesis]`). Pre-registered hindcast plan (`nysa-2024` against `Copernicus EMSR756`, baselines `B0` EMS 17–19h satellite lag, `B1` static `ISOK Q1%`, `B2` naive linear LWW without `HAND`/anomaly gate) documented in [flood-prediction-proposal.md#5-plan-falsyfikacji-i-backtest-hindcast-2024](flood-prediction-proposal.md#5-plan-falsyfikacji-i-backtest-hindcast-2024).
+- **Edge cases / Honest misses (expected):** `HAND` is quasi-static (not full 2D CFD for narrow culverts/sewer backflow); prolonged lack of fresh readings widens `P10–P90` into `UNCERTAIN`; compromised `Ed25519` key stays valid offline until `REVOKE` arrives; regions without historical `EMSR` lack satellite residual calibration (`has_satellite_calibration = false`).
+- **Prior art / substitutes:** Cloud flood-forecasting startups (`FloodMapp`, `Previsico`, `ICEYE`/`SENSORBITE`) require internet/cloud; offline crisis maps (`BlackoutNav`, `GdzieSięUkryć.pl`) lack time-evolving `HAND+ISOK` uncertainty forecasting, signed offline field assimilation with conflict resolution, and `CER` dependency cascades ([07 §2](research/07-cer-prior-art-and-pitch-notes.md#2-rivals-and-prior-art)).
+- **1 fast falsification test (Go/No-Go):** Build `nysa-2024` pack from real keyless `DEM` + `ISOK` + `EMSR756` + `IMGW` data and run `solution/engine/backtest.py`. **Pass:** higher `CSI/F1` than `B1`/`B2` across wave regimes, `Lead Time >= 12h` vs `B0`, `CER P90 Recall >= 0.90`, `0` forged `Ed25519` accepts, `0` corrupted forecasts on injected `+400 cm` sensor anomaly, `100/100` CRDT convergence, `QR <= 150 B`, browser compute `< 50 ms`.
 
 **Recommendation (judge, pending team decision):** build Handoff as "Pokwitowanie": an offline signed receipt for incident reports in the gmina → powiat → voivodeship chain, with a pending/overdue status that survives reload, ack by QR or courier, and merge after reconnect. It needs a forward-to obligation ("received, not passed on", the NIK pattern); without it, it is a to-do list. Choose Pieczęć instead if any one holds: no "chain broken at link X" screen that differs from a spreadsheet by ~21:00; someone finds a sourced Polish forged official bulletin; mentors or jury explicitly reward disinformation resilience over continuity of command. Conditions before the Sunday freeze and the full list: [00-judge.md](research/idea-tests/00-judge.md#rekomendacja-budujemy-pokwitowanie-handoff).
 
