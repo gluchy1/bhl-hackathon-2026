@@ -81,7 +81,29 @@ Szczegóły wspólnej warstwy odpornościowej i metryk bazowych: [methods.md](me
 
 ---
 
-## 4. Podział prac na 3 osoby (gdy ten kandydat wejdzie do `solution/`)
+## 4. Wyniki wstępnego backtestu i uczciwe ograniczenia
+
+Prototyp i deterministyczny backtest działają w `examples/demo-starter` (`uv run --locked python -m demo_api.analyses.lifeclock.backtest`, `n = 12` syntetycznych scenariuszy, zweryfikowane `2026-12-05`). Są to deterministyczne testy prototypu (`[verified in code/data]`), a nie dane terenowe ani zatwierdzone twierdzenia w [brief.md](brief.md#approved-claims). Baseline to liniowe skalowanie spalania, reguła zrzutu wszystkiego poza Grupą 2 oraz rozstrzyganie konfliktów *Last-Write-Wins*:
+
+| Metryka | `n` | Baseline | **LifeClock** |
+|---|---:|---:|---:|
+| MAE prognozy `Time-to-Zero` vs symulacja 1-min (min) | 12 | 14.9 | **9.8** |
+| Niebezpieczne zawyżenia `Time-to-Zero` (`> +15 min`) | 12 | 1/12 | **2/12** |
+| Plany dotrzymujące do przyjazdu konwoju (przypadki wykonalne) | 11 | 11/11 | **10/11** |
+| Utrzymana użyteczność niekrytyczna (przypadki wykonalne, śr.) | 11 | 9.1% | **51.6%** |
+| Rezerwacje paliwa Grupy 2 spełnione w pełni (pule sporne) | 4 | 2/5 (`40%`) | **4/5 (`80%`)** |
+
+### Uczciwe ograniczenia (Honest misses — `[verified in code/data]`)
+
+- **`worn-engine`:** prognoza TTZ zawyżona o `+33 min` (vs `27 min` baseline), bo krzywa katalogowa nie uwzględnia `10%` zużycia wtryskiwaczy agregatu.
+- **`zero-margin`:** prognoza TTZ zawyżona o `+20 min` (vs `14 min` baseline) i plan spóźnia się na konwój w symulacji 1-min o `23 min` (`0 min` zapasu przy `6%` starzeniu silnika).
+- **`oversized-genset`:** dwie równoczesne rezerwacje Grupy 2 przekraczają pulę paliwa; OIOM dostaje za mało mimo priorytetyzacji.
+- **`small-clinic`:** resolver priorytetowy głodzi `machine_room` do `0 L`, gdzie LWW przydzieliłoby jej paliwo.
+- **`impossible`:** scenariusz fizycznie niewykonalny (`1342 min` maks. przy zrzucie wszystkiego vs konwój `2400 min`) — obie metody nie dowożą obiektu, LifeClock sygnalizuje deficyt wcześniej.
+
+---
+
+## 5. Podział prac na 3 osoby (gdy ten kandydat wejdzie do `solution/`)
 
 | Rola | Zakres w kodzie (`solution/`) | Główne dostarczalne elementy |
 |---|---|---|
@@ -91,7 +113,7 @@ Szczegóły wspólnej warstwy odpornościowej i metryk bazowych: [methods.md](me
 
 ---
 
-## 5. Model biznesowy, sprzedaż i dopasowanie do Jury
+## 6. Model biznesowy, sprzedaż i dopasowanie do Jury
 
 - **Użytkownik:** dyrektor techniczny, technik w maszynowni, oddziałowa / koordynator OIOM-u.
 - **Kupujący:** `888` szpitali ogólnych w Polsce (`[confirmed in source]`), prywatne kliniki, małe centra danych, magazyny chłodnicze.
@@ -109,7 +131,8 @@ Szczegóły wspólnej warstwy odpornościowej i metryk bazowych: [methods.md](me
 
 ---
 
-## 6. Szybki test falsyfikacji (Go/No-Go < 60 min)
+## 7. Szybki test falsyfikacji (Go/No-Go < 60 min)
 
 Zgodnie z [ideas.md](ideas.md#falsification-standard-candidate-card-template):
-- **Test:** W uruchomionym `examples/demo-starter` (lub pierwszym slice `solution/`) potwierdzić: (1) deterministyczny solver przy opóźnieniu konwoju `+3h` podnosi `Time-to-Zero` powyżej `Convoy ETA` bez wyłączenia żadnego obwodu Grupy 2, oraz (2) dwa niezależne stany offline rezerwujące ostatnie `200 L` paliwa po scaleniu CRDT zawsze przyznają zasób OIOM-owi z jawnym wpisem konfliktu i paczką delta `<100 B`.
+- **Status:** **`hypothesis`** — wstępny backtest prototypu w `examples/demo-starter` (`uv run --locked python -m demo_api.analyses.lifeclock.backtest`, `n=12`, `[verified in code/data]`) wyraźnie poprawia MAE prognozy (`9.8` vs `14.9 min`), użyteczność niekrytyczną (`51.6%` vs `9.1%`) i ochronę paliwa Grupy 2 (`4/5` vs `2/5`), ale gubi `1/11` wykonalnych przypadków przez brak konserwatywnego marginesu zużycia silnika.
+- **Test przed wejściem do `solution/` (< 60 min):** Dodać konserwatywny derating spalania / margines bezpieczeństwa oraz kalibrację na bieżąco w solverze i powtórzyć `uv run --locked python -m demo_api.analyses.lifeclock.backtest` — próg zaliczenia: plany dotrzymujące do konwoju `11/11`, niebezpieczne zawyżenia `<= 1/12`, stosunek MAE `<= 0.70`, deterministyczne scalanie CRDT konfliktu `200 L` na korzyść OIOM z paczką `< 100 B` oraz fizyczny odczyt kodu QR `< 2 s` w Trybie Samolotowym.
