@@ -2,7 +2,7 @@
 
 > **W dwóch zdaniach:** Wewnątrz szpitala (bez internetu i bez czujników IoT) aplikacja liczy, na ile godzin wystarczy paliwa i prądu, oraz podpowiada technikowi, które niekrytyczne obwody wyłączyć, żeby utrzymać OIOM przy życiu. Na zewnątrz ten sam system — synchronizowany przez szczątkową sieć albo skanowanie kodów QR między telefonami — odsiewa fałszywe zgłoszenia o zablokowanych ulicach i wyznacza na wgranej offline mapie najkrótszą trasę dla cystern do szpitala, któremu czas kończy się najszybciej.
 
-Powiązane źródła prawdy w repo (bez duplikacji): [event.md](event.md#judging) (kryteria i deadline'y), [brief.md](brief.md#approved-claims) (zatwierdzone liczby), [data-sources.md](data-sources.md#domain--regulatory-evidence) (regulacje, incydenty i źródła danych), [methods.md](methods.md#shared-resilience-architecture) (wspólny rdzeń odpornościowy), [pitch.md](../submission/pitch.md) (skrypt 5-min i Q&A).
+Pełna specyfikacja kandydata #1 z [ideas.md](ideas.md#scoring). Powiązane źródła prawdy w repo (bez duplikacji): [event.md](event.md#judging) (kryteria i deadline'y), [brief.md](brief.md#approved-claims) (zatwierdzone liczby), [data-sources.md](data-sources.md#domain--regulatory-evidence) (regulacje, incydenty i źródła danych), [methods.md](methods.md#shared-resilience-architecture) (wspólny rdzeń odpornościowy), [pitch.md](../submission/pitch.md) (skrypt 5-min i Q&A). Tagi twierdzeń zgodne z [ideas.md](ideas.md#claim-tagging).
 
 ---
 
@@ -59,16 +59,39 @@ PulseGrid nie zakłada inteligentnego budynku, drogiego IoT ani specjalnego radi
 5. **Semantic Priority CRDT:**
    - Append-only log zdarzeń (`PN-Counter` dla zasobów + `LWW` z wagą zaufania dla dróg + **priorytetowy resolver konfliktów**, gdzie OIOM / najkrótszy czas wygrywa zamiast ślepego Last-Write-Wins — adresuje lukę z *MDPI Future Internet 2026* `[confirmed in source]`).
 
-### Proponowany stack na 22h i podział prac na 3 osoby
-
-- **Stack:** `React + TypeScript + Vite + vite-plugin-pwa` (`IndexedDB`, Service Worker, Canvas/SVG do mapy, biblioteka QR) + lekki serwer syncu (`FastAPI` lub `Node/Fastify`) wdrożony na darmowym hostingu (Regulamin BHL §4 ust. 3).
-- **Osoba 1 — Mapa offline, A\* i Trust Engine:** skrypt ekstraktora OSM (Powiśle: The Tides + Szpital Solec), algorytm A\* z blokowaniem krawędzi, filtr spamu/duplikatów.
-- **Osoba 2 — Mini-LifeClock + Silnik Offline / CRDT / QR:** symulator `Time-to-Zero` + solver wyłączania obwodów, `IndexedDB`, Semantic Priority CRDT, kompresja paczek z licznikiem bajtów, generator i skaner QR.
-- **Osoba 3 — Stress UI/UX + Demo + Dokumentacja i Deck:** ciemny interfejs OLED (przełącznik Sztab / Obiekt / Teren), panel logu konfliktów i bajtów, eksport raportu ćwiczeń, hosting publiczny i prezentacja (deadline **niedziela 11:45**).
+6. **Proponowany stack:** `React + TypeScript + Vite + vite-plugin-pwa` (`IndexedDB`, Service Worker, Canvas/SVG do mapy, biblioteka QR) + lekki serwer syncu (`FastAPI` lub `Node/Fastify`) wdrożony na darmowym hostingu (Regulamin BHL §4 ust. 3).
 
 ---
 
-## 4. Rynek, sprzedaż (Land-and-Expand) i porównanie z konkurencją
+## 4. Wyniki wstępnego backtestu i uczciwe ograniczenia
+
+Prototyp i deterministyczny backtest działają w `examples/demo-starter` (`uv run --locked python -m demo_api.analyses.pulsegrid.backtest`, `n = 10` syntetycznych scenariuszy blackoutu, zweryfikowane `2026-12-05`). Są to deterministyczne testy prototypu (`[verified in code/data]`), a nie dane terenowe ani zatwierdzone twierdzenia w [brief.md](brief.md#approved-claims). Baseline to próg `>= 3` zgłoszeń dla blokady drogi, zrzut całej Grupy 0, kolejka FIFO i JSON:
+
+| Metoda | `n` | Precyzja blokad | Czułość blokad | Konwój w zablokowaną drogę | Szpital przeżywa do konwoju | Śr. opóźnienie vs wyrocznia (min) | Utrzymana moc niekrytyczna (kW) | Spełnione rezerwacje OIOM | Bajty syncu / przypadek (śr.) |
+|---|---|---|---|---|---|---|---|---|---|
+| Baseline (`>=3` zgłoszenia, zrzut G0, FIFO, JSON) | 10 | 0.55 | 0.86 | 0/10 | 7/10 | 3.2 | 90.0 | 0/10 | 1098 B |
+| **PulseGrid** | **10** | **0.67** | **0.57** | **3/10** | **9/10** | **8.7** | **86.5** | **10/10** | **61 B** |
+
+### Uczciwe ograniczenia (Honest misses — `[verified in code/data]`)
+
+- **`citizen_only_flood` i `citizen_only_flood_tight`:** pominięta realna blokada podjazdu na Wybrzeżu Kościuszkowskim zgłoszona tylko przez `3` mieszkańców w ciągu `10` min; konwój wjechał w zablokowaną drogę i dotarł `31` min później niż baseline.
+- **`real_collapse_burst`:** `8` prawdziwych zgłoszeń uszkodzenia Mostu Poniatowskiego w `70` s bez służb uruchomiło karę za burst; pominięta blokada i `+25` min opóźnienia.
+- **`slow_drip_spam` (`5` fałszywych kont co `5` min) i `faulty_sensor` (`1` błędny czujnik wody):** fałszywa blokada Mostu Poniatowskiego.
+- **`long_delay_deficit`:** szpital wyczerpuje paliwo po `498` min przed konwojem po `611` min (niedobór fizyczny mimo optymalizacji).
+
+---
+
+## 5. Podział prac na 3 osoby (gdy ten kandydat wejdzie do `solution/`)
+
+| Rola | Zakres w kodzie (`solution/`) | Główne dostarczalne elementy |
+|---|---|---|
+| **Osoba 1 — Mapa offline, A\* i Trust Engine** | Skrypt ekstraktora OSM (Powiśle: The Tides + Szpital Solec), algorytm A\* z blokowaniem krawędzi, filtr spamu i duplikatów | Statyczny graf Powiśla (`<200 KB`), deterministyczny router i testy Trust Engine |
+| **Osoba 2 — Mini-LifeClock + Silnik Offline / CRDT / QR** | Symulator `Time-to-Zero` + solver wyłączania obwodów, `IndexedDB`, Semantic Priority CRDT, kompresja paczek z licznikiem bajtów, generator i skaner QR | Działający tryb samolotowy, testy zbieżności CRDT, transfer QR `<100 B` |
+| **Osoba 3 — Stress UI/UX + Demo + Dokumentacja i Deck** | Ciemny interfejs OLED (przełącznik Sztab / Obiekt / Teren), panel logu konfliktów i bajtów, eksport raportu ćwiczeń, hosting publiczny i prezentacja (deadline **niedziela 11:45**) | Dopracowane demo 90 s pod 20% UX, publiczny hosting (§4 ust. 3), gotowy deck |
+
+---
+
+## 6. Rynek, sprzedaż (Land-and-Expand) i porównanie z konkurencją
 
 Wszystkie liczby rynkowe i prawne są zatwierdzone w [brief.md](brief.md#approved-claims) i udokumentowane w [data-sources.md](data-sources.md#domain--regulatory-evidence):
 
@@ -81,3 +104,11 @@ Wszystkie liczby rynkowe i prawne są zatwierdzone w [brief.md](brief.md#approve
 | **Ushahidi** | Zależne od chmury; brak routingu offline i semantycznego CRDT. | 100% offline PWA + offline A\* + Semantic Priority CRDT. |
 | **Meshtastic (LoRa)** | Wymaga zakupu i rozdania dedykowanego sprzętu radiowego. | Działa na zwykłych telefonach/tabletach (QR Courier), LoRa jako opcja. |
 | **Everbridge** | Jednokierunkowe alerty wymagające działającej telekomunikacji. | Dwukierunkowa koordynacja operacyjna obiekt <-> sztab bez sieci. |
+
+---
+
+## 7. Szybki test falsyfikacji (Go/No-Go < 60 min)
+
+Zgodnie z [ideas.md](ideas.md#falsification-standard-candidate-card-template):
+- **Status:** **`hypothesis`** — wstępny backtest prototypu w `examples/demo-starter` (`uv run --locked python -m demo_api.analyses.pulsegrid.backtest`, `n=10`, `[verified in code/data]`) poprawia przeżywalność (`9/10` vs `7/10`) i rozmiar paczki (`61 B` vs `1098 B`), ale nie przechodzi bramki bezpieczeństwa trasy konwoju (`3/10` wjazdów w zablokowaną drogę vs `0/10` w baseline).
+- **Test przed wejściem do `solution/` (< 60 min):** Zmodyfikować Trust Engine (stan trasy „niezweryfikowana — omijaj jeśli istnieje objazd” + okno przesuwne) i ponownie uruchomić `uv run --locked python -m demo_api.analyses.pulsegrid.backtest` — próg zaliczenia: `convoy into blocked road == 0/10`, `hospital survives >= 9/10`, średni rozmiar paczki `< 100 B` oraz fizyczny odczyt kodu QR z ekranu na kamerę smartfona `< 2 s` w Trybie Samolotowym.

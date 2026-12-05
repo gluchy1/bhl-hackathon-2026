@@ -42,6 +42,7 @@ Before promoting any candidate from `hypothesis` to `go`, fill every field below
 ## Backlog
 
 **1. PulseGrid — Unified Compromise A: Survival-Driven Crisis Dispatch** (Software: #2 + #3 + #4 combined)
+- **Full spec:** [pulsegrid.md](pulsegrid.md) (3 role PWA, Zero-Hardware Poziom 0/1/2, backtest `n=10` `[verified in code/data]`, podział na 3 osoby, test Go/No-Go)
 - **User / Buyer:** Hospitals/critical facilities (`Szpital Solec`) + municipal/utility dispatchers (`PCZK`) under OLiOC / NIS2 / CER budgets (see [data-sources.md](data-sources.md#domain--regulatory-evidence)).
 - **Problem:** In blackouts/floods like Nysa 2024 or Iberia 2025, isolated hospitals burn through `8–12h` fuel reserves blindly while blocked roads & false alarms delay fuel convoys.
 - **Core tech / data:** Unified [shared resilience layer](methods.md#shared-resilience-architecture) (60–90B CRDT packets + QR Courier + OLED Stress UI) powering two views: (a) Facility `Time-to-Zero` beacon & load-shedding solver, and (b) HQ Dispatcher receiving verified field alerts, running offline Powiśle A\* routing to prioritize dying hospitals first.
