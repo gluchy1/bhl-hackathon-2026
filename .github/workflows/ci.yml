@@ -64,5 +64,6 @@ jobs:
           cache_save_post: true
       - name: Install subproject tools when present
         run: python -c "import glob, shutil, subprocess, sys; roots = glob.glob('examples/*/mise.toml') + glob.glob('solution*/mise.toml'); mise = shutil.which('mise') or 'mise'; sys.exit(subprocess.call([mise, 'install', '--monorepo']) if roots else 0)"
+      - run: git lfs pull --include "solution/**,examples/**/demo-data/**"
       - run: mise run doctor
       - run: mise run check
