@@ -55,7 +55,8 @@ depends = [
   "lint",
   "check:docs",
   "test:scripts",
-  { task = "//examples/...:test", optional = true },
+  # examples/ are frozen pre-lock prototypes (prep/brief.md#decisions); their tests stay runnable with
+  # `mise run //examples/...:test` but no longer gate CI (a timing-sensitive aegisdispatch UI test).
   { task = "//solution/...:test", optional = true },
 ]
 run = "ruff format --check"
