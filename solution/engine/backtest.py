@@ -73,13 +73,28 @@ BEGIN, END = "<!-- backtest:begin -->", "<!-- backtest:end -->"
 # ---------------------------------------------------------------- truth on edges
 
 
-def edge_truth(pack: Pack) -> np.ndarray:
+def edge_scored(pack: Pack, aoi_mask: bool = True) -> np.ndarray:
+    """Edges with at least one sample inside the scored truth mask (EMS_AOI, excluding water)."""
+    g = pack.graph
+    if not aoi_mask:
+        return np.ones(g.n_edges, dtype=bool)
     lab = labels(pack)
+    out = np.zeros(g.n_edges, dtype=bool)
+    for e in range(g.n_edges):
+        cells = g.samples[g.sample_off[e] : g.sample_off[e + 1]]
+        out[e] = bool(lab.mask[cells].any())
+    return out
+
+
+def edge_truth(pack: Pack, aoi_mask: bool = True) -> np.ndarray:
+    """Edges touching observed EMS flood (restricted to EMS_AOI & non-water when `aoi_mask`)."""
+    lab = labels(pack)
+    cell_truth = (lab.truth & lab.mask) if aoi_mask else lab.truth
     g = pack.graph
     out = np.zeros(g.n_edges, dtype=bool)
     for e in range(g.n_edges):
         cells = g.samples[g.sample_off[e] : g.sample_off[e + 1]]
-        out[e] = bool(lab.truth[cells].any())
+        out[e] = bool(cell_truth[cells].any())
     return out
 
 
@@ -140,13 +155,24 @@ def static_route(pack: Pack, closed: np.ndarray, start: int, goal: int) -> list[
     return None
 
 
-def od_pairs(pack: Pack) -> list[tuple[int, int]]:
-    nodes = sorted({snap(pack, p["lon"], p["lat"]) for p in pack.meta["pois"]})
+def od_pairs(pack: Pack, aoi_mask: bool = True) -> list[tuple[int, int]]:
+    g = pack.graph
+    lab = labels(pack) if aoi_mask else None
+    snapped: set[int] = set()
+    for p in pack.meta["pois"]:
+        n = snap(pack, p["lon"], p["lat"])
+        if n < 0:
+            continue
+        if lab is not None:
+            c = pack.cell_of(float(g.lon[n]), float(g.lat[n]))
+            if c is None or not lab.mask[c]:
+                continue
+        snapped.add(n)
+    nodes = sorted(snapped)
     rng = random.Random(SEED)
     pairs: list[tuple[int, int]] = []
-    g = pack.graph
     tries = 0
-    while len(pairs) < PAIRS_PER_REGION and tries < 100_000:
+    while len(pairs) < PAIRS_PER_REGION and tries < 100_000 and len(nodes) >= 2:
         tries += 1
         a, b = rng.sample(nodes, 2)
         if haversine(g.lon[a], g.lat[a], g.lon[b], g.lat[b]) >= 1000 and (a, b) not in pairs:
@@ -214,6 +240,7 @@ class Score:
 class Context:
     pack: Pack
     terrain: Terrain
+    scored_e: np.ndarray
     truth_e: np.ndarray
     pairs: list[tuple[int, int]]
     naive_time: dict[tuple[int, int], float]
@@ -225,16 +252,17 @@ def route_time(pack: Pack, edges: list[int]) -> float:
     return sum(float(g.length_m[e]) / (float(g.speed_kmh[e]) / 3.6) for e in edges)
 
 
-def context(pack: Pack) -> Context:
-    truth_e = edge_truth(pack)
-    pairs = od_pairs(pack)
+def context(pack: Pack, aoi_mask: bool = True) -> Context:
+    scored_e = edge_scored(pack, aoi_mask=aoi_mask)
+    truth_e = edge_truth(pack, aoi_mask=aoi_mask)
+    pairs = od_pairs(pack, aoi_mask=aoi_mask)
     none = np.zeros(pack.graph.n_edges, dtype=bool)
     naive_time, oracle_ok = {}, {}
     for a, b in pairs:
         r = static_route(pack, none, a, b)
         naive_time[(a, b)] = route_time(pack, r) if r is not None else math.inf
         oracle_ok[(a, b)] = static_route(pack, truth_e, a, b) is not None
-    return Context(pack, Terrain(pack), truth_e, pairs, naive_time, oracle_ok)
+    return Context(pack, Terrain(pack), scored_e, truth_e, pairs, naive_time, oracle_ok)
 
 
 def score_closures(ctx: Context, closed: np.ndarray, cell_pred: np.ndarray | None) -> Score:
@@ -248,14 +276,15 @@ def score_closures(ctx: Context, closed: np.ndarray, cell_pred: np.ndarray | Non
             int((pred & ~t).sum()),
             int((~pred & t).sum()),
         )
-    s.edges = g.n_edges
+    scored = ctx.scored_e
+    s.edges = int(scored.sum())
     s.flooded = int(ctx.truth_e.sum())
-    s.blocked = int(closed.sum())
+    s.blocked = int((closed & scored).sum())
     s.blocked_true = int((closed & ctx.truth_e).sum())
     s.flagged_true = s.blocked_true
     s.false_clear = int((~closed & ctx.truth_e).sum())
-    s.net_km = float(g.length_m.sum()) / 1000
-    s.over_km = float(g.length_m[closed & ~ctx.truth_e].sum()) / 1000
+    s.net_km = float(g.length_m[scored].sum()) / 1000
+    s.over_km = float(g.length_m[closed & scored & ~ctx.truth_e].sum()) / 1000
     for a, b in ctx.pairs:
         s.pairs += 1
         r = static_route(pack, closed, a, b)
@@ -289,13 +318,14 @@ def score_candidate(ctx: Context, model: Model, inp: FloodInput) -> Score:
     judge = EdgeJudge(pack, ctx.terrain, model, inp)
     zones = np.array([judge.edge(e, inp.horizon_h, req)[0] for e in range(g.n_edges)])
     blocked, caution = zones == BLOCKED, zones == CAUTION
-    s.edges, s.flooded = g.n_edges, int(ctx.truth_e.sum())
-    s.blocked, s.caution = int(blocked.sum()), int(caution.sum())
+    scored = ctx.scored_e
+    s.edges, s.flooded = int(scored.sum()), int(ctx.truth_e.sum())
+    s.blocked, s.caution = int((blocked & scored).sum()), int((caution & scored).sum())
     s.blocked_true = int((blocked & ctx.truth_e).sum())
     s.flagged_true = int(((blocked | caution) & ctx.truth_e).sum())
     s.false_clear = int((~(blocked | caution) & ctx.truth_e).sum())
-    s.net_km = float(g.length_m.sum()) / 1000
-    s.over_km = float(g.length_m[blocked & ~ctx.truth_e].sum()) / 1000
+    s.net_km = float(g.length_m[scored].sum()) / 1000
+    s.over_km = float(g.length_m[blocked & scored & ~ctx.truth_e].sum()) / 1000
     for a, b in ctx.pairs:
         s.pairs += 1
         req = RouteRequest(
@@ -317,7 +347,10 @@ def score_candidate(ctx: Context, model: Model, inp: FloodInput) -> Score:
 
 
 def row(name: str, s: Score, cells: bool = True) -> str:
-    det = f"{100 * float(np.mean(s.detours)):+.1f}%" if s.detours else "—"
+    mean_det = float(np.mean(s.detours)) if s.detours else 0.0
+    if abs(mean_det) < 1e-9:
+        mean_det = 0.0
+    det = f"{100 * mean_det:+.1f}%" if s.detours else "—"
     cell = (
         f"{s.csi:.3f} | {s.f1:.3f} | {100 * s.false_dry:.0f}% ({s.cells_fn}/{s.cells_tp + s.cells_fn})"
         if cells
@@ -338,14 +371,73 @@ HEADER = (
 )
 
 
-def run() -> tuple[str, dict[str, bool]]:
+def _honest_misses(
+    ctxs: dict[str, Context],
+    fold_models: dict[str, Model],
+    fold_scores: dict[str, Score],
+) -> list[str]:
+    """Summarise concrete false-clear flooded edges and cell false-dry misses per fold."""
+    req = RouteRequest(start=(0.0, 0.0), goal=(0.0, 0.0))
+    bridge_parts: list[str] = []
+    other_lines: list[str] = []
+    total_bridges = 0
+    total_false_clear = 0
+    for _, test in FOLDS:
+        ctx = ctxs[test]
+        pack, g = ctx.pack, ctx.pack.graph
+        model = fold_models[test]
+        inp = regimes(pack)[PRIMARY]
+        judge = EdgeJudge(pack, ctx.terrain, model, inp)
+        isok = pack.arrays["isok"]
+        bridges: list[int] = []
+        for e in np.flatnonzero(ctx.truth_e).tolist():
+            zone = judge.edge(e, inp.horizon_h, req)[0]
+            if zone in (BLOCKED, CAUTION):
+                continue
+            total_false_clear += 1
+            if g.bridge[e]:
+                bridges.append(e)
+                total_bridges += 1
+                continue
+            u, v = int(g.u[e]), int(g.v[e])
+            mid_lon = 0.5 * (float(g.lon[u]) + float(g.lon[v]))
+            mid_lat = 0.5 * (float(g.lat[u]) + float(g.lat[v]))
+            cells = g.samples[g.sample_off[e] : g.sample_off[e + 1]]
+            min_spill = float(ctx.terrain.spill[cells].min())
+            in_isok = bool((isok[cells] & (ISOK_Q10 | ISOK_Q1 | ISOK_Q02)).any())
+            other_lines.append(
+                f"- `{test}` edge {e} (midpoint {mid_lon:.3f} E {mid_lat:.3f} N, "
+                f"{g.length_m[e]:.0f} m): false-clear (min spill {min_spill:.2f} m, "
+                f"{'in ISOK' if in_isok else 'outside ISOK'} — likely local drainage or DSM height bias)."
+            )
+        if bridges:
+            bridge_parts.append(f"`{test}` edges {', '.join(str(e) for e in bridges)}")
+    lines: list[str] = []
+    if bridge_parts:
+        lines.append(
+            f"- Bridges ({total_bridges}/{total_false_clear} false-clear edges): "
+            + "; ".join(bridge_parts)
+            + " — deck kept CLEAR while P50 rise ≤ bridge_reserve_m."
+        )
+    lines.extend(other_lines)
+    cell_parts = [
+        f"`{test}` CSI {fold_scores[test].csi:.3f} "
+        f"(TP {fold_scores[test].cells_tp}, FP {fold_scores[test].cells_fp}, FN {fold_scores[test].cells_fn})"
+        for _, test in FOLDS
+    ]
+    lines.append("- Cell false-dry / map calibration: " + "; ".join(cell_parts) + ".")
+    return lines
+
+
+def run(*, aoi_mask: bool = True, include_latency: bool = True) -> tuple[str, dict[str, bool]]:
     have = set(available_packs())
     if not {"nysa-2024", "krapkowice-2024"} <= have:
         return f"SKIPPED: packs missing in {PACK_DIR}; run `mise run build-packs`.", {}
     packs = {rid: load_pack(rid) for rid in ("nysa-2024", "krapkowice-2024")}
-    ctxs = {rid: context(p) for rid, p in packs.items()}
+    ctxs = {rid: context(p, aoi_mask=aoi_mask) for rid, p in packs.items()}
     pooled: dict[str, Score] = {}
     fold_models: dict[str, Model] = {}
+    fold_primary_scores: dict[str, Score] = {}
     lines: list[str] = []
 
     def acc(name: str, s: Score) -> None:
@@ -376,7 +468,7 @@ def run() -> tuple[str, dict[str, bool]]:
         acc("Oracle: observed EMSR756", score_closures(ctx, ctx.truth_e, labels(pack).truth))
         for reg in REGIMES:
             inp = regs[reg]
-            st = stage_at(inp, base, Terrain(pack).gauge, 0.0)
+            st = stage_at(inp, base, ctx.terrain.gauge, 0.0)
             bits = gauge_zone_bits(st.h50_cm, gauge["warning_cm"], gauge["alarm_cm"])
             acc(
                 f"B2 gauge-only [{reg}]",
@@ -386,7 +478,10 @@ def run() -> tuple[str, dict[str, bool]]:
                     ((isok & bits) != 0) if bits else np.zeros_like(isok, dtype=bool),
                 ),
             )
-            acc(f"CANDIDATE [{reg}]", score_candidate(ctx, base, inp))
+            cand_score = score_candidate(ctx, base, inp)
+            if reg == PRIMARY:
+                fold_primary_scores[test] = cand_score
+            acc(f"CANDIDATE [{reg}]", cand_score)
         prim = regs[PRIMARY]
         acc("ablation: no terrain (ISOK priors as penalty)", score_candidate(ctx, no_terrain, prim))
         acc("ablation: no connectivity (spill = REM)", score_candidate(ctx, no_conn, prim))
@@ -398,8 +493,10 @@ def run() -> tuple[str, dict[str, bool]]:
             f"- Fold → `{test}` (fit on `{train}`): k = {base.k:.2f}, p_block = {base.p_block:.3f}, "
             f"p_warn = {base.p_warn:.3f}, weights = "
             + ", ".join(f"{k} {v:+.2f}" for k, v in vars(base.weights).items())
-            + "; test stages (cm) "
-            + ", ".join(f"{r} {regs[r].stage_cm:.0f}" for r in REGIMES)
+            + "; test forecast h50 (cm) "
+            + ", ".join(
+                f"{r} {stage_at(regs[r], base, ctx.terrain.gauge, 0.0).h50_cm:.0f}" for r in REGIMES
+            )
             + f" (ref {gauge['ref_cm']:.0f}, warning {gauge['warning_cm']}, alarm {gauge['alarm_cm']})."
         )
 
@@ -433,28 +530,38 @@ def run() -> tuple[str, dict[str, bool]]:
     ms_r = [x for name in pooled for x in pooled[name].route_ms]
     ctx_n = {
         rid: (
-            ctxs[rid].pack.graph.n_edges,
+            int(ctxs[rid].scored_e.sum()),
             int(ctxs[rid].truth_e.sum()),
             int(labels(ctxs[rid].pack).mask.sum()),
             int(labels(ctxs[rid].pack).truth[labels(ctxs[rid].pack).mask].sum()),
         )
         for rid in ctxs
     }
+    mask_note = "EMS_AOI (permanent water excluded)" if aoi_mask else "unmasked (legacy Run 1)"
+    misses = _honest_misses(ctxs, fold_models, fold_primary_scores)
+    latency_line = (
+        f"- Python reference latency (this machine): field median {np.median(ms_f):.0f} ms "
+        f"(numpy, full grid), route median {np.median(ms_r):.1f} ms, p95 {np.percentile(ms_r, 95):.1f} ms. "
+        "Browser SDK latency is measured separately (see SDK telemetry)."
+        if include_latency
+        else "- Python reference & browser SDK latency are measured separately (see [Latency and size](#latency-and-size))."
+    )
     out = [
         (
-            f"Method {METHOD_VERSION}. Pooled out-of-sample over both folds. n: edges {sum(v[0] for v in ctx_n.values())} "
-            f"({sum(v[1] for v in ctx_n.values())} flooded), scored cells {sum(v[2] for v in ctx_n.values())} "
-            f"({sum(v[3] for v in ctx_n.values())} flooded), route pairs {c.pairs}. Primary regime **{PRIMARY}** in bold."
+            f"Method {METHOD_VERSION}; edge/OD mask: **{mask_note}**. Pooled out-of-sample over both folds. "
+            f"n: scored edges {sum(v[0] for v in ctx_n.values())} ({sum(v[1] for v in ctx_n.values())} flooded), "
+            f"scored cells {sum(v[2] for v in ctx_n.values())} ({sum(v[3] for v in ctx_n.values())} flooded), "
+            f"route pairs {c.pairs}. Primary regime **{PRIMARY}** in bold."
         ),
         "",
         *table,
         "",
         *lines,
-        (
-            f"- Python reference latency (this machine): field median {np.median(ms_f):.0f} ms "
-            f"(numpy, full grid), route median {np.median(ms_r):.1f} ms, p95 {np.percentile(ms_r, 95):.1f} ms. "
-            "Browser SDK latency is measured separately (see SDK telemetry)."
-        ),
+        latency_line,
+        "",
+        "Honest misses (primary regime):",
+        "",
+        *misses,
         "",
         "Gates (primary regime, pooled):",
         "",
@@ -474,10 +581,21 @@ def write_docs(report: str) -> None:
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("--write-docs", action="store_true", help="replace the table in docs/data.md")
+    ap.add_argument(
+        "--mask",
+        choices=("aoi", "none"),
+        default="aoi",
+        help="edge & OD mask: 'aoi' restricts to EMS_AOI excluding permanent water (default); 'none' reproduces legacy unmasked Run 1",
+    )
+    ap.add_argument(
+        "--write-docs",
+        action="store_true",
+        help="replace the marked AOI-masked block in docs/data.md (deterministic, omits machine wall-clock latency)",
+    )
     args = ap.parse_args(argv)
     t0 = time.time()
-    report, gates = run()
+    aoi_mask = args.mask == "aoi"
+    report, gates = run(aoi_mask=aoi_mask, include_latency=not args.write_docs)
     print(report)
     print(f"\n(backtest ran in {time.time() - t0:.0f} s)", file=sys.stderr)
     if args.write_docs and gates:

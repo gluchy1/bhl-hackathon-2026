@@ -30,7 +30,11 @@ run = [
 ]
 
 [tasks.backtest]
-description = "Offline, deterministic pre-registered backtest (baselines vs engine + ablations) → docs/data.md"
+description = "Offline, deterministic pre-registered backtest (read-only; prints report to stdout)"
+run = "uv run --locked python -m engine.backtest"
+
+[tasks."backtest:docs"]
+description = "Run offline pre-registered backtest and update the AOI-masked block in docs/data.md"
 run = "uv run --locked python -m engine.backtest --write-docs"
 
 [tasks.golden]
