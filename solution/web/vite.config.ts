@@ -22,6 +22,8 @@ export default defineConfig({
   resolve: { alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) } },
   // RegionPacks are served as static files: /packs/index.json and /packs/<id>.json.
   publicDir: "../demo-data",
+  // Static hosting under a subpath (GitHub Pages: /<repo>/) sets VITE_BASE at build time.
+  base: process.env.VITE_BASE ?? "/",
   server: {
     port: Number(process.env.WEB_PORT ?? 5173),
     strictPort: true,
