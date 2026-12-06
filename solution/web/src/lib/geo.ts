@@ -74,6 +74,30 @@ export function zoomAt(
   return { scale, x0: wx - sx / scale, y0: wy - sy / scale };
 }
 
+export interface ScreenPoint {
+  x: number;
+  y: number;
+}
+
+/**
+ * Two-finger pinch: zoom by the change in finger distance around the old midpoint,
+ * then pan so the world point under the old midpoint sits under the new one.
+ */
+export function pinchView(
+  v: View,
+  prev: readonly [ScreenPoint, ScreenPoint],
+  next: readonly [ScreenPoint, ScreenPoint],
+): View {
+  const d0 = Math.hypot(prev[1].x - prev[0].x, prev[1].y - prev[0].y);
+  const d1 = Math.hypot(next[1].x - next[0].x, next[1].y - next[0].y);
+  const m0x = (prev[0].x + prev[1].x) / 2;
+  const m0y = (prev[0].y + prev[1].y) / 2;
+  const m1x = (next[0].x + next[1].x) / 2;
+  const m1y = (next[0].y + next[1].y) / 2;
+  const z = zoomAt(v, d0 > 0 && d1 > 0 ? d1 / d0 : 1, m0x, m0y);
+  return { ...z, x0: z.x0 - (m1x - m0x) / z.scale, y0: z.y0 - (m1y - m0y) / z.scale };
+}
+
 /** A "nice" scale-bar length (m) close to `target` metres. */
 export function niceLength(target: number): number {
   const p = 10 ** Math.floor(Math.log10(Math.max(target, 1e-9)));
