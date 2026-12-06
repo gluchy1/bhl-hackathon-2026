@@ -187,6 +187,14 @@ section.closing img { display: block; width: 560px; height: auto; }
 /* 6 video */
 .video-slide video { display: block; margin: 0 auto; width: 960px; height: 540px; border-radius: 16px; border: 1px solid var(--line); background: #f2f2ec; cursor: pointer; }
 
+/* team photo */
+.teamphoto { display: grid; grid-template-columns: 660px 1fr; gap: 40px; flex: 1; min-height: 0; }
+.teamphoto img { width: 660px; height: 100%; object-fit: cover; object-position: 50% 40%; border-radius: 16px; display: block; }
+.teamphoto aside { display: flex; flex-direction: column; justify-content: center; gap: 16px; }
+.teamphoto .card { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 16px 22px; }
+.teamphoto .card h3 { font-size: 26px; margin-bottom: 4px; }
+.teamphoto .card p { font-size: 18px; color: var(--muted); }
+
 @media print {
   @page { size: 1280px 720px; margin: 0; }
   html, body { background: var(--page); }
@@ -204,7 +212,7 @@ section.closing img { display: block; width: 560px; height: auto; }
   <div class="tag">Offline Flood Engine SDK</div>
   <h2>Którędy jechać, gdy woda rośnie?</h2>
   <p class="lead">Waterly wyznacza objazd dla konkretnego pojazdu bez internetu, uwzględniając prognozę zalania na godzinę dojazdu.</p>
-  <div class="foot"><span>Waterly · Offline Flood Engine SDK</span><span>1 / 13</span></div>
+  <div class="foot"><span>Waterly · Offline Flood Engine SDK</span><span>1 / 14</span></div>
 </section>
 
 <!-- 2. HOOK -->
@@ -228,7 +236,7 @@ section.closing img { display: block; width: 560px; height: auto; }
       <p class="small muted" style="margin-top:10px">testowych tras wewnątrz obszaru EMS odcięłaby statyczna mapa zagrożenia ISOK, choć w rzeczywistości były przejezdne.</p>
     </div>
   </div>
-  <div class="foot"><span>Waterly · Offline Flood Engine SDK</span><span>2 / 13</span></div>
+  <div class="foot"><span>Waterly · Offline Flood Engine SDK</span><span>2 / 14</span></div>
 </section>
 
 <!-- 3. DECYZJA DYSPOZYTORA I KUPUJĄCY -->
@@ -251,7 +259,7 @@ section.closing img { display: block; width: 560px; height: auto; }
       <div class="depth"><div class="gauge" aria-hidden="true"><i style="height:100%"></i></div><div><div style="font-size:34px;font-weight:500">45 cm</div><p class="small muted">ciężarówka / wóz</p></div></div>
     </div>
   </div>
-  <div class="foot"><span>Waterly · Offline Flood Engine SDK</span><span>3 / 13</span></div>
+  <div class="foot"><span>Waterly · Offline Flood Engine SDK</span><span>3 / 14</span></div>
 </section>
 
 <!-- 4. ROZWIĄZANIE -->
@@ -275,7 +283,7 @@ section.closing img { display: block; width: 560px; height: auto; }
     <div><div class="v">20 / 20</div><p>wektorów golden z&nbsp;identycznym wynikiem w&nbsp;Pythonie i&nbsp;TypeScript (9 syntetycznych + 11 z&nbsp;realnych paczek)</p></div>
   </div>
   <p class="small note">Po pierwszej wizycie aplikacja nie wysyła żadnych zapytań w&nbsp;tle. Świeży odczyt IMGW pobiera tylko na żądanie, gdy jest sieć; bez niego pokazuje <span class="st-caution">UNCERTAIN</span>.</p>
-  <div class="foot"><span>Waterly · Offline Flood Engine SDK</span><span>4 / 13</span></div>
+  <div class="foot"><span>Waterly · Offline Flood Engine SDK</span><span>4 / 14</span></div>
 </section>
 
 <!-- 5. DEMO -->
@@ -301,14 +309,14 @@ section.closing img { display: block; width: 560px; height: auto; }
       <p class="small" style="margin-top:20px;padding-top:14px;border-top:2px solid var(--ink)">Wypróbuj na telefonie, także w&nbsp;trybie samolotowym:<br><a href="https://gluchy1.github.io/bhl-hackathon-2026/"><b>gluchy1.github.io/<wbr>bhl-hackathon-2026</b></a></p>
     </div>
   </div>
-  <div class="foot"><span>Waterly · Offline Flood Engine SDK</span><span>5 / 13</span></div>
+  <div class="foot"><span>Waterly · Offline Flood Engine SDK</span><span>5 / 14</span></div>
 </section>
 
 <!-- 6. DEMO WIDEO -->
 <section class="slide video-slide" id="s6v">
   <div class="kicker"><b>06</b>&ensp;Demo wideo · 25 s · telefon w&nbsp;trybie samolotowym</div>
   <video src="demo-waterly.mp4" poster="demo-waterly-poster.png" width="960" height="540" preload="none" playsinline muted onclick="this.paused ? this.play() : this.pause()" aria-label="Demo Waterly: rzeka wzbiera, trasa omija wodę, prognoza na 6 godzin, bez internetu"></video>
-  <div class="foot"><span>Waterly · Offline Flood Engine SDK · film: demo-waterly.mp4</span><span>6 / 13</span></div>
+  <div class="foot"><span>Waterly · Offline Flood Engine SDK · film: demo-waterly.mp4</span><span>6 / 14</span></div>
 </section>
 
 <!-- 6. OFFLINE I ODMOWA -->
@@ -332,7 +340,7 @@ section.closing img { display: block; width: 560px; height: auto; }
       <li>Stary lub brak odczytu: <span class="st-caution">UNCERTAIN</span>, nie fałszywa pewność.</li>
     </ul>
   </div>
-  <div class="foot"><span>Waterly · Offline Flood Engine SDK</span><span>7 / 13</span></div>
+  <div class="foot"><span>Waterly · Offline Flood Engine SDK</span><span>7 / 14</span></div>
 </section>
 
 <!-- 7. DOWÓD -->
@@ -362,7 +370,7 @@ section.closing img { display: block; width: 560px; height: auto; }
     </tbody>
   </table>
   <p class="small"><b>Uczciwe ograniczenia:</b> mapa komórkowa jest słabsza od ISOK (CSI 0,021 wobec 0,241), zamykamy 14,6% ocenianej sieci, a&nbsp;jedyny przeoczony odcinek to lokalne podtopienie poza strefami ISOK w&nbsp;Krapkowicach.</p>
-  <div class="foot"><span>Źródło: nasz backtest na danych Copernicus EMSR756 (2024), walidacja krzyżowa Nysa ↔ Krapkowice (Run 1b); metodyka i&nbsp;surowe wyniki w&nbsp;repozytorium</span><span>8 / 13</span></div>
+  <div class="foot"><span>Źródło: nasz backtest na danych Copernicus EMSR756 (2024), walidacja krzyżowa Nysa ↔ Krapkowice (Run 1b); metodyka i&nbsp;surowe wyniki w&nbsp;repozytorium</span><span>8 / 14</span></div>
 </section>
 
 <!-- 8. KONKURENCJA -->
@@ -405,7 +413,7 @@ section.closing img { display: block; width: 560px; height: auto; }
       </tr>
     </tbody>
   </table>
-  <div class="foot"><span>Źródła: publiczne materiały Copernicus GFM, ICEYE, Floodbase, FloodMapp, Previsico, Sygic, HERE</span><span>9 / 13</span></div>
+  <div class="foot"><span>Źródła: publiczne materiały Copernicus GFM, ICEYE, Floodbase, FloodMapp, Previsico, Sygic, HERE</span><span>9 / 14</span></div>
 </section>
 
 <!-- 9. MODEL BIZNESOWY, GTM I PILOTAŻ -->
@@ -421,7 +429,7 @@ section.closing img { display: block; width: 560px; height: auto; }
     <p class="small">Z&nbsp;dostawcą oprogramowania flotowego i&nbsp;ekipą serwisową sprawdzimy, kiedy prognoza zmienia decyzję o&nbsp;wyjeździe. Mierzymy zawrócenia, opóźnienia dojazdu i&nbsp;odsetek zleceń zrealizowanych podczas utrudnień.</p>
   </div>
   <p class="small muted">W&nbsp;zwykły dzień: planowanie tras w&nbsp;strefach zalewowych. W&nbsp;kryzysie: działanie bez chmury i&nbsp;GSM.</p>
-  <div class="foot"><span>Źródła: publiczne materiały Inelo, NaviExpert, Sygic, Abakus, Globema oraz Programu OLiOC</span><span>10 / 13</span></div>
+  <div class="foot"><span>Źródła: publiczne materiały Inelo, NaviExpert, Sygic, Abakus, Globema oraz Programu OLiOC</span><span>10 / 14</span></div>
 </section>
 
 <!-- 10. ROADMAPA -->
@@ -435,21 +443,30 @@ section.closing img { display: block; width: 560px; height: auto; }
     <div class="step"><div class="n">WDROŻENIE</div><p>Natywne SDK mobilne (WASM / Kotlin / Swift) współdzielące te same wektory golden</p></div>
   </div>
   <p class="muted small">Trzy pierwsze kroki celują w&nbsp;ograniczenia, które pokazał backtest; czwarty skraca drogę do wdrożenia u&nbsp;platform nawigacyjnych.</p>
-  <div class="foot"><span>Waterly · Offline Flood Engine SDK</span><span>11 / 13</span></div>
+  <div class="foot"><span>Waterly · Offline Flood Engine SDK</span><span>11 / 14</span></div>
 </section>
 
-<!-- 11. ZESPÓŁ -->
-<section class="slide" id="s11">
+<!-- ZESPÓŁ (zdjęcie) -->
+<section class="slide" id="s11p">
   <div class="kicker"><b>12</b>&ensp;Zespół</div>
-  <h1>Startup Tesla</h1>
-  <div class="team">
-    <div>Michał Słonowski</div>
-    <div>Jakub Polak</div>
-    <div>Mateusz Drabik</div>
+  <div class="teamphoto">
+    <img src="team.jpg" width="660" height="495" alt="Zespół Startup Tesla na hackathonie, w tle Wisła">
+    <aside>
+      <h2>Startup Tesla</h2>
+      <div class="card"><h3>Michał Słonowski</h3><p>Architektura · silnik i walidacja</p></div>
+      <div class="card"><h3>Jakub Polak</h3><p>Dane GIS · pipeline i backtest</p></div>
+      <div class="card"><h3>Mateusz Drabik</h3><p>SDK TypeScript · offline PWA</p></div>
+    </aside>
   </div>
+  <div class="foot"><span>Waterly · Offline Flood Engine SDK</span><span>12 / 14</span></div>
+</section>
+
+<!-- PODSUMOWANIE -->
+<section class="slide" id="s11">
+  <div class="kicker"><b>13</b>&ensp;Podsumowanie</div>
+  <h2>Co powstało w&nbsp;24&nbsp;h</h2>
   <div>
-    <p style="font-weight:500;margin-bottom:8px">Co powstało w&nbsp;24 h</p>
-    <p class="small muted">Pipeline danych dla 3 realnych regionów, referencyjny silnik w&nbsp;Pythonie, backtest walidacji krzyżowej, SDK w&nbsp;TypeScript weryfikowane wektorami golden, offline PWA z&nbsp;Service Workerem i&nbsp;automatyczny workflow wydań.</p>
+    <p>Pipeline danych dla 3 realnych regionów, referencyjny silnik w&nbsp;Pythonie, backtest walidacji krzyżowej, SDK w&nbsp;TypeScript weryfikowane wektorami golden, offline PWA z&nbsp;Service Workerem i&nbsp;automatyczny workflow wydań.</p>
   </div>
   <div class="endrow">
     <div class="links">
@@ -459,13 +476,13 @@ section.closing img { display: block; width: 560px; height: auto; }
     <div class="qrbox"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 37 37" role="img" aria-label="Kod QR do demo offline" shape-rendering="crispEdges"><path fill="#fff" d="M0 0h37v37h-37z"/><path class="qrline" stroke="#000" d="M2 2.5h7m1 0h1m1 0h1m1 0h4m1 0h4m1 0h2m2 0h7m-33 1h1m5 0h1m4 0h1m2 0h1m2 0h1m2 0h2m2 0h1m1 0h1m5 0h1m-33 1h1m1 0h3m1 0h1m2 0h2m2 0h1m2 0h1m3 0h2m2 0h1m1 0h1m1 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m3 0h2m1 0h3m2 0h1m3 0h3m1 0h1m1 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m1 0h2m1 0h1m1 0h2m1 0h1m1 0h2m3 0h1m2 0h1m1 0h3m1 0h1m-33 1h1m5 0h1m1 0h1m2 0h3m1 0h1m1 0h2m2 0h1m2 0h1m1 0h1m5 0h1m-33 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-24 1h1m2 0h1m3 0h1m1 0h5m-22 1h7m2 0h1m2 0h3m1 0h2m1 0h1m3 0h1m2 0h2m3 0h1m-32 1h4m2 0h3m1 0h2m1 0h1m1 0h1m1 0h3m1 0h2m2 0h2m1 0h2m1 0h1m-33 1h2m2 0h4m1 0h2m3 0h1m3 0h1m3 0h1m3 0h1m1 0h1m1 0h1m-29 1h2m3 0h2m2 0h4m1 0h1m1 0h1m2 0h4m3 0h5m-33 1h1m1 0h2m1 0h5m1 0h1m1 0h2m3 0h3m1 0h1m2 0h1m1 0h3m1 0h2m-32 1h1m3 0h1m1 0h2m8 0h3m1 0h1m1 0h1m2 0h1m2 0h1m1 0h2m-33 1h1m1 0h7m2 0h2m2 0h2m1 0h1m2 0h1m3 0h2m2 0h1m1 0h1m-30 1h4m3 0h3m1 0h1m1 0h1m3 0h1m1 0h2m1 0h3m1 0h3m-30 1h2m2 0h2m3 0h1m1 0h1m2 0h1m1 0h1m6 0h2m1 0h2m3 0h1m-31 1h1m4 0h3m2 0h1m1 0h3m2 0h2m2 0h1m2 0h2m1 0h2m1 0h1m-33 1h2m3 0h2m1 0h2m6 0h1m1 0h1m3 0h1m4 0h2m1 0h2m-32 1h2m1 0h2m2 0h1m2 0h1m1 0h1m1 0h2m1 0h1m2 0h2m3 0h1m1 0h5m-32 1h4m1 0h4m1 0h1m1 0h1m2 0h2m1 0h1m1 0h1m3 0h2m1 0h3m2 0h1m-33 1h5m2 0h3m1 0h2m1 0h1m2 0h3m3 0h1m2 0h2m2 0h1m1 0h1m-33 1h1m5 0h2m1 0h2m1 0h1m1 0h2m1 0h2m3 0h1m2 0h1m1 0h1m3 0h1m-32 1h1m3 0h1m2 0h1m1 0h2m1 0h1m2 0h1m5 0h1m1 0h4m1 0h4m-32 1h1m1 0h1m3 0h1m1 0h3m3 0h1m2 0h1m2 0h1m1 0h7m2 0h2m-25 1h2m6 0h1m2 0h2m2 0h2m3 0h1m1 0h1m1 0h1m-33 1h7m1 0h4m4 0h2m2 0h5m1 0h1m1 0h1m1 0h2m-32 1h1m5 0h1m1 0h4m2 0h2m1 0h2m2 0h4m3 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m1 0h1m1 0h2m1 0h2m3 0h3m3 0h6m1 0h2m-33 1h1m1 0h3m1 0h1m1 0h1m1 0h1m2 0h3m2 0h2m1 0h2m1 0h2m2 0h1m3 0h1m-33 1h1m1 0h3m1 0h1m1 0h1m2 0h1m2 0h3m1 0h1m3 0h2m2 0h2m2 0h1m-31 1h1m5 0h1m1 0h1m1 0h10m1 0h2m5 0h3m-31 1h7m7 0h3m1 0h1m3 0h6m3 0h1"/></svg><div class="qrlbl">Zeskanuj, potem włącz tryb samolotowy</div></div>
   </div>
   <p style="font-size:28px;font-weight:500">Dziękujemy. Pytania?</p>
-  <div class="foot"><span>Dane: Copernicus DEM GLO-30 · ISOK (Wody Polskie) · IMGW-PIB · © OpenStreetMap contributors · Copernicus EMS EMSR756 · Copernicus GFM</span><span>12 / 13</span></div>
+  <div class="foot"><span>Dane: Copernicus DEM GLO-30 · ISOK (Wody Polskie) · IMGW-PIB · © OpenStreetMap contributors · Copernicus EMS EMSR756 · Copernicus GFM</span><span>13 / 14</span></div>
 </section>
 
 <!-- 12. ZAMKNIĘCIE -->
 <section class="slide closing" id="s12" aria-label="Waterly">
   <img src="waterly-logo.png" width="1036" height="329" alt="Waterly">
-  <div class="foot"><span>Waterly · Offline Flood Engine SDK</span><span>13 / 13</span></div>
+  <div class="foot"><span>Waterly · Offline Flood Engine SDK</span><span>14 / 14</span></div>
 </section>
 
 </body>
