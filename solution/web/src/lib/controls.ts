@@ -67,17 +67,19 @@ export function toFloodInput(c: Controls, hasGfm: boolean): FloodInput {
   return {
     stage_cm: c.noReading ? null : c.stageCm + c.deltaCm,
     rate_cm_h: c.rateCmH,
-    data_age_h: c.dataAgeH,
-    horizon_h: c.horizonH,
+    data_age_h: Math.max(0, c.dataAgeH),
+    horizon_h: Math.max(0, c.horizonH),
     levee_breach: c.leveeBreach,
-    upstream_delta_cm: c.upstreamDeltaCm,
-    upstream_lag_h: c.upstreamLagH,
+    upstream_delta_cm: c.noReading ? 0 : Math.max(0, c.upstreamDeltaCm),
+    upstream_lag_h: Math.max(0, c.upstreamLagH),
     use_gfm: hasGfm && c.useGfm,
   };
 }
 
 export function dCritM(c: Controls): number {
-  return c.profile === "custom" ? Math.max(0, c.customCm) / 100 : PROFILES[c.profile];
+  return c.profile === "custom"
+    ? Math.max(5, Math.min(100, Number.isFinite(c.customCm) ? c.customCm : 15)) / 100
+    : PROFILES[c.profile];
 }
 
 export function profileLabel(c: Controls): string {
