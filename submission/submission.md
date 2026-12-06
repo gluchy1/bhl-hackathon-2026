@@ -25,7 +25,7 @@ Confirm submission rules in [event.md](../prep/event.md#logistics) before submit
   - 62/120 needless cut-offs vs 75/120 for static ISOK.
   - With only 05:01 data, flags 39/40 (98 %) flooded road edges inside `EMS_AOI` (gauge-only rule 0/40).
   - Fails the map-accuracy and precision gates (cell CSI 0.021 vs 0.241 for ISOK) and over-closes 14.6 % of the scored network.
-  - RegionPacks are 0.81–2.32 MB. In the browser, offline, the flood field plus both A\* runs take at most about 10 ms (budget 20 ms). The TS SDK matches the Python reference on all golden vectors.
+  - RegionPacks are 0.80–2.32 MB. In the browser, offline, the flood field plus both A\* runs take at most about 10 ms (budget 20 ms). The TS SDK matches the Python reference on all golden vectors.
 - **Next steps:** hourly gauge feeds, more calibration events, a lidar DTM in towns, a native mobile SDK.
 
 ## Challenge fit

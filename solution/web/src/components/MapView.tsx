@@ -24,10 +24,12 @@ import {
   fitView,
   niceLength,
   packExtent,
+  pinchView,
   projectLines,
   toLonLat,
   toWorld,
   zoomAt,
+  type ScreenPoint,
   type View,
   type WorldLines,
 } from "@/lib/geo";
@@ -628,7 +630,9 @@ export function MapView({
     [],
   );
 
-  const drag = useRef<{ x: number; y: number; moved: number; id: number } | null>(null);
+  // Active pointers (mouse or fingers) in client px; two fingers pinch-zoom, one pans or picks.
+  const pointers = useRef(new Map<number, ScreenPoint>());
+  const gesture = useRef({ moved: 0, multi: false });
 
   const hover = (sx: number, sy: number) => {
     const v = viewRef.current;
@@ -665,29 +669,51 @@ export function MapView({
         onPointerDown={(e) => {
           if (e.button !== 0) return;
           e.currentTarget.setPointerCapture(e.pointerId);
-          drag.current = { x: e.clientX, y: e.clientY, moved: 0, id: e.pointerId };
+          const pts = pointers.current;
+          if (pts.size === 0) gesture.current = { moved: 0, multi: false };
+          pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+          if (pts.size > 1) gesture.current.multi = true;
         }}
         onPointerMove={(e) => {
           const r = e.currentTarget.getBoundingClientRect();
           hover(e.clientX - r.left, e.clientY - r.top);
-          const d = drag.current;
+          const pts = pointers.current;
+          const last = pts.get(e.pointerId);
           const v = viewRef.current;
-          if (!d || !v || d.id !== e.pointerId) return;
-          const dx = e.clientX - d.x;
-          const dy = e.clientY - d.y;
-          d.moved += Math.abs(dx) + Math.abs(dy);
-          d.x = e.clientX;
-          d.y = e.clientY;
-          viewRef.current = { ...v, x0: v.x0 - dx / v.scale, y0: v.y0 - dy / v.scale };
+          if (!last || !v) return;
+          const next = { x: e.clientX, y: e.clientY };
+          gesture.current.moved += Math.abs(next.x - last.x) + Math.abs(next.y - last.y);
+          const [a, b] = [...pts.keys()];
+          if (a !== undefined && b !== undefined) {
+            // Pinch: only the first two fingers steer; extra fingers are tracked but ignored.
+            const pa = pts.get(a);
+            const pb = pts.get(b);
+            pts.set(e.pointerId, next);
+            const na = pts.get(a);
+            const nb = pts.get(b);
+            if (e.pointerId !== a && e.pointerId !== b) return;
+            if (!pa || !pb || !na || !nb) return;
+            const local = (p: ScreenPoint) => ({ x: p.x - r.left, y: p.y - r.top });
+            viewRef.current = pinchView(v, [local(pa), local(pb)], [local(na), local(nb)]);
+          } else {
+            pts.set(e.pointerId, next);
+            viewRef.current = {
+              ...v,
+              x0: v.x0 - (next.x - last.x) / v.scale,
+              y0: v.y0 - (next.y - last.y) / v.scale,
+            };
+          }
           requestDraw();
         }}
         onPointerUp={(e) => {
-          const d = drag.current;
-          if (!d || d.id !== e.pointerId) return;
-          drag.current = null;
+          const pts = pointers.current;
+          if (!pts.delete(e.pointerId)) return;
+          // A tap picks only if it was a single, still finger or click from start to end.
+          const g = gesture.current;
+          if (pts.size > 0 || g.multi) return;
           const v = viewRef.current;
           const mode = props.current.pickMode;
-          if (!v || d.moved > 5 || !mode) return;
+          if (!v || g.moved > 5 || !mode) return;
           const r = e.currentTarget.getBoundingClientRect();
           const at = toLonLat(
             props.current.pack,
@@ -700,7 +726,7 @@ export function MapView({
           if (hoverRef.current) hoverRef.current.textContent = "";
         }}
         onPointerCancel={(e) => {
-          if (drag.current?.id === e.pointerId) drag.current = null;
+          if (pointers.current.delete(e.pointerId)) gesture.current.multi = true;
         }}
       />
       <div className="pointer-events-none absolute inset-0">{children}</div>
