@@ -1,0 +1,8 @@
+# start_s	end_s	text   (seconds relative to --start; edit after watching the take)
+0.0	6.0	Tryb samolotowy · 0 B sieci
+6.0	12.0	Aplikacja + paczka regionu < 5 MB w telefonie
+12.0	24.0	Szara: zwykłe A* wjeżdża w wodę · Czarna: Flood-Aware A*
+24.0	36.0	+ΔH i horyzont T+6h · przeliczenie offline
+36.0	46.0	Profil: osobowy 15 cm → ciężarowy 45 cm
+46.0	54.0	NO_SAFE_ROUTE — jawna odmowa zamiast zgadywania
+54.0	66.0	Satelita EMSR756 (2024) · ten sam silnik: Warszawa Powiśle
