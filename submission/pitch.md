@@ -3,7 +3,7 @@
 - **Deck link:** TBD (PDF or .pptx, not HTML; email to `katarzyna.kowalska@best.pw.edu.pl` by `Sun 2026-12-06, 12:00`, target 11:45, with the demo video also attached or linked; see [event.md](../prep/event.md#logistics))
 - **Time limit:** **5 min presentation + 3 min Q&A** in Polish (preeliminations `Sun 12:00–13:00` judge only the deck + repo, with no table visits; finals `13:30`, see [event.md](../prep/event.md#judging))
 
-Flagship narrative: **B2B2B Offline Flood Engine SDK + 3-zone A\*** ([decision](../prep/brief.md#decisions)). Every number traces to [approved claims](../prep/brief.md#approved-claims) or [data.md](../solution/docs/data.md).
+Flagship narrative: **Waterly: B2B2B Offline Flood Engine SDK + 3-zone A\*** ([decision](../prep/brief.md#decisions)). Every number traces to [approved claims](../prep/brief.md#approved-claims) or [data.md](../solution/docs/data.md).
 
 ## 5-Minute Script & Slide Plan
 
@@ -37,7 +37,7 @@ Flagship narrative: **B2B2B Offline Flood Engine SDK + 3-zone A\*** ([decision](
 
 ### 6. Pozycjonowanie, model biznesowy & GTM (`3:50–4:30`, VC + Practicality)
 
-- **Visual:** (slajd 7) tabela luki rynkowej: satelity SAR (Copernicus GFM ≤ 8 h, ICEYE, Floodbase — obserwacja po fakcie online) vs predykcja w chmurze (FloodMapp + Waze, Previsico, Google Flood Hub — ginie z GSM) vs nawigacje offline (Sygic, HERE — bez hydrologii, nasz partner B2) vs nasz SDK; (slajd 8) dwutorowy GTM B2B2B (źródło: [09-competitors-gtm-b2b2b.md](../prep/research/09-competitors-gtm-b2b2b.md)).
+- **Visual:** (slajd 8) tabela luki rynkowej: satelity SAR (Copernicus GFM ≤ 8 h, ICEYE, Floodbase — obserwacja po fakcie online) vs predykcja w chmurze (FloodMapp + Waze, Previsico, Google Flood Hub — ginie z GSM) vs nawigacje offline (Sygic, HERE — bez hydrologii, nasz partner B2) vs nasz SDK; (slajd 9) dwutorowy GTM B2B2B (źródło: [09-competitors-gtm-b2b2b.md](../prep/research/09-competitors-gtm-b2b2b.md)).
 - **Script:** „Satelity SAR jak Copernicus czy ICEYE świetnie pokazują, co już zalało — ale z opóźnieniem godzin i online. FloodMapp z Waze też wymaga chmury i zasięgu. Z kolei nawigacje offline jak Sygic czy HERE nie mają modelu powodzi — dla nich jesteśmy gotowym modułem SDK, nie konkurentem. Sprzedajemy licencję per pojazd lub per region w dwóch fazach: najpierw komercyjni partnerzy B2 w Polsce i CEE (Inelo/FireTMS, NaviExpert, Sygic) oraz operatorzy sieci energetycznych pod wymogi CER i NIS2, a równolegle wdrożenia w systemach służb (Abakus SWD-ST/e-Remiza, Globema SWD PRM, plugin ATAK) w ramach budżetów Programu OLiOC (33,9 mld zł na 2025–2026).”
 
 ### 7. Roadmapa (`4:30–4:48`)
