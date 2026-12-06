@@ -89,6 +89,18 @@ def test_connectivity_keeps_levee_protected_cells_dry(syn):
     assert breach.depth50[behind] > 0.0  # breach removes the barrier inside the ISOK breach zone
 
 
+def test_warsaw_low_stage_floods_nothing_outside_isok():
+    """Run 1c regression: canals behind the Vistula levees were seeds and flooded lower Mokotow at 212 cm."""
+    pack = load_pack("warszawa-powisle")
+    terrain = Terrain(pack)
+    model = Model.from_json(pack.meta["model"])
+    field = predict_field(terrain, model, FloodInput(stage_cm=212.0, rate_cm_h=5.0, data_age_h=0.5))
+    land = pack.arrays["water"] == 0
+    wet = (field.depth50 > 0) & land
+    assert int((wet & (terrain.isok == 0)).sum()) == 0
+    assert wet.sum() / land.sum() < 0.05
+
+
 def test_no_safe_route_and_naive_comparison(syn):
     pack, model = syn
     terrain = Terrain(pack)
