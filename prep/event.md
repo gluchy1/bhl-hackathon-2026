@@ -1,6 +1,6 @@
 # Event Rules & Facts
 
-Last verified: 2026-12-05 (from [besthackingleague.pl](https://besthackingleague.pl/), [Regulamin 12. BEST Hacking League.pdf](https://besthackingleague.pl/files/Regulamin%2012.%20BEST%20Hacking%20League.pdf) effective 2026-11-09, organizer email `besthackingleague@best.warszawa.pl` on 2026-12-03, and official task PDF `ZADANIE Software — Cyfrowa Tarcza`).
+Last verified: 2026-12-06 (from [besthackingleague.pl](https://besthackingleague.pl/), [Regulamin 12. BEST Hacking League.pdf](https://besthackingleague.pl/files/Regulamin%2012.%20BEST%20Hacking%20League.pdf) effective 2026-11-09, organizer email `besthackingleague@best.warszawa.pl` on 2026-12-03, official task PDF `ZADANIE Software — Cyfrowa Tarcza`, and the organizer FAQ *Klaryfikacje – kategoria Software i AI* on 2026-12-06, which overrides older sources where they differ).
 
 ## Logistics
 
@@ -9,14 +9,18 @@ Last verified: 2026-12-05 (from [besthackingleague.pl](https://besthackingleague
 - **Official channels:** Website (`https://besthackingleague.pl/`), Discord (`https://discord.com/invite/D7KqZmH9pn`), official emails (`besthackingleague@best.warszawa.pl`, `besthackingleague@best.pw.edu.pl`).
 - **On-site check-in & food:** Registration opens **Sat 08:30** (do not be late); valid student / PhD / 42 Warsaw ID (traditional or mObywatel) + photo ID required; Saturday lunch & Sunday breakfast (`Sun 09:00`) provided (bring own snacks); bring laptop, charger, and power strip (`przedłużacz`).
 - **Repository submission (Task PDF & §3 ust. 5–6):** Send GitHub repo link to **`katarzyna.kowalska@best.pw.edu.pl`** by **Sat 14:00** with subject **`[BHL][SW][Startup Tesla]`**. Project docs in the repo must describe used solutions & technologies. Push all final code and docs before **Sun 12:00** (post-deadline commits ignored).
-- **Presentation submission (Task PDF):** Send multimedia presentation to **`katarzyna.kowalska@best.pw.edu.pl`** by **Sun 11:45** (15 min before coding ends).
+- **Presentation submission (organizer FAQ 2026-12-06; replaces the Task PDF's `Sun 11:45`):**
+  - **Deadline:** email the multimedia presentation to **`katarzyna.kowalska@best.pw.edu.pl`** by **Sun 12:00**.
+  - **Subject:** **`[BHL][SW][Startup Tesla]`** (format `[BHL][SW][team name]`; the AI track uses `[BHL][AI][…]`).
+  - **Format:** **PDF or .pptx** recommended. HTML is at our own risk: organizers do not recommend it and take no responsibility if it fails to display.
+  - **Videos:** may be embedded (e.g. a demo), but must **also** go in the same email as a separate attachment or link, so organizers can play them outside the deck if something breaks.
 - **Backup network:** Keep at least one phone hotspot ready in case venue Wi-Fi drops.
 
 ## Judging
 
-Two-stage evaluation (Task PDF & §5):
+Two-stage evaluation (Task PDF, §5 & organizer FAQ 2026-12-06):
 
-- **Preeliminations (`Sun 12:00–13:00`):** Jury selects up to **10 finalists** based on presentation + code. Finalists announced at **13:15**.
+- **Preeliminations (`Sun 12:00–13:00`):** Three jurors judge **only the emailed presentation and the repository**. There is no table-by-table jury walk, so the deck and README must stand alone without us. They pick up to **10 finalists per category** (10 Software, 10 AI). Finalists announced at **13:15**.
 - **Finals (`Sun 13:30`):** Presentation in front of audience & Jury — **5 min presentation + 3 min Q&A**, in **Polish** (English only with prior Jury consent). Tie-breaker: Jury Chair's vote (§5).
 
 | Criterion | Weight | What wins points |
@@ -29,7 +33,18 @@ Two-stage evaluation (Task PDF & §5):
 
 ## Schedule
 
-Official timetable from organizer email (2026-12-03) and Software Task PDF:
+### Sunday deliverables
+
+Both official deadlines are **Sun 12:00**; our internal targets and countdown are in [plan.md](plan.md#hackathon-schedule).
+
+| Deadline | Deliverable | How |
+|---|---|---|
+| **Sun 12:00** | Multimedia presentation | Email to `katarzyna.kowalska@best.pw.edu.pl`, subject `[BHL][SW][Startup Tesla]`; deck as PDF or .pptx; demo video attached or linked in the same email ([rules](#logistics)) |
+| **Sun 12:00** | Final code + docs describing the solutions & technologies | Merged to `main` on GitHub; commits after 12:00 are ignored |
+
+### Full timetable
+
+From organizer email (2026-12-03), Software Task PDF and organizer FAQ (2026-12-06):
 
 | When | Event |
 |---|---|
@@ -40,9 +55,8 @@ Official timetable from organizer email (2026-12-03) and Software Task PDF:
 | Sat 2026-12-05, 14:30 | Coffee Break with VC by Kogito Ventures (open Q&A, no pitches) |
 | Sat 2026-12-05, 23:00 | Quiet hours (cisza nocna) |
 | Sun 2026-12-06, 09:00 | Breakfast |
-| Sun 2026-12-06, 11:45 | **Presentation email deadline** (`katarzyna.kowalska@best.pw.edu.pl`) |
-| Sun 2026-12-06, 12:00 | **Coding ends — hard deadline** (final code + docs in repo) |
-| Sun 2026-12-06, 12:00–13:00 | Preeliminations (Jury picks up to 10 finalists from presentation + code) |
+| Sun 2026-12-06, 12:00 | **Coding ends — hard deadline** for the presentation email and final code + docs in repo |
+| Sun 2026-12-06, 12:00–13:00 | Preeliminations (3 jurors pick up to 10 finalists per category from presentation + repo; no table visits) |
 | Sun 2026-12-06, 13:15 | Finalists announced |
 | Sun 2026-12-06, 13:30 | **Final presentations** (5 min presentation + 3 min Q&A) |
 | Sun 2026-12-06, 16:30 | Official closing & winners announced |

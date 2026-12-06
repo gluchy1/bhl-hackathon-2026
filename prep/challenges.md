@@ -11,7 +11,7 @@ Verified 2026-12-05 from official task PDF (`ZADANIE Software — Cyfrowa Tarcza
 
 ## Selected Track — Software
 
-- **Team & deliverables:** 2–4 members; all competition work created between `2026-12-05 12:00` and `2026-12-06 12:00`. Mandatory: GitHub repo email (`Sat 14:00`), project documentation describing solutions & technologies, multimedia presentation email (`Sun 11:45`), and free public hosting deployment where feasible (§4 ust. 3).
+- **Team & deliverables:** 2–4 members; all competition work created between `2026-12-05 12:00` and `2026-12-06 12:00`. Mandatory: GitHub repo email (`Sat 14:00`), project documentation describing solutions & technologies, multimedia presentation email (`Sun 12:00`, PDF or .pptx; see [event.md](event.md#logistics)), and free public hosting deployment where feasible (§4 ust. 3).
 - **Proposed sub-challenges (choose one, combine, or define own resilience problem):**
   1. **Lokalna koordynacja zasobów i pomocy sąsiedzkiej (Offline-First):** Map & coordination of water points, generators, meds, and safe shelters on unstable links.
   2. **Dyspozytornia floty awaryjnej i mikro-logistyka kryzysowa:** Routing technical crews / critical supplies around dynamically failing road nodes (flooded streets, hospital prioritization).

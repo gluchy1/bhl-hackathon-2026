@@ -27,9 +27,13 @@ Claim disjoint files/directories before launching parallel human or agent work.
 | Repo & vertical slice (`Sat 12:00–14:00`) | Repo email sent to `katarzyna.kowalska@best.pw.edu.pl` by **14:00**; `solution/` scaffolded (`solution/AGENTS.md`) with end-to-end path + offline tests passing. |
 | Mentoring checkpoint (`Sat afternoon`) | Working end-to-end flow on real or realistic sample data; business/user case checked with mentors (note Coffee Break with VC at **14:30**). |
 | **Idea lock / research cutoff (`Sat 20:00`)** | **Hard stop on open-ended research, new idea proposals, and `examples/` prototyping** (or earlier once `solution/` is scaffolded). Winning idea locked in [ideas.md](ideas.md), invariants locked in [brief.md](brief.md#invariants), stack locked in [methods.md](methods.md); all agents switch strictly to building `solution/` (targeted technical lookups for `solution/` only). |
-| **Feature freeze (`Sun 09:30–10:00`)** | **Only bugfixes and polish after this point** (deck due **11:45**!). Backup demo video recorded externally. One full 5-min pitch rehearsal done. |
-| Presentation & portal buffer (`Sun 11:30–11:45`) | Multimedia presentation emailed to `katarzyna.kowalska@best.pw.edu.pl` by **11:45**; every field of [submission.md](../submission/submission.md) and [data-ledger.md](../submission/data-ledger.md) verified. |
-| Hard deadline (`Sun 12:00`) | Final code & docs (solutions + technologies) pushed to `main`; ready for preeliminations (`12:00–13:00`) & finals (`13:30`, 5+3 min). |
+| **Feature freeze (`Sun 09:30–10:00`)** | **Only bugfixes and polish after this point.** 60 s airplane-mode backup demo video recorded and hosted externally (link ready for the email). One full 5-min pitch rehearsal done. |
+| Deck final (`Sun 11:00`) | Every `TBD(data.md)` in [pitch.md](../submission/pitch.md) filled; deck exported to **PDF** (+ .pptx copy), **not HTML**; it stands alone, because preeliminations judge only the deck + repo with no table visits. |
+| Repo freeze (`Sun 11:30`) | Last PR merged to `main` with green CI; README and `solution/docs/` describe the solutions & technologies; every field of [submission.md](../submission/submission.md) and [data-ledger.md](../submission/data-ledger.md) verified. After this, only a fix for a broken `main`. |
+| **Send presentation (target `Sun 11:45`, official `12:00`)** | Email to `katarzyna.kowalska@best.pw.edu.pl`, subject **`[BHL][SW][Startup Tesla]`**: deck PDF attached, demo video attached **or** linked separately, plus the repo link. Tick the [submission checklist](../submission/submission.md#submission-checklist). |
+| **Hard deadline (`Sun 12:00`)** | Email sent and final `main` pushed; nothing after 12:00 counts ([event.md](event.md#sunday-deliverables)). |
+| Preeliminations (`Sun 12:00–13:00`) | Nothing to present: the jury reads the deck + repo. Rehearse the Polish finals pitch and the Q&A answers in [pitch.md](../submission/pitch.md). |
+| Finals (`Sun 13:15` results, `13:30` pitch) | If selected: 5 min pitch + 3 min Q&A in Polish, presented from the PDF; backup video playable offline on a laptop. |
 
 ## Open decisions
 
