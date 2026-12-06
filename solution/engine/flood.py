@@ -139,7 +139,7 @@ def stage_at(inp: FloodInput, model: Model, gauge: Gauge, t_h: float) -> Stage:
             UNCERTAIN,
             ("no gauge reading",),
         )
-    s = inp.data_age_h + t_h
+    s = max(0.0, inp.data_age_h + t_h)
     h50 = inp.stage_cm + inp.rate_cm_h * model.tau_h * (1.0 - math.exp(-s / model.tau_h))
     if inp.upstream_delta_cm != 0.0:
         late = max(0.0, s - inp.upstream_lag_h)

@@ -14,7 +14,7 @@ from dataclasses import dataclass, replace
 
 import numpy as np
 
-from engine.flood import DH_CLIP, FloodInput, Model, Terrain, Weights, predict_field
+from engine.flood import DH_CLIP, FloodInput, Model, Terrain, Weights, predict_field, stage_at
 from engine.pack import EMS_AOI, EMS_FLOOD, ISOK_Q02, ISOK_Q1, ISOK_Q10, Pack
 
 K_GRID = tuple(round(0.30 + 0.05 * i, 2) for i in range(55))  # 0.30 .. 3.00
@@ -58,7 +58,7 @@ def labels(pack: Pack) -> Labels:
 def design(terrain: Terrain, model: Model, inp: FloodInput, use_gfm: bool) -> np.ndarray:
     cols = [np.ones(terrain.n)]
     if model.use_terrain:
-        st_w = predict_field(terrain, replace(model, weights=Weights()), inp).stage.w50_m
+        st_w = stage_at(inp, model, terrain.gauge, inp.horizon_h).w50_m
         spill = terrain.spill if model.use_connectivity else terrain.rem
         cols.append(np.clip(st_w - spill, -DH_CLIP, DH_CLIP))
     cols += [
@@ -96,12 +96,16 @@ def fit_logistic(x: np.ndarray, y: np.ndarray, iters: int = 60) -> tuple[np.ndar
         hess = (x * w[:, None]).T @ x + reg
         step = np.linalg.solve(hess, grad)
         scale = 1.0
+        accepted = False
         while scale > 1e-6:
             cand = beta + scale * step
             cand_ll = _penalised_ll(x, y, cand, reg)
             if cand_ll >= ll - 1e-12:
+                accepted = True
                 break
             scale /= 2.0
+        if not accepted:
+            break
         beta, improvement = cand, cand_ll - ll
         ll = cand_ll
         if abs(improvement) < 1e-7:

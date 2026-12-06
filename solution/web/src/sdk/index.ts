@@ -119,6 +119,14 @@ export class FloodEngine {
     return engine;
   }
 
+  /** Resolve the jointly-calibrated GFM model when `use_gfm` is active and available. */
+  private activeModel(inp: { use_gfm?: boolean }): Model {
+    if (inp.use_gfm && this.model === this.terrain.model && this.terrain.gfmModel) {
+      return this.terrain.gfmModel;
+    }
+    return this.model;
+  }
+
   /**
    * Precompute the static logit/spill terms for every breach × GFM combination and JIT-warm the
    * field kernel, so the first interactive update stays inside the frame budget. Returns ms spent.
@@ -127,7 +135,8 @@ export class FloodEngine {
     const t0 = performance.now();
     for (const levee_breach of [false, true]) {
       for (const use_gfm of this.terrain.hasGfm ? [false, true] : [false]) {
-        this.terrain.staticTerms(this.model, floodInput({ levee_breach, use_gfm }));
+        const m = this.activeModel({ use_gfm });
+        this.terrain.staticTerms(m, floodInput({ levee_breach, use_gfm }));
       }
     }
     this.predict({ stage_cm: this.terrain.gauge.ref_cm });
@@ -137,7 +146,7 @@ export class FloodEngine {
   /** Stage quantiles at `t_h` hours after the decision time (defaults to the input horizon). */
   stage(input: FloodInputLike, t_h?: number): Stage {
     const inp = floodInput(input);
-    return stageAt(inp, this.model, this.terrain.gauge, t_h ?? inp.horizon_h);
+    return stageAt(inp, this.activeModel(inp), this.terrain.gauge, t_h ?? inp.horizon_h);
   }
 
   /**
@@ -145,7 +154,8 @@ export class FloodEngine {
    * by the next call; pass `{ copy: true }` to keep them.
    */
   predict(input: FloodInputLike, opts: { copy?: boolean } = {}): FloodField {
-    const f = predictFloodField(this.terrain, input, this.model, this.buffers);
+    const inp = floodInput(input);
+    const f = predictFloodField(this.terrain, inp, this.activeModel(inp), this.buffers);
     if (!opts.copy) return f;
     return {
       ...f,
@@ -161,10 +171,12 @@ export class FloodEngine {
   }
 
   route(input: FloodInputLike, request: RouteRequest): RouteResult {
-    return routeFloodAwareAStar(this.pack, this.terrain, this.model, input, request);
+    const inp = floodInput(input);
+    return routeFloodAwareAStar(this.pack, this.terrain, this.activeModel(inp), inp, request);
   }
 
   compare(input: FloodInputLike, request: RouteRequest): RouteComparison {
-    return compareWithNaiveAStar(this.pack, this.terrain, this.model, input, request);
+    const inp = floodInput(input);
+    return compareWithNaiveAStar(this.pack, this.terrain, this.activeModel(inp), inp, request);
   }
 }

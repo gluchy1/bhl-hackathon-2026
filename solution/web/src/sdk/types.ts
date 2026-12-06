@@ -126,6 +126,7 @@ export interface PackMeta {
   height: number;
   gauge: GaugeMeta;
   model?: Model;
+  gfm_model?: Model;
   model_provenance?: string;
   scenarios?: Record<string, Scenario>;
   default_scenario?: string;
@@ -167,6 +168,7 @@ export interface Graph {
   lengthM: Float64Array;
   speedKmh: Uint8Array;
   bridge: Uint8Array;
+  oneway: Uint8Array;
   sampleOff: Uint32Array;
   samples: Uint32Array;
   /** CSR adjacency: node -> edge ids (edge order, as `build_adjacency`) */

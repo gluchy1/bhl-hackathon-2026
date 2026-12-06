@@ -103,9 +103,9 @@ def main() -> None:
     docs = {p.stem: json.loads(p.read_text(encoding="utf-8")) for p in sorted(BUILD.glob("*.json"))}
     packs = {rid: parse_pack(doc) for rid, doc in docs.items()}
     fold = {"nysa-2024": fit(packs["krapkowice-2024"]), "krapkowice-2024": fit(packs["nysa-2024"])}
-    gfm = {
-        "nysa-2024": fit(packs["krapkowice-2024"], use_gfm=True).weights.gfm,
-        "krapkowice-2024": fit(packs["nysa-2024"], use_gfm=True).weights.gfm,
+    gfm_fold = {
+        "nysa-2024": fit(packs["krapkowice-2024"], use_gfm=True),
+        "krapkowice-2024": fit(packs["nysa-2024"], use_gfm=True),
     }
     zero_shot = average(list(fold.values()))
     PACK_DIR.mkdir(parents=True, exist_ok=True)
@@ -113,12 +113,16 @@ def main() -> None:
     for rid, doc in docs.items():
         pack = packs[rid]
         if rid in fold:
-            model = replace(fold[rid], weights=replace(fold[rid].weights, gfm=gfm[rid]))
+            # Keep `model` purely the calibrated no-GFM fold model (`weights.gfm == 0.0`) and ship
+            # the jointly calibrated `use_gfm=True` model separately as `gfm_model` (no hybrid).
+            model = fold[rid]
+            doc["gfm_model"] = gfm_fold[rid].to_json()
             prov = f"fitted on {'krapkowice-2024' if rid == 'nysa-2024' else 'nysa-2024'} (out-of-fold)"
             regs = regimes(pack)
             scen = {k: {"label": SCENARIO_LABELS[k], **scenario_json(v)} for k, v in regs.items()}
         else:
             model = replace(zero_shot, weights=replace(zero_shot.weights, gfm=0.0))
+            doc.pop("gfm_model", None)
             prov = "mean of both fold models (zero-shot, no local calibration)"
             g = doc["gauge"]
             # Pre-2025 archive values use an older gauge datum, so the reference is today's reading.
