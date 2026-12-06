@@ -99,29 +99,35 @@ ul.clean li::before { content: ""; position: absolute; left: 0; top: 0.62em; wid
 .hookstat { border-left: 4px solid var(--blocked); padding: 4px 0 4px 24px; max-width: 520px; }
 .waterbar { height: 10px; border-radius: 9999px; background: linear-gradient(90deg, var(--water-p10) 0 40%, var(--water-p50) 40% 70%, var(--water-p90) 70% 100%); }
 
-/* 2 buyer */
-.chain { display: grid; grid-template-columns: 1fr auto 1fr auto 1fr; gap: 16px; align-items: stretch; }
-.chain .card { display: flex; flex-direction: column; gap: 8px; }
-.chain .lvl { font-size: 18px; color: var(--muted); font-weight: 500; }
-.chain .name { font-size: 26px; line-height: 1.25; font-weight: 500; }
-.chain .card.us { background: var(--ink); color: #fff; border-color: var(--ink); }
-.chain .card.us .lvl { color: #cfcfcf; }
-.profiles { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+/* 2 buyer — flat editorial columns */
+.strip3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; border-top: 2px solid var(--ink); }
+.strip3 > div { padding: 20px 24px 0 0; display: flex; flex-direction: column; gap: 8px; }
+.strip3 > div + div { padding-left: 24px; border-left: 1px solid var(--line); }
+.strip3 .lvl { font-size: 14px; font-weight: 600; color: var(--muted); letter-spacing: 0.05em; text-transform: uppercase; }
+.strip3 .name { font-size: 25px; line-height: 1.24; font-weight: 500; }
+.strip3 .accent { border-left: 4px solid var(--ink); padding-left: 18px; }
+.buyerbot { display: grid; grid-template-columns: 1.45fr 1fr; gap: 36px; align-items: center; margin-top: 12px; padding-top: 24px; border-top: 1px solid var(--line); }
+.profiles { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
 .depth { display: flex; align-items: flex-end; gap: 16px; }
-.depth .gauge { width: 36px; height: 96px; border: 1.5px solid var(--control); border-radius: 8px; position: relative; overflow: hidden; background: var(--surface); }
+.depth .gauge { width: 32px; height: 88px; border: 1.5px solid var(--control); border-radius: 3px; position: relative; overflow: hidden; background: var(--surface); }
 .depth .gauge i { position: absolute; left: 0; right: 0; bottom: 0; background: var(--water-p50); }
 
-/* 3 solution */
-.pipe { display: grid; grid-template-columns: 1fr auto 1fr auto 1fr; gap: 14px; }
-.pipe .card { display: flex; flex-direction: column; gap: 10px; }
-.pipe .fn { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 21px; font-weight: 600; }
-.pipe p { font-size: 20px; }
-.stats3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
-.stats3 .v { font-size: 40px; font-weight: 500; line-height: 1.05; letter-spacing: -0.01em; }
-.stats3 p { font-size: 18px; color: var(--muted); margin-top: 8px; }
-.zones { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
-.zone { display: inline-flex; align-items: center; gap: 10px; font-size: 18px; }
+/* 3 solution — flat editorial columns */
+.pipe { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; border-top: 2px solid var(--ink); }
+.pipe > div { padding: 18px 24px 0 0; display: flex; flex-direction: column; gap: 8px; }
+.pipe > div + div { padding-left: 24px; border-left: 1px solid var(--line); }
+.pipe .step-lbl { font-size: 14px; font-weight: 600; color: var(--muted); letter-spacing: 0.05em; text-transform: uppercase; }
+.pipe .step-title { font-size: 23px; font-weight: 500; line-height: 1.22; }
+.pipe p { font-size: 18px; line-height: 1.38; }
+.pipe .fn { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 13px; color: var(--muted); }
+.zones { display: flex; gap: 18px; flex-wrap: wrap; align-items: center; padding: 12px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.zone { display: inline-flex; align-items: center; gap: 8px; font-size: 17px; }
 .zone svg { flex: none; }
+.stats3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; }
+.stats3 > div { padding: 4px 24px 0 0; }
+.stats3 > div + div { padding-left: 24px; border-left: 1px solid var(--line); }
+.stats3 .v { font-size: 38px; font-weight: 500; line-height: 1.05; letter-spacing: -0.01em; }
+.stats3 p { font-size: 16px; color: var(--muted); margin-top: 8px; line-height: 1.38; }
 
 /* 4/5 demo */
 .demo { display: grid; grid-template-columns: 736px 1fr; gap: 28px; align-items: start; }
@@ -147,25 +153,41 @@ table.comp th { text-align: left; font-weight: 500; font-size: 15px; color: var(
 table.comp td { text-align: left; padding: 13px 16px; border-bottom: 1px solid var(--line); vertical-align: top; line-height: 1.32; }
 table.comp tr.us td { font-weight: 600; background: #edede6; border-bottom: none; }
 
-/* 8 business */
-.biz { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
-.biz .card h3 { font-size: 24px; font-weight: 500; margin-bottom: 8px; }
-.biz .card p { font-size: 19px; line-height: 1.38; }
+/* 8 business — flat editorial columns */
+.gtmflow { display: flex; align-items: baseline; gap: 12px; flex-wrap: nowrap; padding: 6px 0 12px; font-size: 17px; }
+.gtmflow .arr { color: var(--muted); }
+.biz { display: grid; grid-template-columns: 1fr 1fr; gap: 0; border-top: 2px solid var(--ink); }
+.biz > div { padding: 20px 32px 0 0; }
+.biz > div + div { padding-left: 32px; border-left: 1px solid var(--line); }
+.biz .phase { font-size: 14px; font-weight: 600; color: var(--muted); letter-spacing: 0.05em; text-transform: uppercase; margin-bottom: 6px; }
+.biz h3 { font-size: 24px; font-weight: 500; margin-bottom: 12px; }
+.biz ul.clean { gap: 10px; }
+.biz ul.clean li { font-size: 18px; line-height: 1.38; padding-left: 20px; }
+.biznote { border-left: 3px solid var(--ink); padding: 4px 0 4px 18px; margin-top: 6px; font-size: 18px; line-height: 1.4; }
 
-/* 8 roadmap */
+/* 9 roadmap */
 .road { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; border-top: 2px solid var(--ink); }
 .road .step { display: flex; flex-direction: column; gap: 10px; padding: 20px 24px 0 0; }
 .road .step + .step { padding-left: 24px; border-left: 1px solid var(--line); }
 .road .n { font-size: 16px; font-weight: 600; color: var(--muted); letter-spacing: 0.04em; }
 .road p { font-size: 21px; }
 
-/* 9 team */
-.team { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; border-top: 2px solid var(--ink); }
-.team > div { font-size: 30px; font-weight: 500; padding: 18px 24px 0 0; }
-.team > div + div { padding-left: 24px; border-left: 1px solid var(--line); }
-.links { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+/* 10 team */
+.teamgrid { display: grid; grid-template-columns: 660px 1fr; gap: 40px; flex: 1; min-height: 0; }
+.teamphoto { width: 660px; height: 100%; object-fit: cover; object-position: 50% 40%; border-radius: 4px; display: block; }
+.teamside { display: flex; flex-direction: column; gap: 22px; min-width: 0; }
+.members { border-top: 2px solid var(--ink); }
+.member { padding: 14px 0; border-bottom: 1px solid var(--line); }
+.member .mname { font-size: 24px; font-weight: 500; line-height: 1.2; }
+.member .mrole { font-size: 16px; color: var(--muted); margin-top: 4px; }
+
+/* 11 close */
+.closing { display: grid; grid-template-columns: 1fr auto; gap: 48px; align-items: center; margin-top: 16px; padding-top: 32px; border-top: 2px solid var(--ink); }
+.links { display: flex; flex-direction: column; gap: 22px; }
 .links .lbl { font-size: 16px; color: var(--muted); margin-bottom: 4px; }
-.links a { font-size: 24px; font-weight: 600; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+.links a { font-size: 26px; font-weight: 600; text-decoration-thickness: 1.5px; text-underline-offset: 5px; }
+.qrbox { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 14px; background: var(--surface); border: 1px solid var(--line); }
+.qrbox .qrlbl { font-size: 14px; color: var(--muted); text-align: center; line-height: 1.3; max-width: 180px; }
 
 @media print {
   @page { size: 1280px 720px; margin: 0; }
@@ -198,84 +220,86 @@ table.comp tr.us td { font-weight: 600; background: #edede6; border-bottom: none
       <p class="small muted" style="margin-top:10px">testowych tras wewnątrz obszaru EMS odcięłaby statyczna mapa zagrożenia ISOK, choć w rzeczywistości były przejezdne.</p>
     </div>
   </div>
-  <div class="foot"><span>Offline Flood Engine SDK</span><span>1 / 10</span></div>
+  <div class="foot"><span>Offline Flood Engine SDK</span><span>1 / 11</span></div>
 </section>
 
 <!-- 2. PROBLEM & KUPUJĄCY -->
 <section class="slide" id="s2">
   <div class="kicker"><b>02</b>&ensp;Problem i kupujący</div>
   <h2>Silnik powodziowy, który platformy nawigacyjne i&nbsp;dyspozytorskie wbudowują u&nbsp;siebie</h2>
-  <div class="chain">
-    <div class="card us">
-      <div class="lvl">My</div>
+  <div class="strip3">
+    <div class="accent">
+      <div class="lvl">01 · My (SDK)</div>
       <div class="name">Offline Flood Engine SDK</div>
-      <p class="small" style="color:#e6e6e6">prognoza zalania + trasa A* na urządzeniu</p>
+      <p class="small muted">prognoza zalania + routing A* liczone na urządzeniu</p>
     </div>
-    <div class="arrow">→</div>
-    <div class="card">
-      <div class="lvl">B2 · klient</div>
+    <div>
+      <div class="lvl">02 · Klient B2</div>
       <div class="name">Nawigacja, TMS, telematyka, SWD</div>
       <p class="small muted">np. Sygic, HERE, NaviExpert, Inelo/FireTMS, Abakus</p>
     </div>
-    <div class="arrow">→</div>
-    <div class="card">
-      <div class="lvl">B3 · użytkownik</div>
+    <div>
+      <div class="lvl">03 · Użytkownik B3</div>
       <div class="name">Logistyka, energetyka OSD, służby</div>
       <p class="small muted">kurierzy, brygady sieciowe, PSP/OSP, karetki</p>
     </div>
   </div>
-  <div class="row" style="align-items:stretch">
-    <div class="card grow" style="display:flex;flex-direction:column;justify-content:center;gap:10px">
-      <p style="font-size:28px;font-weight:500">„Którą trasą wysłać ten konkretny pojazd w najbliższych godzinach?”</p>
-      <p class="muted small">Jedna odpowiedź dla dyspozytora floty lub służb, także wtedy, gdy nie ma sieci.</p>
+  <div class="buyerbot">
+    <div>
+      <p style="font-size:28px;font-weight:500;line-height:1.28">„Którą trasą wysłać ten konkretny pojazd w&nbsp;najbliższych godzinach?”</p>
+      <p class="muted small" style="margin-top:10px">Jedna odpowiedź dla dyspozytora floty lub służb, także wtedy, gdy nie ma sieci.</p>
     </div>
     <div class="profiles">
-      <div class="card depth">
+      <div class="depth">
         <div class="gauge" aria-hidden="true"><i style="height:33%"></i></div>
-        <div><div style="font-size:36px;font-weight:500">15 cm</div><p class="small muted">osobówka / karetka</p></div>
+        <div><div style="font-size:36px;font-weight:500;line-height:1">15 cm</div><p class="small muted" style="margin-top:6px">osobówka / karetka</p></div>
       </div>
-      <div class="card depth">
+      <div class="depth">
         <div class="gauge" aria-hidden="true"><i style="height:100%"></i></div>
-        <div><div style="font-size:36px;font-weight:500">45 cm</div><p class="small muted">ciężarówka / wóz</p></div>
+        <div><div style="font-size:36px;font-weight:500;line-height:1">45 cm</div><p class="small muted" style="margin-top:6px">ciężarówka / wóz</p></div>
       </div>
     </div>
   </div>
-  <div class="foot"><span>Offline Flood Engine SDK</span><span>2 / 10</span></div>
+  <div class="foot"><span>Offline Flood Engine SDK</span><span>2 / 11</span></div>
 </section>
 
 <!-- 3. ROZWIĄZANIE -->
-<section class="slide" id="s3">
+<section class="slide" id="s3" style="gap:20px">
   <div class="kicker"><b>03</b>&ensp;Rozwiązanie</div>
   <h2>Prognoza zalania i&nbsp;trasa A* liczone na urządzeniu z&nbsp;paczki regionu poniżej 5 MB, bez sieci</h2>
   <div class="pipe">
-    <div class="card">
-      <div class="fn">RegionPack &lt; 5 MB</div>
+    <div>
+      <div class="step-lbl">Krok 1 · Dane w urządzeniu</div>
+      <div class="step-title">Paczka regionu &lt; 5 MB</div>
       <p class="muted">teren (Copernicus DEM), strefy ISOK, sieć dróg OSM, wodowskaz IMGW</p>
+      <div class="fn">RegionPack JSON</div>
     </div>
-    <div class="arrow">→</div>
-    <div class="card">
-      <div class="fn">predictFloodField</div>
-      <p class="muted">pole zalania P10 / P50 / P90 na 24 godziny, z&nbsp;jawną niepewnością <span class="st-caution">UNCERTAIN</span></p>
+    <div>
+      <div class="step-lbl">Krok 2 · Prognoza 0–24 h</div>
+      <div class="step-title">Pole zalania P10 / P50 / P90</div>
+      <p class="muted">łączność hydrologiczna (REM + spill level) i&nbsp;jawny status <span class="st-caution">UNCERTAIN</span></p>
+      <div class="fn">predictFloodField()</div>
     </div>
-    <div class="arrow">→</div>
-    <div class="card">
-      <div class="fn">routeFloodAwareAStar</div>
-      <p class="muted">A* świadome czasu dojazdu i profilu pojazdu: 3 strefy</p>
+    <div>
+      <div class="step-lbl">Krok 3 · Trasa dla pojazdu</div>
+      <div class="step-title">Routing A* (3 strefy)</div>
+      <p class="muted">ocena każdego odcinka w&nbsp;chwili dojazdu pod głębokość brodzenia</p>
+      <div class="fn">routeFloodAwareAStar()</div>
     </div>
   </div>
   <div class="zones">
-    <span class="pill dark">0 B network</span>
-    <span class="zone"><svg width="44" height="10" aria-hidden="true"><line x1="2" y1="5" x2="42" y2="5" stroke="#000" stroke-width="5" stroke-linecap="round"/></svg><span><span class="st-clear">CLEAR</span>: brak sygnału w naszych danych</span></span>
-    <span class="zone"><svg width="44" height="10" aria-hidden="true"><line x1="2" y1="5" x2="42" y2="5" stroke="#8a5700" stroke-width="5" stroke-dasharray="12 6"/></svg><span class="st-caution">CAUTION</span></span>
-    <span class="zone"><svg width="44" height="10" aria-hidden="true"><line x1="2" y1="5" x2="42" y2="5" stroke="#a31b1b" stroke-width="5" stroke-dasharray="5 5"/></svg><span class="st-blocked">BLOCKED</span></span>
+    <span class="zone"><b>Tryb offline:</b> 0 B w tle</span>
+    <span class="zone"><svg width="36" height="10" aria-hidden="true"><line x1="2" y1="5" x2="34" y2="5" stroke="#000" stroke-width="4" stroke-linecap="round"/></svg><span><span class="st-clear">CLEAR</span>: brak sygnału w danych</span></span>
+    <span class="zone"><svg width="36" height="10" aria-hidden="true"><line x1="2" y1="5" x2="34" y2="5" stroke="#8a5700" stroke-width="4" stroke-dasharray="10 5"/></svg><span class="st-caution">CAUTION</span></span>
+    <span class="zone"><svg width="36" height="10" aria-hidden="true"><line x1="2" y1="5" x2="34" y2="5" stroke="#a31b1b" stroke-width="4" stroke-dasharray="4 4"/></svg><span class="st-blocked">BLOCKED</span></span>
     <span class="zone"><span class="st-blocked">NO_SAFE_ROUTE</span>: jawna odmowa</span>
   </div>
   <div class="stats3">
-    <div class="card"><div class="v">0,81–2,32 MB</div><p>rozmiar paczek dla 3 realnych regionów (budżet 5 MB)</p></div>
-    <div class="card"><div class="v">ok. 9,6 ms</div><p>najgorszy łączny czas: prognoza + oba A*, w przeglądarce, offline, na laptopie (budżet 20 ms)</p></div>
-    <div class="card"><div class="v">Python ↔ TS</div><p>identyczne trasy, strefy i statusy na wszystkich wektorach golden (6 syntetycznych + 11 z realnych paczek)</p></div>
+    <div><div class="v">0,81–2,32 MB</div><p>3 realne paczki regionów (limit 5 MB); po powrocie sieci ręczny sync IMGW to tylko kilka KB — oszczędność łącza i&nbsp;baterii</p></div>
+    <div><div class="v">ok. 9,6 ms</div><p>najgorszy łączny czas: prognoza + oba A*, w&nbsp;przeglądarce, offline, na laptopie (budżet 20 ms)</p></div>
+    <div><div class="v">Python ↔ TS</div><p>identyczne trasy, strefy i&nbsp;statusy na wszystkich 20 wektorach golden (9 syntetycznych + 11 z&nbsp;realnych paczek)</p></div>
   </div>
-  <div class="foot"><span>Offline Flood Engine SDK</span><span>3 / 10</span></div>
+  <div class="foot"><span>Offline Flood Engine SDK</span><span>3 / 11</span></div>
 </section>
 
 <!-- 4. DEMO 1 -->
@@ -295,10 +319,10 @@ table.comp tr.us td { font-weight: 600; background: #edede6; border-bottom: none
       <li>Warstwa <b>Satelita EMSR756</b> pokazuje prawdę z 2024 na tle prognozy.</li>
       <li><b>Warszawa Powiśle</b>: ten sam silnik na regionie bez historii powodzi.</li>
     </ul>
-    <p class="small" style="margin-top:22px;padding-top:14px;border-top:2px solid var(--ink)">Wypróbuj na telefonie, także w&nbsp;trybie samolotowym:<br><a href="https://gluchy1.github.io/bhl-hackathon-2026/"><b>gluchy1.github.io/<wbr>bhl-hackathon-2026</b></a></p>
+    <p class="small" style="margin-top:20px;padding-top:14px;border-top:2px solid var(--ink)">Wypróbuj na telefonie w&nbsp;trybie samolotowym:<br><a href="https://gluchy1.github.io/bhl-hackathon-2026/"><b>gluchy1.github.io/<wbr>bhl-hackathon-2026</b></a><br><span class="tiny">Nagranie działania offline dołączone osobno w&nbsp;zgłoszeniu.</span></p>
     </div>
   </div>
-  <div class="foot"><span>Offline Flood Engine SDK</span><span>4 / 10</span></div>
+  <div class="foot"><span>Offline Flood Engine SDK</span><span>4 / 11</span></div>
 </section>
 
 <!-- 5. DEMO 2 -->
@@ -321,7 +345,7 @@ table.comp tr.us td { font-weight: 600; background: #edede6; border-bottom: none
       <li>Tryb samolotowy i&nbsp;odświeżenie strony: aplikacja działa dalej.</li>
     </ul>
   </div>
-  <div class="foot"><span>Offline Flood Engine SDK</span><span>5 / 10</span></div>
+  <div class="foot"><span>Offline Flood Engine SDK</span><span>5 / 11</span></div>
 </section>
 
 <!-- 6. DOWÓD -->
@@ -351,7 +375,7 @@ table.comp tr.us td { font-weight: 600; background: #edede6; border-bottom: none
     </tbody>
   </table>
   <p class="small"><b>Uczciwe ograniczenia:</b> mapa komórkowa jest słabsza od ISOK (CSI 0,021 wobec 0,241), zamykamy 14,6% ocenianej sieci, a jedyny przeoczony odcinek to lokalne podtopienie poza strefami ISOK w Krapkowicach.</p>
-  <div class="foot"><span>Źródło: nasz backtest na danych Copernicus EMSR756 (2024), walidacja krzyżowa Nysa ↔ Krapkowice; metodyka i&nbsp;surowe wyniki w&nbsp;repozytorium</span><span>6 / 10</span></div>
+  <div class="foot"><span>Źródło: nasz backtest na danych Copernicus EMSR756 (2024), walidacja krzyżowa Nysa ↔ Krapkowice; metodyka i&nbsp;surowe wyniki w&nbsp;repozytorium</span><span>6 / 11</span></div>
 </section>
 
 <!-- 7. KONKURENCJA I LUKA RYNKOWA -->
@@ -394,32 +418,40 @@ table.comp tr.us td { font-weight: 600; background: #edede6; border-bottom: none
       </tr>
     </tbody>
   </table>
-  <div class="foot"><span>Źródła: publiczne materiały Copernicus GFM, ICEYE, Floodbase, FloodMapp, Previsico, Sygic, HERE</span><span>7 / 10</span></div>
+  <div class="foot"><span>Źródła: publiczne materiały Copernicus GFM, ICEYE, Floodbase, FloodMapp, Previsico, Sygic, HERE</span><span>7 / 11</span></div>
 </section>
 
 <!-- 8. MODEL BIZNESOWY & GTM -->
-<section class="slide" id="s8" style="gap:18px">
+<section class="slide" id="s8" style="gap:20px">
   <div class="kicker"><b>08</b>&ensp;Model biznesowy i wejście na rynek</div>
   <h2>Licencja SDK per pojazd lub region, dwie ścieżki sprzedaży</h2>
-  <div class="chain" style="grid-template-columns:1fr auto 1fr auto 1fr">
-    <div class="card us" style="padding:16px 20px"><div class="lvl">My</div><div class="name">SDK + RegionPacki</div></div>
-    <div class="arrow">→</div>
-    <div class="card" style="padding:16px 20px"><div class="lvl">B2 płaci licencję</div><div class="name">nawigacje, TMS, telematyka, SWD</div></div>
-    <div class="arrow">→</div>
-    <div class="card" style="padding:16px 20px"><div class="lvl">B3 korzysta</div><div class="name">floty, energetyka OSD, służby</div></div>
+  <div class="gtmflow">
+    <span><b>My:</b> SDK + RegionPacki</span>
+    <span class="arr">→</span>
+    <span><b>B2 (licencja):</b> nawigacja, TMS, telematyka, SWD</span>
+    <span class="arr">→</span>
+    <span><b>B3 (użytkownik):</b> floty, OSD, służby</span>
   </div>
   <div class="biz">
-    <div class="card" style="padding:18px 22px">
-      <h3>Faza 1 · Komercja B2 i OSD (0–6 mies.)</h3>
-      <p class="muted">Najszybszy cykl bez przetargów: integracja w platformach CEE (<b>Inelo / FireTMS</b> — 16 rynków, <b>NaviExpert SDK</b>, <b>Sygic Enterprise</b>) oraz piloci dla brygad energetyki OSD objętych wymogami <b>CER i KSC/NIS2</b>.</p>
+    <div>
+      <div class="phase">Faza 1 · 0–6 miesięcy</div>
+      <h3>Komercja B2 i energetyka OSD</h3>
+      <ul class="clean">
+        <li>Szybka integracja bez przetargów: <b>Inelo / FireTMS</b> (16 rynków), <b>NaviExpert SDK</b>, <b>Sygic Enterprise</b>.</li>
+        <li>Piloci dla brygad sieciowych <b>OSD</b> (wymogi odporności <b>CER</b> i&nbsp;<b>KSC/NIS2</b>).</li>
+      </ul>
     </div>
-    <div class="card" style="padding:18px 22px">
-      <h3>Faza 2 · Służby i kryzys (6–18 mies.)</h3>
-      <p class="muted">Wpięcie jako moduł w istniejące systemy dyspozycji: <b>Abakus</b> (SWD-ST dla PSP / e-Remiza dla OSP), <b>Globema</b> (SWD PRM dla karetek) oraz plugin <b>ATAK</b> — z budżetów <b>Programu OLiOC (33,9 mld zł, 2025–2026)</b>.</p>
+    <div>
+      <div class="phase">Faza 2 · 6–18 miesięcy</div>
+      <h3>Służby ratownicze i kryzys</h3>
+      <ul class="clean">
+        <li>Moduł w istniejących systemach dyspozycji: <b>Abakus</b> (SWD-ST / e-Remiza), <b>Globema</b> (SWD PRM), plugin <b>ATAK</b>.</li>
+        <li>Finansowanie z budżetów <b>Programu OLiOC</b> (33,9 mld zł, 2025–2026).</li>
+      </ul>
     </div>
   </div>
-  <div class="card" style="padding:14px 20px"><p class="small"><b>Wartość w zwykły dzień:</b> dodatek <i>hazard resilience</i> w abonamencie B2 i planowanie tras w strefach zalewowych; <b>w kryzysie:</b> działanie bez chmury i GSM.</p></div>
-  <div class="foot"><span>Źródła: publiczne materiały Inelo, NaviExpert, Sygic, Abakus, Globema oraz Programu OLiOC</span><span>8 / 10</span></div>
+  <div class="biznote"><b>W zwykły dzień:</b> dodatek <i>hazard resilience</i> w abonamencie B2 i planowanie tras w strefach zalewowych. <b>W kryzysie:</b> działanie bez chmury i GSM.</div>
+  <div class="foot"><span>Źródła: publiczne materiały Inelo, NaviExpert, Sygic, Abakus, Globema oraz Programu OLiOC</span><span>8 / 11</span></div>
 </section>
 
 <!-- 9. ROADMAPA -->
@@ -433,28 +465,45 @@ table.comp tr.us td { font-weight: 600; background: #edede6; border-bottom: none
     <div class="step"><div class="n">WDROŻENIE</div><p>Natywne SDK mobilne (WASM / Kotlin / Swift) współdzielące te same wektory golden</p></div>
   </div>
   <p class="muted small">Trzy pierwsze kroki celują w ograniczenia, które pokazał backtest; czwarty skraca drogę do wdrożenia u platform nawigacyjnych.</p>
-  <div class="foot"><span>Offline Flood Engine SDK</span><span>9 / 10</span></div>
+  <div class="foot"><span>Offline Flood Engine SDK</span><span>9 / 11</span></div>
 </section>
 
 <!-- 10. ZESPÓŁ -->
 <section class="slide" id="s10">
   <div class="kicker"><b>10</b>&ensp;Zespół</div>
-  <h1>Startup Tesla</h1>
-  <div class="team">
-    <div>Michał Słonowski</div>
-    <div>Jakub Polak</div>
-    <div>Mateusz Drabik</div>
+  <div class="teamgrid">
+    <img class="teamphoto" src="team.jpg" width="660" height="495" alt="Zespół Startup Tesla na hackathonie, w tle Wisła">
+    <div class="teamside">
+      <h1>Startup Tesla</h1>
+      <div class="members">
+        <div class="member"><div class="mname">Michał Słonowski</div><div class="mrole">Architektura · silnik i walidacja</div></div>
+        <div class="member"><div class="mname">Jakub Polak</div><div class="mrole">Dane GIS · pipeline i backtest</div></div>
+        <div class="member"><div class="mname">Mateusz Drabik</div><div class="mrole">SDK TypeScript · offline PWA</div></div>
+      </div>
+      <div>
+        <p style="font-size:18px;font-weight:600;margin-bottom:6px">Co powstało w 24 h</p>
+        <p class="small muted">Pipeline danych dla 3 realnych regionów, referencyjny silnik w Pythonie, backtest walidacji krzyżowej, SDK w TypeScript weryfikowane 20 wektorami golden, offline PWA z Service Workerem i automatyczny workflow wydań.</p>
+      </div>
+    </div>
   </div>
-  <div>
-    <p style="font-weight:500;margin-bottom:8px">Co powstało w 24 h</p>
-    <p class="small muted">Pipeline danych dla 3 realnych regionów, referencyjny silnik w Pythonie, backtest walidacji krzyżowej, SDK w TypeScript weryfikowane wektorami golden, offline PWA z Service Workerem i automatyczny workflow wydań.</p>
+  <div class="foot"><span>Offline Flood Engine SDK</span><span>10 / 11</span></div>
+</section>
+
+<!-- 11. DZIĘKUJEMY -->
+<section class="slide" id="s11">
+  <div class="kicker"><b>11</b>&ensp;Demo i kod</div>
+  <h1>Dziękujemy.<br>Pytania?</h1>
+  <div class="closing">
+    <div class="links">
+      <div><div class="lbl">Demo offline (otwórz na telefonie)</div><a href="https://gluchy1.github.io/bhl-hackathon-2026/">gluchy1.github.io/bhl-hackathon-2026</a></div>
+      <div><div class="lbl">Kod, dane i backtest</div><a href="https://github.com/gluchy1/bhl-hackathon-2026">github.com/gluchy1/bhl-hackathon-2026</a></div>
+    </div>
+    <div class="qrbox">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 39 39" width="200" height="200" shape-rendering="crispEdges" role="img" aria-label="Kod QR do demo offline"><rect x="-2" y="-2" width="39" height="39" fill="#ffffff"/><path fill="#000000" d="M1,1h1v1h-1zM2,1h1v1h-1zM3,1h1v1h-1zM4,1h1v1h-1zM5,1h1v1h-1zM6,1h1v1h-1zM7,1h1v1h-1zM10,1h1v1h-1zM11,1h1v1h-1zM12,1h1v1h-1zM19,1h1v1h-1zM20,1h1v1h-1zM21,1h1v1h-1zM22,1h1v1h-1zM23,1h1v1h-1zM24,1h1v1h-1zM27,1h1v1h-1zM28,1h1v1h-1zM29,1h1v1h-1zM30,1h1v1h-1zM31,1h1v1h-1zM32,1h1v1h-1zM33,1h1v1h-1zM1,2h1v1h-1zM7,2h1v1h-1zM10,2h1v1h-1zM11,2h1v1h-1zM13,2h1v1h-1zM16,2h1v1h-1zM19,2h1v1h-1zM21,2h1v1h-1zM22,2h1v1h-1zM23,2h1v1h-1zM25,2h1v1h-1zM27,2h1v1h-1zM33,2h1v1h-1zM1,3h1v1h-1zM3,3h1v1h-1zM4,3h1v1h-1zM5,3h1v1h-1zM7,3h1v1h-1zM9,3h1v1h-1zM10,3h1v1h-1zM11,3h1v1h-1zM15,3h1v1h-1zM16,3h1v1h-1zM17,3h1v1h-1zM21,3h1v1h-1zM22,3h1v1h-1zM25,3h1v1h-1zM27,3h1v1h-1zM29,3h1v1h-1zM30,3h1v1h-1zM31,3h1v1h-1zM33,3h1v1h-1zM1,4h1v1h-1zM3,4h1v1h-1zM4,4h1v1h-1zM5,4h1v1h-1zM7,4h1v1h-1zM9,4h1v1h-1zM12,4h1v1h-1zM19,4h1v1h-1zM22,4h1v1h-1zM24,4h1v1h-1zM25,4h1v1h-1zM27,4h1v1h-1zM29,4h1v1h-1zM30,4h1v1h-1zM31,4h1v1h-1zM33,4h1v1h-1zM1,5h1v1h-1zM3,5h1v1h-1zM4,5h1v1h-1zM5,5h1v1h-1zM7,5h1v1h-1zM9,5h1v1h-1zM10,5h1v1h-1zM12,5h1v1h-1zM13,5h1v1h-1zM14,5h1v1h-1zM15,5h1v1h-1zM16,5h1v1h-1zM17,5h1v1h-1zM21,5h1v1h-1zM24,5h1v1h-1zM27,5h1v1h-1zM29,5h1v1h-1zM30,5h1v1h-1zM31,5h1v1h-1zM33,5h1v1h-1zM1,6h1v1h-1zM7,6h1v1h-1zM9,6h1v1h-1zM15,6h1v1h-1zM18,6h1v1h-1zM19,6h1v1h-1zM20,6h1v1h-1zM22,6h1v1h-1zM24,6h1v1h-1zM25,6h1v1h-1zM27,6h1v1h-1zM33,6h1v1h-1zM1,7h1v1h-1zM2,7h1v1h-1zM3,7h1v1h-1zM4,7h1v1h-1zM5,7h1v1h-1zM6,7h1v1h-1zM7,7h1v1h-1zM9,7h1v1h-1zM11,7h1v1h-1zM13,7h1v1h-1zM15,7h1v1h-1zM17,7h1v1h-1zM19,7h1v1h-1zM21,7h1v1h-1zM23,7h1v1h-1zM25,7h1v1h-1zM27,7h1v1h-1zM28,7h1v1h-1zM29,7h1v1h-1zM30,7h1v1h-1zM31,7h1v1h-1zM32,7h1v1h-1zM33,7h1v1h-1zM9,8h1v1h-1zM11,8h1v1h-1zM13,8h1v1h-1zM15,8h1v1h-1zM17,8h1v1h-1zM19,8h1v1h-1zM20,8h1v1h-1zM21,8h1v1h-1zM22,8h1v1h-1zM23,8h1v1h-1zM1,9h1v1h-1zM3,9h1v1h-1zM4,9h1v1h-1zM5,9h1v1h-1zM6,9h1v1h-1zM7,9h1v1h-1zM13,9h1v1h-1zM14,9h1v1h-1zM15,9h1v1h-1zM18,9h1v1h-1zM19,9h1v1h-1zM20,9h1v1h-1zM21,9h1v1h-1zM25,9h1v1h-1zM27,9h1v1h-1zM28,9h1v1h-1zM29,9h1v1h-1zM30,9h1v1h-1zM31,9h1v1h-1zM1,10h1v1h-1zM2,10h1v1h-1zM3,10h1v1h-1zM6,10h1v1h-1zM8,10h1v1h-1zM11,10h1v1h-1zM12,10h1v1h-1zM13,10h1v1h-1zM14,10h1v1h-1zM17,10h1v1h-1zM18,10h1v1h-1zM19,10h1v1h-1zM20,10h1v1h-1zM21,10h1v1h-1zM23,10h1v1h-1zM24,10h1v1h-1zM27,10h1v1h-1zM28,10h1v1h-1zM30,10h1v1h-1zM31,10h1v1h-1zM33,10h1v1h-1zM1,11h1v1h-1zM2,11h1v1h-1zM4,11h1v1h-1zM6,11h1v1h-1zM7,11h1v1h-1zM11,11h1v1h-1zM12,11h1v1h-1zM13,11h1v1h-1zM14,11h1v1h-1zM15,11h1v1h-1zM16,11h1v1h-1zM18,11h1v1h-1zM23,11h1v1h-1zM26,11h1v1h-1zM27,11h1v1h-1zM29,11h1v1h-1zM31,11h1v1h-1zM32,11h1v1h-1zM1,12h1v1h-1zM4,12h1v1h-1zM5,12h1v1h-1zM6,12h1v1h-1zM8,12h1v1h-1zM9,12h1v1h-1zM14,12h1v1h-1zM16,12h1v1h-1zM18,12h1v1h-1zM19,12h1v1h-1zM24,12h1v1h-1zM25,12h1v1h-1zM27,12h1v1h-1zM29,12h1v1h-1zM30,12h1v1h-1zM31,12h1v1h-1zM32,12h1v1h-1zM33,12h1v1h-1zM1,13h1v1h-1zM2,13h1v1h-1zM4,13h1v1h-1zM5,13h1v1h-1zM6,13h1v1h-1zM7,13h1v1h-1zM8,13h1v1h-1zM10,13h1v1h-1zM12,13h1v1h-1zM13,13h1v1h-1zM15,13h1v1h-1zM17,13h1v1h-1zM20,13h1v1h-1zM21,13h1v1h-1zM22,13h1v1h-1zM23,13h1v1h-1zM25,13h1v1h-1zM28,13h1v1h-1zM29,13h1v1h-1zM30,13h1v1h-1zM1,14h1v1h-1zM2,14h1v1h-1zM8,14h1v1h-1zM9,14h1v1h-1zM10,14h1v1h-1zM11,14h1v1h-1zM12,14h1v1h-1zM13,14h1v1h-1zM14,14h1v1h-1zM16,14h1v1h-1zM18,14h1v1h-1zM19,14h1v1h-1zM22,14h1v1h-1zM27,14h1v1h-1zM32,14h1v1h-1zM33,14h1v1h-1zM1,15h1v1h-1zM3,15h1v1h-1zM7,15h1v1h-1zM9,15h1v1h-1zM11,15h1v1h-1zM16,15h1v1h-1zM17,15h1v1h-1zM18,15h1v1h-1zM21,15h1v1h-1zM22,15h1v1h-1zM25,15h1v1h-1zM26,15h1v1h-1zM27,15h1v1h-1zM29,15h1v1h-1zM30,15h1v1h-1zM32,15h1v1h-1zM4,16h1v1h-1zM5,16h1v1h-1zM10,16h1v1h-1zM11,16h1v1h-1zM14,16h1v1h-1zM16,16h1v1h-1zM19,16h1v1h-1zM22,16h1v1h-1zM23,16h1v1h-1zM25,16h1v1h-1zM26,16h1v1h-1zM27,16h1v1h-1zM29,16h1v1h-1zM30,16h1v1h-1zM31,16h1v1h-1zM2,17h1v1h-1zM3,17h1v1h-1zM4,17h1v1h-1zM7,17h1v1h-1zM8,17h1v1h-1zM10,17h1v1h-1zM11,17h1v1h-1zM12,17h1v1h-1zM14,17h1v1h-1zM16,17h1v1h-1zM18,17h1v1h-1zM25,17h1v1h-1zM26,17h1v1h-1zM28,17h1v1h-1zM29,17h1v1h-1zM33,17h1v1h-1zM1,18h1v1h-1zM2,18h1v1h-1zM4,18h1v1h-1zM6,18h1v1h-1zM8,18h1v1h-1zM13,18h1v1h-1zM15,18h1v1h-1zM17,18h1v1h-1zM19,18h1v1h-1zM20,18h1v1h-1zM21,18h1v1h-1zM22,18h1v1h-1zM24,18h1v1h-1zM27,18h1v1h-1zM28,18h1v1h-1zM30,18h1v1h-1zM31,18h1v1h-1zM33,18h1v1h-1zM1,19h1v1h-1zM3,19h1v1h-1zM4,19h1v1h-1zM5,19h1v1h-1zM7,19h1v1h-1zM9,19h1v1h-1zM10,19h1v1h-1zM12,19h1v1h-1zM13,19h1v1h-1zM14,19h1v1h-1zM16,19h1v1h-1zM19,19h1v1h-1zM22,19h1v1h-1zM28,19h1v1h-1zM29,19h1v1h-1zM31,19h1v1h-1zM32,19h1v1h-1zM6,20h1v1h-1zM8,20h1v1h-1zM11,20h1v1h-1zM13,20h1v1h-1zM14,20h1v1h-1zM15,20h1v1h-1zM21,20h1v1h-1zM22,20h1v1h-1zM23,20h1v1h-1zM28,20h1v1h-1zM29,20h1v1h-1zM30,20h1v1h-1zM31,20h1v1h-1zM32,20h1v1h-1zM4,21h1v1h-1zM7,21h1v1h-1zM11,21h1v1h-1zM12,21h1v1h-1zM16,21h1v1h-1zM19,21h1v1h-1zM22,21h1v1h-1zM25,21h1v1h-1zM28,21h1v1h-1zM29,21h1v1h-1zM30,21h1v1h-1zM1,22h1v1h-1zM2,22h1v1h-1zM3,22h1v1h-1zM8,22h1v1h-1zM9,22h1v1h-1zM10,22h1v1h-1zM11,22h1v1h-1zM12,22h1v1h-1zM14,22h1v1h-1zM15,22h1v1h-1zM16,22h1v1h-1zM17,22h1v1h-1zM18,22h1v1h-1zM21,22h1v1h-1zM23,22h1v1h-1zM25,22h1v1h-1zM26,22h1v1h-1zM27,22h1v1h-1zM31,22h1v1h-1zM33,22h1v1h-1zM1,23h1v1h-1zM4,23h1v1h-1zM7,23h1v1h-1zM8,23h1v1h-1zM11,23h1v1h-1zM12,23h1v1h-1zM14,23h1v1h-1zM19,23h1v1h-1zM20,23h1v1h-1zM23,23h1v1h-1zM26,23h1v1h-1zM28,23h1v1h-1zM30,23h1v1h-1zM31,23h1v1h-1zM32,23h1v1h-1zM1,24h1v1h-1zM3,24h1v1h-1zM6,24h1v1h-1zM9,24h1v1h-1zM13,24h1v1h-1zM14,24h1v1h-1zM15,24h1v1h-1zM17,24h1v1h-1zM20,24h1v1h-1zM21,24h1v1h-1zM22,24h1v1h-1zM24,24h1v1h-1zM26,24h1v1h-1zM27,24h1v1h-1zM28,24h1v1h-1zM29,24h1v1h-1zM30,24h1v1h-1zM31,24h1v1h-1zM32,24h1v1h-1zM33,24h1v1h-1zM1,25h1v1h-1zM7,25h1v1h-1zM8,25h1v1h-1zM9,25h1v1h-1zM10,25h1v1h-1zM11,25h1v1h-1zM13,25h1v1h-1zM18,25h1v1h-1zM20,25h1v1h-1zM21,25h1v1h-1zM23,25h1v1h-1zM25,25h1v1h-1zM26,25h1v1h-1zM27,25h1v1h-1zM28,25h1v1h-1zM29,25h1v1h-1zM30,25h1v1h-1zM32,25h1v1h-1zM9,26h1v1h-1zM12,26h1v1h-1zM13,26h1v1h-1zM17,26h1v1h-1zM18,26h1v1h-1zM19,26h1v1h-1zM20,26h1v1h-1zM21,26h1v1h-1zM24,26h1v1h-1zM25,26h1v1h-1zM29,26h1v1h-1zM31,26h1v1h-1zM33,26h1v1h-1zM1,27h1v1h-1zM2,27h1v1h-1zM3,27h1v1h-1zM4,27h1v1h-1zM5,27h1v1h-1zM6,27h1v1h-1zM7,27h1v1h-1zM12,27h1v1h-1zM13,27h1v1h-1zM14,27h1v1h-1zM16,27h1v1h-1zM17,27h1v1h-1zM18,27h1v1h-1zM21,27h1v1h-1zM23,27h1v1h-1zM24,27h1v1h-1zM25,27h1v1h-1zM27,27h1v1h-1zM29,27h1v1h-1zM31,27h1v1h-1zM32,27h1v1h-1zM1,28h1v1h-1zM7,28h1v1h-1zM9,28h1v1h-1zM11,28h1v1h-1zM12,28h1v1h-1zM14,28h1v1h-1zM15,28h1v1h-1zM17,28h1v1h-1zM18,28h1v1h-1zM19,28h1v1h-1zM24,28h1v1h-1zM25,28h1v1h-1zM29,28h1v1h-1zM30,28h1v1h-1zM31,28h1v1h-1zM1,29h1v1h-1zM3,29h1v1h-1zM4,29h1v1h-1zM5,29h1v1h-1zM7,29h1v1h-1zM9,29h1v1h-1zM11,29h1v1h-1zM14,29h1v1h-1zM15,29h1v1h-1zM17,29h1v1h-1zM20,29h1v1h-1zM21,29h1v1h-1zM22,29h1v1h-1zM23,29h1v1h-1zM25,29h1v1h-1zM26,29h1v1h-1zM27,29h1v1h-1zM28,29h1v1h-1zM29,29h1v1h-1zM30,29h1v1h-1zM33,29h1v1h-1zM1,30h1v1h-1zM3,30h1v1h-1zM4,30h1v1h-1zM5,30h1v1h-1zM7,30h1v1h-1zM9,30h1v1h-1zM10,30h1v1h-1zM11,30h1v1h-1zM14,30h1v1h-1zM16,30h1v1h-1zM18,30h1v1h-1zM19,30h1v1h-1zM22,30h1v1h-1zM25,30h1v1h-1zM26,30h1v1h-1zM29,30h1v1h-1zM30,30h1v1h-1zM31,30h1v1h-1zM33,30h1v1h-1zM1,31h1v1h-1zM3,31h1v1h-1zM4,31h1v1h-1zM5,31h1v1h-1zM7,31h1v1h-1zM9,31h1v1h-1zM10,31h1v1h-1zM11,31h1v1h-1zM14,31h1v1h-1zM16,31h1v1h-1zM17,31h1v1h-1zM18,31h1v1h-1zM21,31h1v1h-1zM23,31h1v1h-1zM24,31h1v1h-1zM27,31h1v1h-1zM28,31h1v1h-1zM31,31h1v1h-1zM1,32h1v1h-1zM7,32h1v1h-1zM10,32h1v1h-1zM11,32h1v1h-1zM12,32h1v1h-1zM16,32h1v1h-1zM22,32h1v1h-1zM23,32h1v1h-1zM24,32h1v1h-1zM26,32h1v1h-1zM29,32h1v1h-1zM30,32h1v1h-1zM31,32h1v1h-1zM1,33h1v1h-1zM2,33h1v1h-1zM3,33h1v1h-1zM4,33h1v1h-1zM5,33h1v1h-1zM6,33h1v1h-1zM7,33h1v1h-1zM9,33h1v1h-1zM12,33h1v1h-1zM13,33h1v1h-1zM16,33h1v1h-1zM18,33h1v1h-1zM19,33h1v1h-1zM23,33h1v1h-1zM25,33h1v1h-1zM26,33h1v1h-1zM27,33h1v1h-1zM28,33h1v1h-1zM32,33h1v1h-1z"/></svg>
+      <div class="qrlbl">Zeskanuj i włącz tryb samolotowy</div>
+    </div>
   </div>
-  <div class="links">
-    <div><div class="lbl">Demo offline (otwórz na telefonie)</div><a href="https://gluchy1.github.io/bhl-hackathon-2026/">gluchy1.github.io/bhl-hackathon-2026</a></div>
-    <div><div class="lbl">Kod, dane i backtest</div><a href="https://github.com/gluchy1/bhl-hackathon-2026">github.com/gluchy1/bhl-hackathon-2026</a></div>
-  </div>
-  <p style="font-size:28px;font-weight:500">Dziękujemy. Pytania?</p>
-  <div class="foot"><span>Dane: Copernicus DEM GLO-30 · ISOK (Wody Polskie) · IMGW-PIB · © OpenStreetMap contributors · Copernicus EMS EMSR756 · Copernicus GFM</span><span>10 / 10</span></div>
+  <div class="foot"><span>Dane: Copernicus DEM GLO-30 · ISOK (Wody Polskie) · IMGW-PIB · © OpenStreetMap contributors · Copernicus EMS EMSR756 · Copernicus GFM</span><span>11 / 11</span></div>
 </section>
 
 </body>
