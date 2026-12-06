@@ -118,11 +118,37 @@ class CheckDocsTests(unittest.TestCase):
             self._write(
                 root,
                 "solution/demo-data/packs/region.json",
-                "version https://git-lfs.github.com/spec/v1\noid sha256:abc\nsize 1\n",
+                f"version https://git-lfs.github.com/spec/v1\noid sha256:{'a' * 64}\nsize 12345\n",
             )
             errors = check_docs.run_checks(root)
             self.assertEqual(len(errors), 1)
             self.assertIn("unlisted.example.net", errors[0])
+
+    def test_rejects_spoofed_lfs_pointer_and_scans_html_css(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self._write(root, "submission/data-ledger.md", "| Source |\n|---|\n")
+            self._write(
+                root,
+                "solution/spoof.json",
+                "version https://git-lfs.github.com/spec/v1\n"
+                '{"url": "https://cdn.spoofed.invalid/a.js"}\n',
+            )
+            self._write(
+                root,
+                "solution/web/index.html",
+                '<script src="https://cdn.html-leak.invalid/x.js"></script>\n',
+            )
+            self._write(
+                root,
+                "solution/web/src/index.css",
+                "@import url('https://fonts.css-leak.invalid/font.css');\n",
+            )
+            errors = check_docs.run_checks(root)
+            joined = "\n".join(errors)
+            self.assertIn("cdn.spoofed.invalid", joined)
+            self.assertIn("cdn.html-leak.invalid", joined)
+            self.assertIn("fonts.css-leak.invalid", joined)
 
     def test_strict_placeholders(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
