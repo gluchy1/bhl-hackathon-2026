@@ -422,7 +422,7 @@ export function MapView({
         if (pts.length === 1 || total === 0) cross(pts[0][0], pts[0][1]);
       }
     }
-    if (pois && pk.meta.pois && k > 0.03) {
+    if (pois && pk.meta.pois) {
       ctx.strokeStyle = MAP.casing;
       ctx.lineWidth = 1;
       for (const p of pk.meta.pois) {
@@ -663,6 +663,7 @@ export function MapView({
         aria-label="Mapa paczki regionu"
         className={`absolute inset-0 h-full w-full touch-none ${pickMode ? "cursor-crosshair" : "cursor-grab"}`}
         onPointerDown={(e) => {
+          if (e.button !== 0) return;
           e.currentTarget.setPointerCapture(e.pointerId);
           drag.current = { x: e.clientX, y: e.clientY, moved: 0, id: e.pointerId };
         }}
@@ -682,10 +683,11 @@ export function MapView({
         }}
         onPointerUp={(e) => {
           const d = drag.current;
+          if (!d || d.id !== e.pointerId) return;
           drag.current = null;
           const v = viewRef.current;
           const mode = props.current.pickMode;
-          if (!d || !v || d.moved > 5 || !mode) return;
+          if (!v || d.moved > 5 || !mode) return;
           const r = e.currentTarget.getBoundingClientRect();
           const at = toLonLat(
             props.current.pack,
@@ -694,7 +696,12 @@ export function MapView({
           );
           props.current.onPick(mode, at);
         }}
-        onPointerCancel={() => (drag.current = null)}
+        onPointerLeave={() => {
+          if (hoverRef.current) hoverRef.current.textContent = "";
+        }}
+        onPointerCancel={(e) => {
+          if (drag.current?.id === e.pointerId) drag.current = null;
+        }}
       />
       <div className="pointer-events-none absolute inset-0">{children}</div>
       <div className="absolute top-3 right-3 flex flex-col gap-2">

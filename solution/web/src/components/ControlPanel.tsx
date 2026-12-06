@@ -228,6 +228,7 @@ export function ControlPanel({
               max={300}
               step={5}
               value={c.upstreamDeltaCm}
+              disabled={c.noReading}
               onChange={(v) => onChange({ upstreamDeltaCm: v })}
             />
             <SliderField
@@ -237,6 +238,7 @@ export function ControlPanel({
               max={24}
               step={0.5}
               value={c.upstreamLagH}
+              disabled={c.noReading}
               onChange={(v) => onChange({ upstreamLagH: v })}
             />
           </div>

@@ -214,8 +214,8 @@ export function RouteResultCard({
         />
         <Row
           k="Ominięte mokre odcinki"
-          v={`${num(comparison.avoidedWetM, 0)} m`}
-          sub={`d_crit ${num(dCritCm, 0)} cm`}
+          v={both ? `${num(comparison.avoidedWetM, 0)} m` : "—"}
+          sub={both ? `d_crit ${num(dCritCm, 0)} cm` : "brak przejazdu flood-aware"}
         />
         <Row
           k="H + ΔH"

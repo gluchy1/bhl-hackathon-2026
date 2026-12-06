@@ -73,6 +73,17 @@ test("loads packs from /packs only, runs the SDK and switches packs", async () =
   await waitFor(() => expect(screen.getByText("predictFloodField() → summary")).toBeTruthy());
   expect(screen.getAllByText("NO_SAFE_ROUTE").length).toBeGreaterThan(0);
   expect(screen.queryByText(/bezpieczn/i)).toBeNull();
+  // On NO_SAFE_ROUTE, avoidedWetM is not shown as metres driven around water.
+  expect(screen.getByText("brak przejazdu flood-aware")).toBeTruthy();
+
+  // Backspace + out-of-range typing in a number input clamps on blur without crashing.
+  const ageInput = screen.getByLabelText("Wiek odczytu (h)") as HTMLInputElement;
+  fireEvent.focus(ageInput);
+  fireEvent.change(ageInput, { target: { value: "" } });
+  expect(ageInput.value).toBe("");
+  fireEvent.change(ageInput, { target: { value: "-10" } });
+  fireEvent.blur(ageInput);
+  expect(ageInput.value).toBe("0");
 
   fireEvent.click(within(switcher).getByRole("button", { name: "Synthetic B" }));
   await waitFor(() =>
@@ -82,4 +93,26 @@ test("loads packs from /packs only, runs the SDK and switches packs", async () =
   );
   await waitFor(() => expect(requested).toContain("/packs/synthetic-b.json"));
   expect(requested.every((u) => u.startsWith("/packs/"))).toBe(true);
+});
+
+test("shows retry recovery button when pack loading fails", async () => {
+  let failOnce = true;
+  vi.stubGlobal("fetch", async (url: string) => {
+    if (url.endsWith("/synthetic.json") && failOnce) {
+      failOnce = false;
+      return { ok: false, status: 503, arrayBuffer: async () => new ArrayBuffer(0) } as Response;
+    }
+    const body = files[url];
+    const bytes = new TextEncoder().encode(JSON.stringify(body ?? {}));
+    return {
+      ok: body !== undefined,
+      status: body === undefined ? 404 : 200,
+      arrayBuffer: async () => bytes.buffer,
+    } as unknown as Response;
+  });
+  render(<App />);
+  const retryButtons = await screen.findAllByRole("button", { name: "Spróbuj ponownie" });
+  expect(retryButtons.length).toBeGreaterThan(0);
+  fireEvent.click(retryButtons[0]);
+  await screen.findByText("SDK Telemetry & B2B Integration Preview");
 });
