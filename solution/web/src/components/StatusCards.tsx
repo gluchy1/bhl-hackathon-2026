@@ -153,7 +153,7 @@ export function RouteResultCard({
       <Verdict aware={aware} profile={profile} horizonH={horizonH} dCritCm={dCritCm} />
 
       <div>
-        <div className="grid grid-cols-[1fr_auto_auto] gap-x-4 pb-1 text-xs text-ink-muted">
+        <div className="grid grid-cols-[minmax(0,1fr)_auto_auto] gap-x-3 pb-1 text-xs text-ink-muted">
           <span />
           <span className="w-20 text-right">dystans</span>
           <span className="w-16 text-right">czas</span>
@@ -166,11 +166,11 @@ export function RouteResultCard({
         ).map(([label, r, style]) => (
           <div
             key={label}
-            className="grid grid-cols-[1fr_auto_auto] items-center gap-x-4 py-1 tabular-nums"
+            className="grid grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-x-3 py-1 tabular-nums"
           >
-            <span className="flex items-center gap-2 whitespace-nowrap">
+            <span className="flex min-w-0 items-center gap-2 whitespace-nowrap">
               <LineSwatch style={style} />
-              {label}
+              <span className="truncate">{label}</span>
             </span>
             <span className="w-20 text-right">{cell(r, "distance_m")}</span>
             <span className="w-16 text-right">{cell(r, "time_s")}</span>
