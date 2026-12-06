@@ -1,4 +1,4 @@
-import { useId, useState, type ReactNode } from "react";
+import { useId, useRef, useState, type ReactNode } from "react";
 import {
   CASING_PX,
   COLORS,
@@ -24,6 +24,15 @@ export function LayerSwitcher({
   showPois: boolean;
   onShowPois: (v: boolean) => void;
 }) {
+  const btnRefs = useRef<Partial<Record<LayerId, HTMLButtonElement | null>>>({});
+  const enabled = layers.filter((l) => l.available);
+  const move = (curId: LayerId, delta: number) => {
+    const idx = enabled.findIndex((l) => l.id === curId);
+    if (idx < 0 || enabled.length < 2) return;
+    const next = enabled[(idx + delta + enabled.length) % enabled.length];
+    onChange(next.id);
+    btnRefs.current[next.id]?.focus();
+  };
   return (
     <div className="flex items-center gap-2 border-b border-line bg-surface px-3 py-1">
       <span className="ml-1 shrink-0 text-sm text-ink-muted">Warstwa</span>
@@ -35,12 +44,25 @@ export function LayerSwitcher({
         {layers.map((l) => (
           <button
             key={l.id}
+            ref={(el) => {
+              btnRefs.current[l.id] = el;
+            }}
             type="button"
             role="radio"
             aria-checked={value === l.id}
+            tabIndex={value === l.id ? 0 : -1}
             disabled={!l.available}
             title={l.hint}
             onClick={() => onChange(l.id)}
+            onKeyDown={(e) => {
+              if (e.key === "ArrowRight" || e.key === "ArrowDown") {
+                e.preventDefault();
+                move(l.id, 1);
+              } else if (e.key === "ArrowLeft" || e.key === "ArrowUp") {
+                e.preventDefault();
+                move(l.id, -1);
+              }
+            }}
             className={`${pressable(value === l.id)} shrink-0 whitespace-nowrap`}
           >
             {l.label}
@@ -142,7 +164,7 @@ function Item({ swatch, label }: { swatch: ReactNode; label: string }) {
 /** Open by default only when the map is wide enough to keep it from covering the routes. */
 function wideScreen(): boolean {
   return typeof window.matchMedia === "function"
-    ? window.matchMedia("(min-width: 56.25rem)").matches
+    ? window.matchMedia("(min-width: 64rem)").matches
     : true;
 }
 

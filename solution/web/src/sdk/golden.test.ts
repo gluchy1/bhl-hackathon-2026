@@ -7,8 +7,15 @@ import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { beforeAll, describe, expect, it } from "vite-plus/test";
 import { Terrain, floodInput, modelFromJson, predictFloodField, stageAt } from "./flood";
-import { parsePack } from "./pack";
-import { compareWithNaiveAStar, BLOCKED, EdgeJudge, routeRequest } from "./router";
+import { buildAdjacency, parsePack } from "./pack";
+import {
+  BLOCKED,
+  CAUTION,
+  EdgeJudge,
+  compareWithNaiveAStar,
+  routeFloodAwareAStar,
+  routeRequest,
+} from "./router";
 import type { FloodInput, Model, PackDoc, RegionPack, RouteResult } from "./types";
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -171,6 +178,56 @@ describe("golden parity: synthetic pack", () => {
       expect(blocked).toBe(0);
     }
   });
+
+  it("clamps negative age/horizon, rejects invalid router params, and flags bridge CAUTION/BLOCKED", () => {
+    const st = stageAt(
+      floodInput({ stage_cm: 250, rate_cm_h: 10, data_age_h: -5 }),
+      terrain.model,
+      terrain.gauge,
+      -2,
+    );
+    expect(st.h10_cm).toBeLessThanOrEqual(st.h50_cm);
+    expect(st.h50_cm).toBeLessThanOrEqual(st.h90_cm);
+    expect(() => routeRequest({ start: [0, 0], goal: [0, 0], d_crit_m: 0 })).toThrow(RangeError);
+    expect(() => routeRequest({ start: [0, 0], goal: [0, 0], penalty: 0.5 })).toThrow(RangeError);
+
+    const bridgeE = Array.from(pack.graph.bridge).findIndex((b) => b === 1);
+    const req = routeRequest({ start: [0, 0], goal: [0, 0], bridge_reserve_m: 5 });
+    const jStale = new EdgeJudge(
+      pack,
+      terrain,
+      terrain.model,
+      floodInput({ stage_cm: 200, data_age_h: 9 }),
+      req,
+    );
+    expect(jStale.edge(bridgeE, 0)).toBe(CAUTION);
+    const jHigh = new EdgeJudge(pack, terrain, terrain.model, floodInput({ stage_cm: 650 }), req);
+    expect(jHigh.edge(bridgeE, 0)).toBe(BLOCKED);
+
+    const oneway = new Uint8Array(pack.graph.nEdges).fill(1);
+    const { adjOff, adj } = buildAdjacency(pack.graph.nNodes, pack.graph.u, pack.graph.v, oneway);
+    const onewayPack: RegionPack = {
+      ...pack,
+      graph: { ...pack.graph, oneway, adjOff, adj },
+    };
+    const preset = pack.meta.presets![0];
+    const fwd = routeFloodAwareAStar(
+      onewayPack,
+      terrain,
+      terrain.model,
+      { stage_cm: 100 },
+      { start: preset.from, goal: preset.to, flood_aware: false },
+    );
+    const rev = routeFloodAwareAStar(
+      onewayPack,
+      terrain,
+      terrain.model,
+      { stage_cm: 100 },
+      { start: preset.to, goal: preset.from, flood_aware: false },
+    );
+    expect(fwd.status).toBe("OK");
+    expect(rev.status).toBe("NO_SAFE_ROUTE");
+  });
 });
 
 for (const entry of golden.packs) {
@@ -190,6 +247,8 @@ for (const entry of golden.packs) {
         console.info(
           `[timing] ${entry.pack}#${i} ${pack.width}x${pack.height}: field ${fieldMs.toFixed(2)} ms; naive+aware A* [${routes}] ms`,
         );
+        expect(fieldMs, `${entry.pack}#${i} fieldMs`).toBeLessThan(500);
+        for (const ms of routeMs) expect(ms, `${entry.pack}#${i} routeMs`).toBeLessThan(500);
       });
     });
 

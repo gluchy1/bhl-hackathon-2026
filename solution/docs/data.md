@@ -8,9 +8,9 @@ How external inputs enter the B2B2B Offline Flood Engine SDK, how it is evaluate
 
 | Pack | Grid (30 m) | Roads (junctions / edges / bridges) | Size | Truth | Model shipped |
 |---|---|---|---|---|---|
-| `nysa-2024` | 709 × 590 | 2,939 / 3,577 / 93 | 2.32 MB | EMSR756 AOI03 (655 flood polygons in the AOI) | fitted on Krapkowice (out-of-fold), k = 1.30 |
-| `krapkowice-2024` | 450 × 627 | 1,588 / 1,934 / 38 | 1.44 MB | EMSR756 AOI03 | fitted on Nysa (out-of-fold), k = 1.55 |
-| `warszawa-powisle` | 228 × 295 | 5,895 / 7,306 / 149 | 0.81 MB | none (`has_historical_ems: false`) | mean of both folds (zero-shot) |
+| `nysa-2024` | 709 × 590 | 2,934 / 3,570 / 93 | 2.32 MB | EMSR756 AOI03 (655 flood polygons in the AOI) | fitted on Krapkowice (out-of-fold), k = 1.30 |
+| `krapkowice-2024` | 450 × 627 | 1,584 / 1,927 / 38 | 1.44 MB | EMSR756 AOI03 | fitted on Nysa (out-of-fold), k = 1.55 |
+| `warszawa-powisle` | 228 × 295 | 5,882 / 7,284 / 149 | 0.81 MB | none (`has_historical_ems: false`) | mean of both folds (zero-shot) |
 
 - **Terrain:** Copernicus DEM GLO-30 windows read over HTTP → elevation-constrained REM against an OSM river/canal + GFM reference-water surface (20th percentile within 300 m, assigning each land cell the nearest seed whose river surface is `≤` cell DEM so perched canals/reservoirs cannot produce negative land REM) → 4-connected priority-flood spill level. Stored as `u16` cm + 2000 offset.
 - **Priors:** ISOK WFS 1.1.0 zones classified by scenario text (Q10 ⊂ Q1 ⊂ Q0.2 cumulative, breach, dam).
@@ -21,7 +21,7 @@ How external inputs enter the B2B2B Offline Flood Engine SDK, how it is evaluate
 
 ## Evaluation & backtest
 
-Command: `cd solution && mise run backtest` (read-only, offline, deterministic, ~40 s; `mise run backtest:docs` updates the marked AOI-masked block below without machine latency jitter). The protocol and gates are in the docstring of `engine/backtest.py`, committed in `535dfff` before the first run. Raw counts, out-of-sample, pooled over both folds (fit Krapkowice → score Nysa, fit Nysa → score Krapkowice). All data are real (2024 field data), with no synthetic rows.
+Command: `cd solution && mise run backtest` (read-only, offline, deterministic, ~40 s; `mise run backtest:docs` updates the marked AOI-masked block below without machine latency jitter). The protocol and gates are in the docstring of `engine/backtest.py`, pre-registered in commit `6cac2f7` on `feat/offline-flood-engine-sdk` (squashed to `main` in PR #33, commit `10fb134`) before the first run. Raw counts, out-of-sample, pooled over both folds (fit Krapkowice → score Nysa, fit Nysa → score Krapkowice). All data are real (2024 field data), with no synthetic rows.
 
 ### Run 1 — method v1 (pre-registered; frozen unmasked baseline — see caveat below)
 
@@ -74,20 +74,20 @@ Method v1 (pre-registered; shipped); edge/OD mask: **EMS_AOI (permanent water ex
 
 | Method | cell CSI | cell F1 | false-dry (cells) | edges blocked / caution | false-clear edges | edge recall | blocked precision | over-closure | routes through water | unreachable | needless cut-off | mean detour |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| B0 naive A* | 0.000 | 0.000 | 100% (17510/17510) | 0 / 0 | 40/40 | 0% | — | 0.0 km (0.0%) | 39/120 | 0 | 0 | +0.0% |
-| B1 static ISOK (Q1 %+Q0.2 %) | 0.241 | 0.389 | 24% (4210/17510) | 333 / 0 | 9/40 | 78% | 9.3% (31/333) | 54.4 km (7.9%) | 1/120 | 80 | 76 | +8.4% |
-| B2 gauge-only [asof_strict] | 0.000 | 0.000 | 100% (17510/17510) | 0 / 0 | 40/40 | 0% | — | 0.0 km (0.0%) | 39/120 | 0 | 0 | +0.0% |
-| **B2 gauge-only [asof_trend]** | 0.000 | 0.000 | 100% (17510/17510) | 0 / 0 | 40/40 | 0% | — | 0.0 km (0.0%) | 39/120 | 0 | 0 | +0.0% |
-| B2 gauge-only [proxy_live] | 0.294 | 0.454 | 35% (6053/17510) | 175 / 0 | 12/40 | 70% | 16.0% (28/175) | 30.0 km (4.4%) | 1/120 | 66 | 62 | +7.6% |
-| B2 gauge-only [sameday] | 0.232 | 0.377 | 29% (5040/17510) | 326 / 0 | 10/40 | 75% | 9.2% (30/326) | 53.8 km (7.8%) | 1/120 | 80 | 76 | +8.4% |
-| CANDIDATE [asof_strict] | 0.001 | 0.001 | 100% (17498/17510) | 235 / 229 | 6/40 | 85% | 11.1% (26/235) | 64.4 km (9.4%) | 30/120 | 27 | 23 | +37.0% |
-| **CANDIDATE [asof_trend]** | 0.021 | 0.041 | 98% (17095/17510) | 412 / 613 | 6/40 | 85% | 7.3% (30/412) | 100.7 km (14.6%) | 0/120 | 67 | 63 | +27.3% |
-| CANDIDATE [proxy_live] | 0.166 | 0.285 | 36% (6283/17510) | 1182 / 114 | 5/40 | 88% | 3.0% (35/1182) | 205.4 km (29.8%) | 0/120 | 82 | 78 | +25.3% |
-| CANDIDATE [sameday] | 0.150 | 0.260 | 28% (4982/17510) | 1515 / 88 | 2/40 | 95% | 2.5% (38/1515) | 260.8 km (37.9%) | 0/120 | 100 | 96 | +0.0% |
-| ablation: no terrain (ISOK priors as penalty) | 0.253 | 0.404 | 37% (6515/17510) | 0 / 293 | 15/40 | 62% | — | 0.0 km (0.0%) | 41/120 | 0 | 0 | +4.2% |
-| ablation: no connectivity (spill = REM) | 0.032 | 0.061 | 96% (16801/17510) | 691 / 486 | 6/40 | 85% | 4.5% (31/691) | 148.5 km (21.6%) | 0/120 | 78 | 74 | +30.5% |
-| ablation: + GFM (same scene, T+3.1 h, not independent) | 0.017 | 0.034 | 98% (17198/17510) | 412 / 613 | 6/40 | 85% | 7.3% (30/412) | 100.7 km (14.6%) | 0/120 | 67 | 63 | +27.3% |
-| Oracle: observed EMSR756 | 1.000 | 1.000 | 0% (0/17510) | 40 / 0 | 0/40 | 100% | 100.0% (40/40) | 0.0 km (0.0%) | 0/120 | 4 | 0 | +41.6% |
+| B0 naive A* | 0.000 | 0.000 | 100% (17510/17510) | 0 / 0 | 40/40 | 0% | — | 0.0 km (0.0%) | 39/120 | 1 | 0 | +0.0% |
+| B1 static ISOK (Q1 %+Q0.2 %) | 0.241 | 0.389 | 24% (4210/17510) | 333 / 0 | 9/40 | 78% | 9.3% (31/333) | 54.6 km (7.9%) | 1/120 | 80 | 75 | +8.4% |
+| B2 gauge-only [asof_strict] | 0.000 | 0.000 | 100% (17510/17510) | 0 / 0 | 40/40 | 0% | — | 0.0 km (0.0%) | 39/120 | 1 | 0 | +0.0% |
+| **B2 gauge-only [asof_trend]** | 0.000 | 0.000 | 100% (17510/17510) | 0 / 0 | 40/40 | 0% | — | 0.0 km (0.0%) | 39/120 | 1 | 0 | +0.0% |
+| B2 gauge-only [proxy_live] | 0.294 | 0.454 | 35% (6053/17510) | 175 / 0 | 12/40 | 70% | 16.0% (28/175) | 30.1 km (4.4%) | 1/120 | 66 | 61 | +7.6% |
+| B2 gauge-only [sameday] | 0.232 | 0.377 | 29% (5040/17510) | 326 / 0 | 10/40 | 75% | 9.2% (30/326) | 54.0 km (7.8%) | 1/120 | 80 | 75 | +8.4% |
+| CANDIDATE [asof_strict] | 0.001 | 0.001 | 100% (17498/17510) | 235 / 323 | 1/40 | 98% | 11.1% (26/235) | 64.6 km (9.4%) | 30/120 | 27 | 22 | +38.2% |
+| **CANDIDATE [asof_trend]** | 0.021 | 0.041 | 98% (17095/17510) | 412 / 707 | 1/40 | 98% | 7.3% (30/412) | 101.0 km (14.6%) | 0/120 | 67 | 62 | +29.5% |
+| CANDIDATE [proxy_live] | 0.166 | 0.285 | 36% (6283/17510) | 1182 / 189 | 2/40 | 95% | 3.0% (35/1182) | 206.0 km (29.9%) | 0/120 | 82 | 77 | +25.2% |
+| CANDIDATE [sameday] | 0.150 | 0.260 | 28% (4982/17510) | 1515 / 88 | 2/40 | 95% | 2.5% (38/1515) | 261.6 km (37.9%) | 0/120 | 100 | 95 | +0.0% |
+| ablation: no terrain (ISOK priors as penalty) | 0.253 | 0.404 | 37% (6515/17510) | 0 / 387 | 10/40 | 75% | — | 0.0 km (0.0%) | 39/120 | 1 | 0 | +5.4% |
+| ablation: no connectivity (spill = REM) | 0.032 | 0.061 | 96% (16801/17510) | 691 / 580 | 1/40 | 98% | 4.5% (31/691) | 148.9 km (21.6%) | 0/120 | 78 | 73 | +32.8% |
+| ablation: + GFM (same scene, T+3.1 h, not independent) | 0.017 | 0.034 | 98% (17198/17510) | 412 / 707 | 1/40 | 98% | 7.3% (30/412) | 101.0 km (14.6%) | 0/120 | 67 | 62 | +29.5% |
+| Oracle: observed EMSR756 | 1.000 | 1.000 | 0% (0/17510) | 40 / 0 | 0/40 | 100% | 100.0% (40/40) | 0.0 km (0.0%) | 0/120 | 5 | 0 | +41.8% |
 | ablation: + EGMS | n/a: the open EGMS mirror covers only Cyprus (probe 2026-12-05); no Polish data | | | | | | | | | | | |
 
 - Fold → `nysa-2024` (fit on `krapkowice-2024`): k = 1.30, p_block = 0.300, p_warn = 0.150, weights = bias -3.39, dh +1.11, q10 +0.20, q1 +0.19, q02 +0.46, breach +1.00, slope +0.43, gfm +0.00; test forecast h50 (cm) asof_strict 316, asof_trend 368, proxy_live 537, sameday 595 (ref 164, warning 380, alarm 450).
@@ -96,8 +96,7 @@ Method v1 (pre-registered; shipped); edge/OD mask: **EMS_AOI (permanent water ex
 
 Honest misses (primary regime):
 
-- Bridges (5/6 false-clear edges): `nysa-2024` edges 2267, 2272, 2499; `krapkowice-2024` edges 1094, 1463 — deck kept CLEAR while P50 rise ≤ bridge_reserve_m.
-- `krapkowice-2024` edge 423 (midpoint 17.933 E 50.444 N, 665 m): false-clear (min spill 3.04 m, outside ISOK — likely local drainage or DSM height bias).
+- `krapkowice-2024` edge 419 (midpoint 17.933 E 50.444 N, 668 m): false-clear (min spill 3.04 m, outside ISOK — likely local drainage or DSM height bias).
 - Cell false-dry / map calibration: `nysa-2024` CSI 0.045 (TP 415, FP 2330, FN 6563); `krapkowice-2024` CSI 0.000 (TP 0, FP 0, FN 10532).
 
 Gates (primary regime, pooled):
@@ -143,20 +142,20 @@ v2 gates (primary regime, pooled):
 
 ### Sentinel-1 (GFM) and EGMS ablations
 
-- **+GFM (Sentinel-1, same scene as the truth):** the one-sided fit gives GFM a positive weight in both folds. In both Run 1 (`683 / 661`) and Run 1b (`412 / 613`, cell CSI 0.021 → 0.017 as threshold shifts slightly), **no edge changes zone** and every route metric is identical. Closures are driven by depth, while GFM only moves `p`. Because the GFM scene and the EMS truth come from the same acquisition, even any cell-level shift is not independent evidence. GFM stays an optional input.
+- **+GFM (Sentinel-1, same scene as the truth):** the one-sided fit gives GFM a positive weight in both folds (shipped separately as `gfm_model`, never grafted onto `model`). In both Run 1 (`683 / 661`) and Run 1b (`412 / 707`, cell CSI 0.021 → 0.017 as threshold shifts slightly), **no edge changes zone** and every route metric is identical. Closures are driven by depth, while GFM only moves `p`. Because the GFM scene and the EMS truth come from the same acquisition, even any cell-level shift is not independent evidence. GFM stays an optional input.
 - **+EGMS:** not run. The open mirror has no Polish data (see the probe above), and the row is reported as `n/a` rather than dropped.
 
 ### Verdict (proposed; the team signs off per prep/validation.md)
 
 - **v1 (Run 1b, AOI-masked): `go with changes`** on the narrow claim and **`no-go` on "better than the ISOK map"**:
   - Passes the safety gate G1: **0/120 routes through observed water** vs 1/120 for static ISOK and 39/120 for naive A\* (Run 1 unmasked: 0/120 vs 1/120 and 28/120).
-  - Passes G4: edge recall **85 % (34/40)** vs 0 % for the gauge-only rule, using only data known at 05:01 UTC (Run 1 unmasked: 82 %, 36/44).
-  - Fails G2: **63 needless cut-offs** vs 76 for ISOK (−17 %, short of the −50 % target; Run 1 unmasked: 72 vs 98).
+  - Passes G4: edge recall **98 % (39/40)** vs 0 % for the gauge-only rule, using only data known at 05:01 UTC (Run 1 unmasked: 82 %, 36/44; bridges now enter `CAUTION` under stale `UNCERTAIN` data per #38).
+  - Fails G2: **62 needless cut-offs** vs 75 for ISOK (−17 %, short of the −50 % target; Run 1 unmasked: 72 vs 98).
   - Fails G3: blocked precision **7.3 % (30/412)** vs 9.3 % (31/333) for ISOK (Run 1 unmasked: 5.1 % vs 8.3 %).
   - Fails G5: cell CSI **0.021** vs 0.241 (Run 1 unmasked: 0.025 vs 0.241).
   - It still over-closes (**14.6 %** of scored network length vs 7.9 % for ISOK; improved from 19.0 % in Run 1).
-- **Pitch-safe claims** (with n, Run 1b AOI-masked): "out of sample inside the EMS AOI, flood-aware routing never sent a test trip into observed water (0/120; naive A\* 39/120, static ISOK 1/120), and cut off 17 % fewer trips needlessly than the static ISOK map (63 vs 76 of 120)", "with only the data available at 05:01, the gauge-only rule saw 0 % of the flooded roads; our engine flagged 85 % (34/40)". Not pitch-safe: any map-accuracy claim (CSI is far below ISOK) or lead-time claim.
-- **Stage 3 (blind red-team set) has not run.** The verdict stays proposed until the team signs it off.
+- **Pitch-safe claims** (with n, Run 1b AOI-masked; Stage 3 blind red-team deferred per [brief.md#decisions](../../prep/brief.md#decisions)): "out of sample inside the EMS AOI, flood-aware routing never sent a test trip into observed water (0/120; naive A\* 39/120, static ISOK 1/120), and cut off 17 % fewer trips needlessly than the static ISOK map (62 vs 75 of 120)", "with only the data available at 05:01, the gauge-only rule saw 0 % of the flooded roads; our engine flagged 98 % (39/40)". Not pitch-safe: any map-accuracy claim (CSI is far below ISOK) or lead-time claim.
+- **Stage 3 (blind red-team set) has not run.** Deferred past the 24 h hackathon scope (see [brief.md#decisions](../../prep/brief.md#decisions)); verdict remains proposed until team sign-off.
 
 ### IMGW daily-archive sensitivity (14.09 vs 15.09)
 
@@ -164,8 +163,8 @@ Rows `[asof_strict]`, `[asof_trend]`, `[proxy_live]` and `[sameday]` above feed 
 
 ### Limits / honest misses
 
-- **Bridges (5 of the 6 false-clear edges in Run 1b; 7 of 8 in unmasked Run 1):** the router keeps bridge decks open until the water is 5 m above the river. EMS marks those bridges as inside the flood polygons (Nysa edges 2267, 2272, 2499 around 17.39 E 50.48 N; Krapkowice 1094, 1463 — plus 876, 1118 in Run 1 which only touched `EMS_FLOOD` on permanent water). Whether a deck was passable is unknown, but a fleet product must not assume it. The fix is a bridge-approach rule plus per-bridge deck elevations.
-- **Krapkowice edge 423 (midpoint 17.933 E 50.444 N, 665 m):** flooded per EMS but outside every ISOK zone, with a spill level of 3.04 m. Terrain says dry. The likely cause is local drainage or rain flooding, which a river-stage model cannot see.
+- **Bridges (flagged `CAUTION` under `UNCERTAIN` in Run 1b; 7 of 8 false-clear edges in Run 1):** bridges stay passable until P50 water exceeds `bridge_reserve_m` (5 m), and now enter `CAUTION` whenever `w90 > bridge_reserve_m` or stage status is `UNCERTAIN` (such as 19 h stale data in `asof_trend`). Per-bridge deck elevations and bridge-approach flood checks remain a roadmap item.
+- **Krapkowice edge 419 (formerly edge 423 before #38; midpoint 17.933 E 50.444 N, 668 m):** the sole false-clear flooded edge in Run 1b (`1/40`); flooded per EMS but outside every ISOK zone, with a spill level of 3.04 m. Terrain says dry — likely local drainage or pluvial flooding, which a river-stage model cannot see.
 - **Over-closure in v1 (14.6 % of scored network in Run 1b; 19.0 % in Run 1):** the calibrated stage scale k = 1.30–1.55 means "the floodplain rises ~1.3–1.5× the gauge rise", which is physically implausible. k is only identified through the logistic likelihood. Blocking on uncalibrated depth is what drives the low precision; v2 shows that the obvious fix breaks safety.
 - **The cell map is not the product:** in the primary regime the Krapkowice fold predicts no cell above `p_block` (CSI 0.000, 10,532 flooded cells missed). Nysa scores 0.045 (415 hits vs 2,330 false wet in Run 1b; down from 7,140 false wet before the #35 REM fix). The routing result comes from the depth quantiles on edges, not from this probability map.
 - **Truth is a lower bound:** EMS is SAR-derived and under-maps towns. Many "false wet" cells may be real water, and some "needless" cut-offs would have become needed hours later (the image is on the rising limb).

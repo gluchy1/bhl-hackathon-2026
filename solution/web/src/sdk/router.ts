@@ -7,9 +7,12 @@
  * - CAUTION (1): depth_p90 >= d_crit, or p_flood >= p_warn; travel time x `penalty`.
  * - CLEAR (0): plain travel time. CLEAR means "no signal in our data", never "safe".
  *
- * Bridges ignore the cells under the deck until the P50 water height above the river exceeds
- * `bridge_reserve_m`, then they are BLOCKED. Heuristic: haversine / v_max. Ties break on node
- * index, so Python and TypeScript return identical paths.
+ * Bridges ignore cells under the deck until P50 water height exceeds `bridge_reserve_m` (BLOCKED),
+ * and enter CAUTION when `w90_m > bridge_reserve_m` or stage status is UNCERTAIN.
+ * Heuristic: haversine / v_max (admissible with haversine edge lengths and `penalty >= 1.0`).
+ * On time-varying flood waves, single-label A* with permanent node closure acts as a fast greedy
+ * time-dependent heuristic rather than an exact multi-label shortest-path solver. Ties break on
+ * node index, so Python and TypeScript return identical paths.
  */
 
 import { DH_CLIP, Z_CLIP, floodInput, stageAt, type FloodInputLike, type Terrain } from "./flood";
@@ -46,11 +49,19 @@ export interface FullRouteRequest {
 }
 
 export function routeRequest(r: RouteRequest): FullRouteRequest {
+  const d_crit_m = r.d_crit_m ?? 0.15;
+  const penalty = r.penalty ?? 4.0;
+  if (!Number.isFinite(d_crit_m) || d_crit_m <= 0.0) {
+    throw new RangeError(`d_crit_m must be > 0, got ${String(d_crit_m)}`);
+  }
+  if (!Number.isFinite(penalty) || penalty < 1.0) {
+    throw new RangeError(`penalty must be >= 1.0, got ${String(penalty)}`);
+  }
   return {
     start: r.start,
     goal: r.goal,
-    d_crit_m: r.d_crit_m ?? 0.15,
-    penalty: r.penalty ?? 4.0,
+    d_crit_m,
+    penalty,
     bridge_reserve_m: r.bridge_reserve_m ?? 5.0,
     flood_aware: r.flood_aware ?? true,
   };
@@ -120,11 +131,12 @@ export class EdgeJudge {
   }
 
   private bucket(t_h: number): Bucket {
-    // Quarter-hour buckets keep the field piecewise constant (and identical across ports).
-    const b = Math.floor(t_h * 4.0);
+    // Quarter-hour buckets relative to `inp.horizon_h` keep departure aligned with
+    // `predictFloodField` for any horizon while remaining piecewise constant and port-identical.
+    const b = Math.floor(Math.max(0.0, t_h - this.inp.horizon_h) * 4.0);
     let entry = this.buckets.get(b);
     if (!entry) {
-      const stage = stageAt(this.inp, this.model, this.terrain.gauge, b / 4.0);
+      const stage = stageAt(this.inp, this.model, this.terrain.gauge, this.inp.horizon_h + b / 4.0);
       entry = { stage, zones: new Int8Array(this.pack.graph.nEdges).fill(-1) };
       this.buckets.set(b, entry);
     }
@@ -155,8 +167,13 @@ export class EdgeJudge {
     const canBlock = this.inp.stage_cm !== null && st.w50_m > 0.0;
     if (g.bridge[e]) {
       if (canBlock && st.w50_m > req.bridge_reserve_m) return [BLOCKED, 0.0, 0.0, 1.0];
+      if (st.w90_m > req.bridge_reserve_m || st.status === "UNCERTAIN")
+        return [CAUTION, 0.0, 0.0, 0.0];
       return [CLEAR, 0.0, 0.0, 0.0];
     }
+    const startK = g.sampleOff[e];
+    const endK = g.sampleOff[e + 1];
+    if (startK === endK) return [CAUTION, 0.0, 0.0, 0.0];
     const { rem } = this.terrain;
     const { spillEff, zStatic, model } = this;
     const useTerrain = model.use_terrain;
@@ -167,7 +184,7 @@ export class EdgeJudge {
     let d50 = 0.0;
     let d90 = 0.0;
     let p = 0.0;
-    for (let k = g.sampleOff[e]; k < g.sampleOff[e + 1]; k++) {
+    for (let k = startK; k < endK; k++) {
       const c = g.samples[k];
       let z = zStatic[c];
       let c50 = 0.0;
@@ -249,6 +266,9 @@ function runAStar(
     res.expanded += 1;
     if (n === goal) break;
     const t_h = inp.horizon_h + arrival[n] / 3600.0;
+    if (req.flood_aware && judge.stage(t_h).status === "UNCERTAIN") {
+      res.flood_status = "UNCERTAIN";
+    }
     for (let k = adjOff[n]; k < adjOff[n + 1]; k++) {
       const e = adj[k];
       const m = u[e] === n ? v[e] : u[e];
@@ -284,16 +304,23 @@ function runAStar(
     res.nodes = nodes;
     res.edges = edges;
     res.cost = best[goal];
-    // Annotate every edge with its zone at the actual arrival time (also for the naive route).
+    // Annotate every edge with its zone at the actual arrival time (also for the naive route),
+    // and propagate worst flood_status across departure, every traversed edge, and goal arrival.
+    res.flood_status = judge.stage(inp.horizon_h).status;
     let t_s = 0.0;
     for (const e of edges) {
       const travel = lengthM[e] / (speedKmh[e] / 3.6);
-      const zone = judge.edge(e, inp.horizon_h + t_s / 3600.0);
+      const t_edge = inp.horizon_h + t_s / 3600.0;
+      if (judge.stage(t_edge).status === "UNCERTAIN") res.flood_status = "UNCERTAIN";
+      const zone = judge.edge(e, t_edge);
       res.zones.push(zone);
       res.distance_m += lengthM[e];
       if (zone === CAUTION) res.caution_m += lengthM[e];
       else if (zone === BLOCKED) res.blocked_m += lengthM[e];
       t_s += travel;
+    }
+    if (judge.stage(inp.horizon_h + t_s / 3600.0).status === "UNCERTAIN") {
+      res.flood_status = "UNCERTAIN";
     }
     res.time_s = t_s;
   }

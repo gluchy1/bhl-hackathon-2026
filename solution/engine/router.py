@@ -8,9 +8,13 @@ Each edge (u, v) is judged at the arrival time at u (decision horizon + travel s
 - CAUTION (zone 2): depth_p90 >= d_crit, or p_flood >= p_warn; travel time x `penalty`.
 - CLEAR (zone 1): plain travel time. CLEAR means "no signal in our data", never "safe".
 
-Bridges ignore the cells under the deck until the P50 water height above the river exceeds
-`bridge_reserve_m`, then they are BLOCKED. Heuristic: haversine / v_max (admissible because every
-cost >= travel time). Ties break on node index, so Python and TypeScript return identical paths.
+- Bridges ignore the cells under the deck until the P50 water height above the river exceeds
+  `bridge_reserve_m` (BLOCKED), and enter CAUTION when `w90_m > bridge_reserve_m` or stage status
+  is UNCERTAIN.
+- Heuristic: haversine / v_max (admissible when edge lengths use haversine and `penalty >= 1.0`).
+  On time-varying flood waves, single-label A* with permanent node closure (`closed.add(n)`) acts
+  as a fast greedy time-dependent heuristic rather than an exact multi-label shortest-path solver.
+  Ties break on node index, so Python and TypeScript return identical paths.
 """
 
 from __future__ import annotations
@@ -21,7 +25,7 @@ import time
 from dataclasses import dataclass, field
 from typing import Literal
 
-from engine.flood import FloodInput, Model, Stage, Terrain, cell_state, stage_at
+from engine.flood import UNCERTAIN, FloodInput, Model, Stage, Terrain, cell_state, stage_at
 from engine.pack import Pack
 
 CLEAR, CAUTION, BLOCKED = 0, 1, 2
@@ -96,11 +100,14 @@ class EdgeJudge:
         self._stages: dict[int, Stage] = {}
 
     def stage(self, t_h: float) -> Stage:
-        # Quarter-hour buckets keep the field piecewise constant (and identical across ports).
-        bucket = math.floor(t_h * 4.0)
+        # Quarter-hour buckets relative to `inp.horizon_h` keep departure aligned with
+        # `predict_field` for any horizon while remaining piecewise constant and port-identical.
+        bucket = math.floor(max(0.0, t_h - self.inp.horizon_h) * 4.0)
         st = self._stages.get(bucket)
         if st is None:
-            st = stage_at(self.inp, self.model, self.terrain.gauge, bucket / 4.0)
+            st = stage_at(
+                self.inp, self.model, self.terrain.gauge, self.inp.horizon_h + bucket / 4.0
+            )
             self._stages[bucket] = st
         return st
 
@@ -114,9 +121,15 @@ class EdgeJudge:
         if g.bridge[e]:
             if can_block and st.w50_m > req.bridge_reserve_m:
                 return BLOCKED, 0.0, 0.0, 1.0
+            if st.w90_m > req.bridge_reserve_m or st.status == UNCERTAIN:
+                return CAUTION, 0.0, 0.0, 0.0
             return CLEAR, 0.0, 0.0, 0.0
+        start_k, end_k = int(g.sample_off[e]), int(g.sample_off[e + 1])
+        if start_k == end_k:
+            # Edge without grid samples has unknown terrain exposure: flag CAUTION, never CLEAR.
+            return CAUTION, 0.0, 0.0, 0.0
         d50 = d90 = p = 0.0
-        for k in range(int(g.sample_off[e]), int(g.sample_off[e + 1])):
+        for k in range(start_k, end_k):
             _, c50, c90, cp = cell_state(self.terrain, self.model, self.inp, st, int(g.samples[k]))
             d50 = max(d50, c50)
             d90 = max(d90, c90)
@@ -131,6 +144,10 @@ class EdgeJudge:
 def route(
     pack: Pack, terrain: Terrain, model: Model, inp: FloodInput, req: RouteRequest
 ) -> RouteResult:
+    if not math.isfinite(req.penalty) or req.penalty < 1.0:
+        raise ValueError(f"penalty must be >= 1.0, got {req.penalty!r}")
+    if not math.isfinite(req.d_crit_m) or req.d_crit_m <= 0.0:
+        raise ValueError(f"d_crit_m must be > 0, got {req.d_crit_m!r}")
     t0 = time.perf_counter()
     g = pack.graph
     judge = EdgeJudge(pack, terrain, model, inp)
@@ -138,6 +155,9 @@ def route(
     goal = snap(pack, *req.goal)
     flood_status = judge.stage(inp.horizon_h).status
     res = RouteResult("NO_SAFE_ROUTE", flood_status, start, goal)
+    if start < 0 or goal < 0:
+        res.compute_ms = (time.perf_counter() - t0) * 1000.0
+        return res
     v_max = max(float(s) for s in g.speed_kmh) / 3.6
     glon, glat = float(g.lon[goal]), float(g.lat[goal])
 
@@ -158,6 +178,8 @@ def route(
         if n == goal:
             break
         t_h = inp.horizon_h + arrival[n] / 3600.0
+        if req.flood_aware and judge.stage(t_h).status == UNCERTAIN:
+            res.flood_status = UNCERTAIN
         for k in range(int(g.adj_off[n]), int(g.adj_off[n + 1])):
             e = int(g.adj[k])
             m = int(g.v[e]) if int(g.u[e]) == n else int(g.u[e])
@@ -188,11 +210,16 @@ def route(
         res.status = "OK"
         res.nodes, res.edges = nodes, edges
         res.cost = best[goal]
-        # Annotate every edge with its zone at the actual arrival time (also for the naive route).
+        # Annotate every edge with its zone at the actual arrival time (also for the naive route),
+        # and propagate worst flood_status across departure, every traversed edge, and goal arrival.
+        res.flood_status = judge.stage(inp.horizon_h).status
         t_s = 0.0
         for e in edges:
             travel = float(g.length_m[e]) / (float(g.speed_kmh[e]) / 3.6)
-            zone = judge.edge(e, inp.horizon_h + t_s / 3600.0, req)[0]
+            t_edge = inp.horizon_h + t_s / 3600.0
+            if judge.stage(t_edge).status == UNCERTAIN:
+                res.flood_status = UNCERTAIN
+            zone = judge.edge(e, t_edge, req)[0]
             res.zones.append(zone)
             res.distance_m += float(g.length_m[e])
             if zone == CAUTION:
@@ -200,6 +227,8 @@ def route(
             elif zone == BLOCKED:
                 res.blocked_m += float(g.length_m[e])
             t_s += travel
+        if judge.stage(inp.horizon_h + t_s / 3600.0).status == UNCERTAIN:
+            res.flood_status = UNCERTAIN
         res.time_s = t_s
     res.compute_ms = (time.perf_counter() - t0) * 1000.0
     return res

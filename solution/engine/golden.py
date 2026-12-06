@@ -11,6 +11,7 @@ probabilities within `tolerance` and identical route nodes, edges, zones and sta
 from __future__ import annotations
 
 import json
+import math
 from dataclasses import asdict, replace
 from pathlib import Path
 from typing import Any
@@ -30,7 +31,7 @@ from engine.pack import (
     load_pack,
     parse_pack,
 )
-from engine.router import PROFILES, RouteRequest, RouteResult, compare_with_naive
+from engine.router import PROFILES, RouteRequest, RouteResult, compare_with_naive, haversine
 
 OUT = Path(__file__).resolve().parents[1] / "tests" / "fixtures" / "golden_vectors.json"
 N_CELLS = 64
@@ -78,7 +79,20 @@ def synthetic_doc() -> dict[str, Any]:
         samples += cs
         sample_off.append(len(samples))
         (x1, y1), (x2, y2) = nodes[a], nodes[b]
-        length_dm.append(round(np.hypot((x2 - x1) * kx, (y2 - y1) * 110_540) * 10))
+        length_dm.append(
+            max(
+                1,
+                math.ceil(
+                    haversine(
+                        round(x1 * 1e6) / 1e6,
+                        round(y1 * 1e6) / 1e6,
+                        round(x2 * 1e6) / 1e6,
+                        round(y2 * 1e6) / 1e6,
+                    )
+                    * 10.0
+                ),
+            )
+        )
     south = north - h * 30 / 110_540
     east = west + w * 30 / kx
 
@@ -110,6 +124,7 @@ def synthetic_doc() -> dict[str, Any]:
             "length_dm": encode_array(np.array(length_dm), "u32"),
             "speed_kmh": encode_array(np.array([30] * len(edges)), "u8"),
             "bridge": encode_array(np.array([br for _, _, br in edges]), "u8"),
+            "oneway": encode_array(np.zeros(len(edges), dtype=np.uint8), "u8"),
             "sample_off": encode_array(np.array(sample_off), "u32"),
             "samples": encode_array(np.array(samples), "u32"),
         },
@@ -216,6 +231,19 @@ def main() -> None:
         case(syn, syn_model, FloodInput(stage_cm=520.0, rate_cm_h=10.0, horizon_h=6.0), ["car"]),
         case(syn, syn_model, FloodInput(stage_cm=None), ["car"]),
         case(syn, syn_model, FloodInput(stage_cm=300.0, data_age_h=9.0), ["van"]),
+        case(
+            syn,
+            syn_model,
+            FloodInput(stage_cm=250.0, upstream_delta_cm=120.0, upstream_lag_h=1.0, horizon_h=4.0),
+            ["car"],
+        ),
+        case(
+            syn,
+            syn_model,
+            FloodInput(stage_cm=330.0, rate_cm_h=-8.0, horizon_h=6.0),
+            ["car", "truck"],
+        ),
+        case(syn, syn_model, FloodInput(stage_cm=650.0), ["car"]),
     ]
     packs = []
     for pid in available_packs():
@@ -243,8 +271,11 @@ def main() -> None:
                 ["car"],
             ),
         ]
-        if pack.meta.get("arrays", {}).get("gfm") is not None or "gfm" in pack.arrays:
-            cases.append(case(pack, model, replace(base, use_gfm=True), []))
+        if "gfm" in pack.arrays:
+            gfm_model = (
+                Model.from_json(pack.meta["gfm_model"]) if "gfm_model" in pack.meta else model
+            )
+            cases.append(case(pack, gfm_model, replace(base, use_gfm=True), ["car"]))
         packs.append({"pack": pid, "cases": cases})
         print(f"{pid}: {len(cases)} cases")
     doc = {

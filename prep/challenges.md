@@ -17,5 +17,5 @@ Verified 2026-12-05 from official task PDF (`ZADANIE Software — Cyfrowa Tarcza
   2. **Dyspozytornia floty awaryjnej i mikro-logistyka kryzysowa:** Routing technical crews / critical supplies around dynamically failing road nodes (flooded streets, hospital prioritization).
   3. **Weryfikacja zagrożeń:** Aggregating citizen crisis reports, filtering duplicates and false alarms, generating a clear situational picture for crisis HQ.
   4. **Optymalizator zużycia zasobów w obiekcie autonomicznym:** Monitoring & survival-time simulation for an isolated facility (field hospital / campus) on shrinking energy, water, and fuel reserves.
-- **Target users:** TBD (lock when selecting idea in [ideas.md](ideas.md))
-- **Strongest demo angle:** TBD (lock when selecting idea in [ideas.md](ideas.md))
+- **Target users:** B2: navigation, TMS and fleet-telematics platforms embedding the SDK; B3: logistics, courier and field-service fleet dispatchers & drivers ([brief.md](brief.md#goals)).
+- **Strongest demo angle:** 100% offline airplane-mode PWA sandbox comparing naive shortest A\* vs flood-aware 3-zone A\* on real 2024 EMSR756 regions (`nysa-2024`, `krapkowice-2024`) plus zero-shot `warszawa-powisle` ([pitch.md](../submission/pitch.md)).

@@ -25,4 +25,5 @@ test("parses the IMGW hydro answer into stage and data age", () => {
   });
   expect(parseImgwReading(row, "150170060", now)?.stageCm).toBe(140);
   expect(parseImgwReading({ ...row, stan_wody: null }, "150170060", now)).toBeNull();
+  expect(parseImgwReading([{ ...row, id_stacji: "999999999" }], "150170060", now)).toBeNull();
 });

@@ -50,7 +50,7 @@ export function parseImgwReading(
   nowMs: number = Date.now(),
 ): ImgwReading | null {
   const rows = (Array.isArray(json) ? json : [json]) as ImgwRow[];
-  const row = rows.find((r) => r && String(r.id_stacji) === stationId) ?? rows[0];
+  const row = rows.find((r) => r && String(r.id_stacji) === stationId);
   if (!row || row.stan_wody === null || row.stan_wody === undefined) return null;
   const stageCm = Number(row.stan_wody);
   const measured = row.stan_wody_data_pomiaru ?? "";

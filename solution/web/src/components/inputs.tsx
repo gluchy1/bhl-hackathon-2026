@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { field } from "./styles";
 
 export function Section({
@@ -43,6 +43,16 @@ export function SliderField({
   hint?: string;
 }) {
   const id = `f-${label.replace(/\W+/g, "-")}`;
+  const [draft, setDraft] = useState<string | null>(null);
+  const clamp = (v: number) => Math.min(max, Math.max(min, v));
+  const safeVal = Number.isFinite(value) ? value : min;
+  const commit = (raw: string) => {
+    const parsed = Number(raw);
+    if (raw.trim() !== "" && Number.isFinite(parsed)) {
+      onChange(clamp(parsed));
+    }
+    setDraft(null);
+  };
   return (
     <div className={disabled ? "opacity-45" : undefined} title={hint}>
       <div className="flex items-center justify-between gap-2">
@@ -54,12 +64,29 @@ export function SliderField({
             type="number"
             aria-label={`${label} (${unit})`}
             className={`${field} w-24 text-right tabular-nums`}
-            value={Number.isFinite(value) ? value : 0}
+            min={min}
+            max={max}
             step={step}
+            value={draft ?? String(safeVal)}
             disabled={disabled}
+            onFocus={() => setDraft(String(safeVal))}
             onChange={(e) => {
-              const v = e.currentTarget.valueAsNumber;
-              if (Number.isFinite(v)) onChange(v);
+              const raw = e.currentTarget.value;
+              setDraft(raw);
+              const v = Number(raw);
+              if (raw.trim() !== "" && Number.isFinite(v) && v >= min && v <= max) {
+                onChange(v);
+              }
+            }}
+            onBlur={(e) => commit(e.currentTarget.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") {
+                commit(e.currentTarget.value);
+                e.currentTarget.blur();
+              } else if (e.key === "Escape") {
+                setDraft(null);
+                e.currentTarget.blur();
+              }
             }}
           />
           <span className="w-9 text-xs text-ink-muted">{unit}</span>
@@ -71,9 +98,12 @@ export function SliderField({
         min={min}
         max={max}
         step={step}
-        value={Math.min(max, Math.max(min, value))}
+        value={clamp(safeVal)}
         disabled={disabled}
-        onChange={(e) => onChange(e.currentTarget.valueAsNumber)}
+        onChange={(e) => {
+          setDraft(null);
+          onChange(clamp(e.currentTarget.valueAsNumber));
+        }}
         className="block h-12 w-full split:h-8"
       />
     </div>

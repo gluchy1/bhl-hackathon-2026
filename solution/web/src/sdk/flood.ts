@@ -111,7 +111,7 @@ export function stageAt(inp: FloodInput, model: Model, gauge: Gauge, t_h: number
       reasons: ["no gauge reading"],
     };
   }
-  const s = inp.data_age_h + t_h;
+  const s = Math.max(0.0, inp.data_age_h + t_h);
   let h50 = inp.stage_cm + inp.rate_cm_h * model.tau_h * (1.0 - Math.exp(-s / model.tau_h));
   if (inp.upstream_delta_cm !== 0.0) {
     const late = Math.max(0.0, s - inp.upstream_lag_h);
@@ -164,6 +164,7 @@ export class Terrain {
   readonly hasGfm: boolean;
   readonly gauge: Gauge;
   readonly model: Model;
+  readonly gfmModel: Model | null;
   private readonly cache = new Map<string, StaticTerms>();
 
   constructor(pack: RegionPack) {
@@ -178,6 +179,7 @@ export class Terrain {
     this.gfm = a.gfm ?? new Uint8Array(this.n);
     this.gauge = gaugeOf(pack.meta);
     this.model = modelFromJson(pack.meta.model);
+    this.gfmModel = pack.meta.gfm_model ? modelFromJson(pack.meta.gfm_model) : null;
   }
 
   /** `spill_effective` + `logit_static`, cached per (model weights, breach, gfm). */
@@ -260,8 +262,8 @@ export function predictFloodField(
 ): FloodField {
   const t0 = performance.now();
   const terrain = source instanceof Terrain ? source : terrainOf(source);
-  const m = model ?? terrain.model;
   const inp = floodInput(input);
+  const m = model ?? (inp.use_gfm && terrain.gfmModel ? terrain.gfmModel : terrain.model);
   const st = stageAt(inp, m, terrain.gauge, inp.horizon_h);
   const { spillEff, zStatic } = terrain.staticTerms(m, inp);
   const n = terrain.n;

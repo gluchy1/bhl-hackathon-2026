@@ -25,8 +25,8 @@
   /* 4px grid base. */
   --spacing: 0.25rem;
 
-  /* Below 900px the side panel moves under the map. */
-  --breakpoint-split: 56.25rem;
+  /* Below 1024px (lg) the side panel moves under the map. */
+  --breakpoint-split: 64rem;
 }
 
 @layer base {

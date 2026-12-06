@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   FloodEngine,
   listPacks,
@@ -13,7 +13,7 @@ import { Legend, LayerSwitcher } from "@/components/LayerSwitcher";
 import { MapView } from "@/components/MapView";
 import { Section } from "@/components/inputs";
 import { FloodStatusChip, RouteResultCard, RouteStatusChip } from "@/components/StatusCards";
-import { card } from "@/components/styles";
+import { card, pressable } from "@/components/styles";
 import { TelemetryCard } from "@/components/TelemetryCard";
 import { TimeBar } from "@/components/TimeBar";
 import { PackSwitcher, TopBar } from "@/components/TopBar";
@@ -55,6 +55,8 @@ export function App({ packBase }: { packBase?: string } = {}) {
   const [showPois, setShowPois] = useState(false);
   const [imgwBusy, setImgwBusy] = useState(false);
   const [imgwNote, setImgwNote] = useState<string | null>(null);
+  const [reloadTick, setReloadTick] = useState(0);
+  const imgwAbortRef = useRef<AbortController | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -77,9 +79,12 @@ export function App({ packBase }: { packBase?: string } = {}) {
     return () => {
       cancelled = true;
     };
-  }, [packBase]);
+  }, [packBase, reloadTick]);
 
   useEffect(() => {
+    // Cancel any in-flight IMGW request whenever the active pack changes.
+    imgwAbortRef.current?.abort();
+    imgwAbortRef.current = null;
     if (!packId) return;
     let cancelled = false;
     const t0 = performance.now();
@@ -106,12 +111,15 @@ export function App({ packBase }: { packBase?: string } = {}) {
     return () => {
       cancelled = true;
     };
-  }, [packId, packBase]);
+  }, [packId, packBase, reloadTick]);
 
-  const engine = loaded?.engine ?? null;
+  useEffect(() => () => imgwAbortRef.current?.abort(), []);
+
   const error =
     failure && (failure.key === "index" || failure.key === packId) ? failure.message : null;
-  const loading = packId !== null && engine?.pack.id !== packId && error === null;
+  const packMismatch = packId !== null && loaded?.engine.pack.id !== packId;
+  const engine = error && packMismatch ? null : (loaded?.engine ?? null);
+  const loading = packId !== null && loaded?.engine.pack.id !== packId && error === null;
   const pack = engine?.pack ?? null;
   const input = useMemo(
     () => (engine && controls ? toFloodInput(controls, engine.terrain.hasGfm) : null),
@@ -143,9 +151,14 @@ export function App({ packBase }: { packBase?: string } = {}) {
       setImgwNote(`Offline — zostaje lokalne wejście${local}`);
       return;
     }
+    imgwAbortRef.current?.abort();
+    const ac = new AbortController();
+    imgwAbortRef.current = ac;
+    const timer = window.setTimeout(() => ac.abort(new Error("timeout 8 s")), 8000);
     setImgwBusy(true);
     try {
-      const r = await fetchImgwReading(String(gauge.id), AbortSignal.timeout(8000));
+      const r = await fetchImgwReading(String(gauge.id), ac.signal);
+      if (ac.signal.aborted) return;
       setControls((c) =>
         c
           ? {
@@ -163,11 +176,19 @@ export function App({ packBase }: { packBase?: string } = {}) {
         `IMGW ${r.station}: ${num(r.stageCm)} cm @ ${r.measured} (wiek ${num(r.ageH, 1)} h; dH/dt = 0, pojedynczy odczyt)`,
       );
     } catch (e) {
-      setImgwNote(
-        `IMGW niedostępne (${e instanceof Error ? e.message : String(e)}) — zostaje lokalne wejście`,
-      );
+      if (ac.signal.aborted && imgwAbortRef.current !== ac) return;
+      const reason = ac.signal.aborted
+        ? ac.signal.reason instanceof Error
+          ? ac.signal.reason.message
+          : "przerwano"
+        : e instanceof Error
+          ? e.message
+          : String(e);
+      setImgwNote(`IMGW niedostępne (${reason}) — zostaje lokalne wejście`);
     } finally {
-      setImgwBusy(false);
+      window.clearTimeout(timer);
+      if (imgwAbortRef.current === ac) imgwAbortRef.current = null;
+      if (!imgwAbortRef.current) setImgwBusy(false);
     }
   };
 
@@ -217,10 +238,24 @@ export function App({ packBase }: { packBase?: string } = {}) {
               </MapView>
             )}
             {(loading || error) && (
-              <div className="absolute inset-0 grid place-items-center bg-page/70">
-                <p className={`${card} px-4 py-3 text-sm`}>
-                  {error ?? `Ładowanie paczki ${packId ?? ""}…`}
-                </p>
+              <div className="absolute inset-0 grid place-items-center bg-page/70 p-4">
+                <div
+                  className={`${card} flex max-w-md flex-col items-start gap-3 px-4 py-3 text-sm`}
+                >
+                  <p>{error ?? `Ładowanie paczki ${packId ?? ""}…`}</p>
+                  {error && (
+                    <button
+                      type="button"
+                      className={pressable(true)}
+                      onClick={() => {
+                        setFailure(null);
+                        setReloadTick((t) => t + 1);
+                      }}
+                    >
+                      Spróbuj ponownie
+                    </button>
+                  )}
+                </div>
               </div>
             )}
           </div>
@@ -237,6 +272,9 @@ export function App({ packBase }: { packBase?: string } = {}) {
               packs={packs}
               value={packId}
               onChange={(id) => {
+                imgwAbortRef.current?.abort();
+                imgwAbortRef.current = null;
+                setImgwBusy(false);
                 setPackId(id);
                 setPickMode(null);
               }}
@@ -290,7 +328,21 @@ export function App({ packBase }: { packBase?: string } = {}) {
               />
             </>
           ) : (
-            <p className="px-5 py-5 text-sm text-ink-muted">{error ?? "Ładowanie paczki…"}</p>
+            <div className="space-y-3 px-5 py-5 text-sm text-ink-muted">
+              <p>{error ?? "Ładowanie paczki…"}</p>
+              {error && (
+                <button
+                  type="button"
+                  className={pressable(true)}
+                  onClick={() => {
+                    setFailure(null);
+                    setReloadTick((t) => t + 1);
+                  }}
+                >
+                  Spróbuj ponownie
+                </button>
+              )}
+            </div>
           )}
         </aside>
       </div>

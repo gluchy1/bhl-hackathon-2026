@@ -31,7 +31,6 @@ BENIGN_HOSTS = {
     "www.w3.org",
     "json-schema.org",
     "schemas.openxmlformats.org",
-    "git-lfs",
 }
 
 ROOT_AGENTS_MAX_LINES = 35
@@ -44,7 +43,10 @@ LINK_RE = re.compile(r"(?<!!)\[[^\]]*\]\(([^)\s]+)(?:\s+\"[^\"]*\")?\)")
 URL_RE = re.compile(r"https?://[^\s'\"`<>)\]}]+")
 PLACEHOLDER_RE = re.compile(r"\[placeholder\]", re.IGNORECASE)
 
-LFS_POINTER_PREFIX = "version https://git-lfs.github.com/spec/"
+LFS_POINTER_MAX_BYTES = 256
+LFS_VERSION_RE = re.compile(r"^version https://git-lfs\.github\.com/spec/v\d+$")
+LFS_OID_RE = re.compile(r"^oid sha256:[0-9a-f]{64}$")
+LFS_SIZE_RE = re.compile(r"^size [0-9]+$")
 
 CODE_EXTENSIONS = {
     ".py",
@@ -60,7 +62,23 @@ CODE_EXTENSIONS = {
     ".yml",
     ".toml",
     ".json",
+    ".html",
+    ".css",
 }
+
+
+def is_lfs_pointer(text: str) -> bool:
+    """Return True only for a valid 3-line Git LFS pointer (< 256 B), never arbitrary files."""
+    if len(text.encode("utf-8")) >= LFS_POINTER_MAX_BYTES:
+        return False
+    lines = text.splitlines()
+    if len(lines) != 3:
+        return False
+    return bool(
+        LFS_VERSION_RE.match(lines[0])
+        and LFS_OID_RE.match(lines[1])
+        and LFS_SIZE_RE.match(lines[2])
+    )
 
 
 def strip_code_blocks_and_inline(text: str) -> list[str]:
@@ -242,8 +260,8 @@ def check_data_ledger(root: Path) -> list[str]:
             if is_solution_test_or_doc(rel):
                 continue
             text = file_path.read_text(encoding="utf-8", errors="ignore")
-            if text.startswith(LFS_POINTER_PREFIX):
-                continue  # Git LFS pointer (LFS not pulled): scanned once the real file is present
+            if is_lfs_pointer(text):
+                continue  # Valid Git LFS pointer (LFS not pulled): scanned once real file is present
             for lineno, line in enumerate(text.splitlines(), start=1):
                 if "ledger-ignore" in line:
                     continue

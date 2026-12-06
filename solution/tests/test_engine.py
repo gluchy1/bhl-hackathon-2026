@@ -12,7 +12,17 @@ import pytest
 from engine.flood import FloodInput, Model, Terrain, predict_field, stage_at
 from engine.golden import synthetic_doc
 from engine.pack import PACK_DIR, available_packs, decode_array, encode_array, load_pack, parse_pack
-from engine.router import BLOCKED, CAUTION, EdgeJudge, RouteRequest, compare_with_naive, route
+from engine.router import (
+    BLOCKED,
+    CAUTION,
+    CLEAR,
+    PROFILES,
+    EdgeJudge,
+    RouteRequest,
+    compare_with_naive,
+    haversine,
+    route,
+)
 
 ROOT = Path(__file__).resolve().parents[1]
 GOLDEN = ROOT / "tests" / "fixtures" / "golden_vectors.json"
@@ -91,6 +101,31 @@ def test_no_safe_route_and_naive_comparison(syn):
 
 
 def test_truck_tolerates_more_water_than_car(syn):
+    """Vehicle profiles (car 0.15 m < van 0.30 m < truck 0.45 m) separate passability cleanly."""
+    pack, model = syn
+    terrain = Terrain(pack)
+    preset = pack.meta["presets"][0]
+
+    def run_prof(stage_cm: float, prof: str) -> str:
+        return route(
+            pack,
+            terrain,
+            model,
+            FloodInput(stage_cm=stage_cm),
+            RouteRequest(tuple(preset["from"]), tuple(preset["to"]), d_crit_m=PROFILES[prof]),
+        ).status
+
+    # w50 = 0.20 m at river column (rem = 0.0): blocks car (0.15 m), passes van (0.30 m) & truck.
+    assert run_prof(120.0, "car") == "NO_SAFE_ROUTE"
+    assert run_prof(120.0, "van") == "OK"
+    assert run_prof(120.0, "truck") == "OK"
+    # w50 = 0.35 m: blocks car & van, passes truck (0.45 m).
+    assert run_prof(135.0, "car") == "NO_SAFE_ROUTE"
+    assert run_prof(135.0, "van") == "NO_SAFE_ROUTE"
+    assert run_prof(135.0, "truck") == "OK"
+
+
+def test_missing_gauge_marks_caution_never_blocks(syn):
     pack, model = syn
     terrain = Terrain(pack)
     preset = pack.meta["presets"][0]
@@ -98,6 +133,116 @@ def test_truck_tolerates_more_water_than_car(syn):
     car = route(pack, terrain, model, inp, RouteRequest(tuple(preset["from"]), tuple(preset["to"])))
     assert car.status == "OK" and car.flood_status == "UNCERTAIN"
     assert BLOCKED not in car.zones
+    assert CAUTION in car.zones
+
+
+def test_stage_clamps_negative_horizon_and_router_rejects_invalid_params(syn):
+    """Regression (#37, #38): negative age/horizon never inverts quantiles; invalid params rejected."""
+    pack, model = syn
+    terrain = Terrain(pack)
+    st = stage_at(
+        FloodInput(stage_cm=250.0, rate_cm_h=10.0, data_age_h=-5.0), model, terrain.gauge, -2.0
+    )
+    assert st.h10_cm <= st.h50_cm <= st.h90_cm
+    assert st.w10_m <= st.w50_m <= st.w90_m
+    preset = pack.meta["presets"][0]
+    with pytest.raises(ValueError, match="penalty"):
+        route(
+            pack,
+            terrain,
+            model,
+            FloodInput(stage_cm=200.0),
+            RouteRequest(tuple(preset["from"]), tuple(preset["to"]), penalty=0.5),
+        )
+    with pytest.raises(ValueError, match="d_crit_m"):
+        route(
+            pack,
+            terrain,
+            model,
+            FloodInput(stage_cm=200.0),
+            RouteRequest(tuple(preset["from"]), tuple(preset["to"]), d_crit_m=0.0),
+        )
+
+
+def test_bridge_caution_blocked_and_horizon_alignment_and_midtrip_uncertain(syn):
+    """Regression (#38): bridge CAUTION/BLOCKED, exact departure horizon, and mid-trip UNCERTAIN."""
+    pack, model = syn
+    terrain = Terrain(pack)
+    bridge_e = next(e for e in range(pack.graph.n_edges) if pack.graph.bridge[e] == 1)
+    req = RouteRequest(start=(0.0, 0.0), goal=(0.0, 0.0), bridge_reserve_m=5.0)
+
+    # Clear bridge at low stage
+    j_ok = EdgeJudge(pack, terrain, model, FloodInput(stage_cm=200.0))
+    assert j_ok.edge(bridge_e, 0.0, req)[0] == CLEAR
+
+    # Bridge CAUTION under UNCERTAIN (stale gauge) and under w90 > reserve
+    j_stale = EdgeJudge(pack, terrain, model, FloodInput(stage_cm=200.0, data_age_h=9.0))
+    assert j_stale.edge(bridge_e, 0.0, req)[0] == CAUTION
+    j_p90 = EdgeJudge(pack, terrain, model, FloodInput(stage_cm=590.0))  # w50=4.9, w90=5.09
+    assert j_p90.edge(bridge_e, 0.0, req)[0] == CAUTION
+
+    # Bridge BLOCKED when w50 > reserve
+    j_hi = EdgeJudge(pack, terrain, model, FloodInput(stage_cm=650.0))  # w50=5.5 > 5.0
+    assert j_hi.edge(bridge_e, 0.0, req)[0] == BLOCKED
+
+    # Departure stage matches predict_field even for non-quarter-hour horizon
+    inp_frac = FloodInput(stage_cm=250.0, rate_cm_h=12.0, horizon_h=0.1)
+    fld = predict_field(terrain, model, inp_frac)
+    assert EdgeJudge(pack, terrain, model, inp_frac).stage(inp_frac.horizon_h) == fld.stage
+
+    # Mid-trip transition to UNCERTAIN (h90 crosses max_calibrated_cm=550 during a slow trip)
+    slow_pack = parse_pack(synthetic_doc())
+    slow_pack.graph.speed_kmh[:] = 1  # ~15+ min trip across the synthetic grid
+    preset = slow_pack.meta["presets"][0]
+    # At T+0: h90 = 530 + 1.2816*15 = 549.2 < 550 (OK); at T+0.25 h: h90 > 550 (UNCERTAIN)
+    inp_rise = FloodInput(stage_cm=530.0, rate_cm_h=20.0)
+    r_naive = route(
+        slow_pack,
+        Terrain(slow_pack),
+        model,
+        inp_rise,
+        RouteRequest(tuple(preset["from"]), tuple(preset["to"]), flood_aware=False),
+    )
+    assert stage_at(inp_rise, model, terrain.gauge, 0.0).status == "OK"
+    assert r_naive.status == "OK" and r_naive.flood_status == "UNCERTAIN"
+
+
+def test_oneway_edges_respected():
+    """Regression (#38): directed oneway=1 edges allow u->v but forbid reverse v->u."""
+    doc = synthetic_doc()
+    g = doc["graph"]
+    n_edges = len(decode_array(g["u"]))
+    g["oneway"] = encode_array(np.ones(n_edges, dtype=np.uint8), "u8")
+    pack = parse_pack(doc)
+    model = Model.from_json(doc["model"])
+    terrain = Terrain(pack)
+    preset = pack.meta["presets"][0]
+    fwd = route(
+        pack,
+        terrain,
+        model,
+        FloodInput(stage_cm=100.0),
+        RouteRequest(tuple(preset["from"]), tuple(preset["to"]), flood_aware=False),
+    )
+    rev = route(
+        pack,
+        terrain,
+        model,
+        FloodInput(stage_cm=100.0),
+        RouteRequest(tuple(preset["to"]), tuple(preset["from"]), flood_aware=False),
+    )
+    assert fwd.status == "OK"
+    assert rev.status == "NO_SAFE_ROUTE"
+
+
+def test_pack_validation_and_path_traversal():
+    """Regression (#38): load_pack rejects traversal; parse_pack validates CSR/array bounds."""
+    with pytest.raises(ValueError, match="invalid pack id"):
+        load_pack("../README")
+    bad = synthetic_doc()
+    bad["graph"]["u"] = encode_array(np.array([9999] * 12, dtype=np.uint32), "u32")
+    with pytest.raises(ValueError, match="endpoint out of bounds"):
+        parse_pack(bad)
 
 
 def test_golden_vectors_reproduce():
@@ -124,10 +269,36 @@ def test_golden_vectors_reproduce():
         pack = load_pack(entry["pack"])
         terrain = Terrain(pack)
         for c in entry["cases"]:
-            fld = predict_field(terrain, Model.from_json(c["model"]), FloodInput(**c["input"]))
+            mod = Model.from_json(c["model"])
+            inp = FloodInput(**c["input"])
+            fld = predict_field(terrain, mod, inp)
+            np.testing.assert_allclose(fld.depth10[c["cells"]], c["depth10"], atol=1e-9)
             np.testing.assert_allclose(fld.depth50[c["cells"]], c["depth50"], atol=1e-9)
+            np.testing.assert_allclose(fld.depth90[c["cells"]], c["depth90"], atol=1e-9)
             np.testing.assert_allclose(fld.prob[c["cells"]], c["prob"], atol=1e-12)
             assert int((fld.depth50 > 0).sum()) == c["wet50_count"]
+            for r in c["routes"]:
+                req_d = r["request"]
+                cmp = compare_with_naive(
+                    pack,
+                    terrain,
+                    mod,
+                    inp,
+                    RouteRequest(
+                        start=tuple(req_d["start"]),
+                        goal=tuple(req_d["goal"]),
+                        d_crit_m=req_d["d_crit_m"],
+                        penalty=req_d["penalty"],
+                        bridge_reserve_m=req_d["bridge_reserve_m"],
+                    ),
+                )
+                for side, got in (("naive", cmp.naive), ("aware", cmp.aware)):
+                    exp = r[side]
+                    assert got.status == exp["status"]
+                    assert got.flood_status == exp["flood_status"]
+                    assert got.nodes == exp["nodes"]
+                    assert got.edges == exp["edges"]
+                    assert got.zones == exp["zones"]
 
 
 def test_predictor_never_reads_truth():
@@ -209,8 +380,18 @@ def test_shipped_packs_budget_and_schema(pack_id):
     assert pack.graph.n_edges > 0
     assert len(pack.arrays["rem"]) == pack.width * pack.height
     assert pack.meta["model_provenance"]
+    # Regression (#38): zero inadmissible edges (length_m >= haversine), zero empty-sample edges,
+    # and no hybrid GFM grafting on `model`.
+    g = pack.graph
+    for e in range(g.n_edges):
+        u, v = int(g.u[e]), int(g.v[e])
+        chord = haversine(float(g.lon[u]), float(g.lat[u]), float(g.lon[v]), float(g.lat[v]))
+        assert float(g.length_m[e]) + 1e-9 >= chord, f"{pack_id} edge {e} inadmissible"
+        assert int(g.sample_off[e + 1]) > int(g.sample_off[e]), f"{pack_id} edge {e} has 0 samples"
+    assert float(pack.meta["model"]["weights"]["gfm"]) == 0.0
     if pack.meta["has_historical_ems"]:
         assert "out-of-fold" in pack.meta["model_provenance"]
+        assert "gfm_model" in pack.meta
     for p in pack.meta["presets"]:
         model = Model.from_json(pack.meta["model"])
         scen = pack.meta["scenarios"][pack.meta["default_scenario"]]
