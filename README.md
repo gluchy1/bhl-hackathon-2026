@@ -1,42 +1,77 @@
-<div align="center">
+# Waterly
 
-# ⚡ BHL Hackathon 2026
+Waterly helps a fleet dispatcher pick a road during a flood, when the river is rising and the internet is down. It's an SDK for navigation, TMS and fleet-telematics platforms. It forecasts the flood on the device and routes each vehicle around the water it would meet by the time it gets there.
 
-**Build fast together — 3 teammates, parallel agents, clean Git.**
+We built it in 24 hours at BHL Hackathon 2026 as team Startup Tesla (Software track, "Cyfrowa Tarcza").
 
-Our team's workspace for BHL Hackathon 2026 — **Offline Flood Engine SDK** (B2B2B on-device flood prediction + 3-zone, time-aware A\* router).
+**Try it:** [gluchy1.github.io/bhl-hackathon-2026](https://gluchy1.github.io/bhl-hackathon-2026/). Open it once, then switch your phone to airplane mode and it keeps working.
 
-![Team](https://img.shields.io/badge/Team-3%20builders-0b4ea2?style=flat-square)
-![Workflow](https://img.shields.io/badge/Workflow-PRs%20%2B%20Agents-0b4ea2?style=flat-square)
-![Toolchain](https://img.shields.io/badge/Toolchain-mise%20%2B%20uv%20%2B%20ruff-0b4ea2?style=flat-square)
+![Nysa, September 2024: the shortest route crosses the forecast flood, Waterly's detour goes around it to the east](submission/deck/app-nysa-p1.png)
 
-</div>
+*Nysa, September 2024, car profile. The dotted grey line is the shortest route and the red crosses are road segments a car can't get through. The solid black line is Waterly's detour. This is a demo scenario, not a backtest result.*
 
-## Repository
+## How it works
 
-| Path | Contents |
+Each area ships as one file, a `RegionPack` under 5 MB. It holds terrain from Copernicus DEM, the ISOK flood-hazard zones and the OSM road network. Give the engine a river gauge reading and it:
+
+1. forecasts the river level for the next 24 hours as a range (P10/P50/P90);
+2. turns that into a flood depth map, where a cell floods only if water can actually reach it from the river;
+3. checks every road segment at the moment the vehicle would get there, against how deep that vehicle can drive (car 0.15 m, van 0.30 m, truck 0.45 m), and marks it blocked, caution or clear.
+
+When there's no dry way through, it returns `NO_SAFE_ROUTE` instead of a route through water. When the gauge data is stale, missing or out of range, it returns `UNCERTAIN` instead of guessing.
+
+Everything runs in the browser. After the first visit the app needs no network at all, even after a hard reload: no tile servers and no background requests.
+
+## Does it work?
+
+We checked it against the real September 2024 flood (Copernicus EMS activation EMSR756). The backtest was written and committed before we ran it: calibrate on Nysa and score on Krapkowice, then the other way round. Out of sample, inside the area EMS mapped:
+
+- **0 of 120** test trips were routed through observed water. Plain shortest-path A\* sent 39 through, and routing around the static ISOK zones sent 1.
+- With only the data available at 05:01 UTC, the engine flagged **39 of 40** flooded road segments. A simple gauge-threshold rule flagged none.
+- It cut trips off needlessly 62 times out of 120, against 75 for the static ISOK zones.
+
+It also gets things wrong, and we'd rather say so up front:
+
+- The flood map itself is weak: cell CSI 0.021, against 0.241 for ISOK.
+- It's too cautious: 14.6% of the scored road network (by length) got closed even though it stayed dry.
+- It missed one flooded segment (`krapkowice-2024` #419), most likely local drainage outside the ISOK zones.
+- All of this comes from one flood event in two basins. Testing on a third, unseen basin comes after the hackathon.
+
+Region packs are 0.81 to 2.32 MB. In the browser, offline, one update (flood map plus both routes) takes about 10 ms on a laptop. The TypeScript SDK gives the same results as the Python reference engine on all 20 test cases.
+
+Full numbers, the method and the limits are in [solution/docs/data.md](solution/docs/data.md). Every data source and its licence is in the [data ledger](submission/data-ledger.md).
+
+## Running it locally
+
+You need [mise](https://mise.jdx.dev/getting-started.html), with shell activation or shims on your `PATH` so the Git hooks can find `git-lfs`. Then, from the repo root:
+
+```sh
+mise trust --all && mise install && mise exec -- git lfs install && mise exec -- git lfs pull && mise run hooks && mise run doctor
+```
+
+Start the map:
+
+```sh
+cd solution
+mise run dev
+```
+
+To try the offline mode, run `mise run preview` instead, load the page once, turn the network off in DevTools and reload. [solution/README.md](solution/README.md) covers the rest: the backtest, the tests and rebuilding the packs.
+
+## What's in the repo
+
+| Path | What's there |
 |---|---|
-| [`solution/`](solution/README.md) | **Offline Flood Engine SDK** — Python reference engine, TypeScript SDK, offline PWA sandbox, and `RegionPack` pipeline |
-| [`submission/`](submission/) | Pitch outline, portal submission draft, data ledger, and team roles |
-| [`prep/`](prep/) | Event rules, challenges, idea scoring, data sources, methods, and ownership plan |
-| [`examples/`](examples/) | Pre-lock starter scaffold (frozen; not part of `solution/`) |
-| [`scripts/`](scripts/) | Environment health, doc/ledger verification, and commit-title checks |
+| [`solution/`](solution/README.md) | The product: Python reference engine, TypeScript SDK, the offline map app and the `RegionPack` pipeline |
+| [`submission/`](submission/) | Pitch deck, demo video, submission form and data ledger |
+| [`prep/`](prep/) | Our notes from the weekend: event rules, the challenge, ideas we dropped, methods and the plan |
+| [`examples/`](examples/) | Early prototypes from before we settled on the idea; frozen and not part of the product |
+| [`scripts/`](scripts/) | Repo maintenance: environment check, doc and link checks, commit message check |
 
-## Get started
+## Team
 
-1. Install [mise](https://mise.jdx.dev/getting-started.html) (with shell activation or shims on `PATH` so Git hooks find `git-lfs`), then run:
-   ```sh
-   mise trust --all && mise install && mise exec -- git lfs install && mise exec -- git lfs pull && mise run hooks && mise run doctor
-   ```
-2. Run the offline map sandbox with `cd solution && mise run dev` (or `mise run preview` for the Service Worker airplane-mode test; see [solution/README.md](solution/README.md)). Copy `.env.example` to `.env` only if external keys are needed, and verify with `mise run check`.
-3. Everything else — rules, plan, ownership, and deliverables — is indexed in [AGENTS.md](AGENTS.md) and [CONTRIBUTING.md](CONTRIBUTING.md).
+[Michał Słonowski](https://github.com/gluchy1), [Jakub Polak](https://github.com/JakupBee), [Mateusz Drabik](https://github.com/dondoggo).
 
-## Team workflow
+## Working on the repo
 
-- Claim your file/directory slice in [prep/plan.md](prep/plan.md#active-ownership) before launching parallel work or agents.
-- Work on a short-lived `<type>/<topic>` branch (or sibling `git worktree`) so teammates never collide on shared files.
-- Run `mise run fmt` and `mise run check`, open a PR with a Conventional Commit title, get a quick teammate review, and squash-merge on green CI.
-
-## Releases & packages
-
-- Pushing an annotated SemVer tag (`v0.1.0-rc.1` for prereleases, `v1.0.0` for stable) on a green `main` commit triggers [.github/workflows/release.yml](.github/workflows/release.yml), which verifies `mise run check` + `mise run backtest` and attaches `region-packs-<tag>.tar.gz`, `flood-sdk-pwa-<tag>.tar.gz`, `backtest-data.md`, and `SHA256SUMS.txt` to the GitHub Release (details in [CONTRIBUTING.md](CONTRIBUTING.md#releases-tags-and-packages)).
+Branch off `main` as `<type>/<topic>`, run `mise run fmt && mise run check` before opening a PR, and use a Conventional Commit title. We squash-merge once CI is green. Releases are built from SemVer tags. [CONTRIBUTING.md](CONTRIBUTING.md) has the details, and [AGENTS.md](AGENTS.md) is the entry point for coding agents.
