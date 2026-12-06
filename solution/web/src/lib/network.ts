@@ -14,8 +14,18 @@ export interface Badge {
   tone: "ready" | "neutral" | "warn";
 }
 
-/** Truthful network badge: claims "0 B network" only when offline AND the Service Worker serves the app. */
-export function networkBadge(state: NetworkState, packSource: PackSource | null): Badge {
+/** Vite dev server: no Service Worker is ever registered, so `sw === "none"` means "dev", not "first visit". */
+const DEV_BUILD = (import.meta as { env?: { DEV?: boolean } }).env?.DEV ?? false;
+
+/**
+ * Truthful network badge: claims "0 B network" only when offline AND the Service Worker serves the app.
+ * `dev` separates the dev server (never a Service Worker) from a production first visit (not registered yet).
+ */
+export function networkBadge(
+  state: NetworkState,
+  packSource: PackSource | null,
+  dev: boolean = DEV_BUILD,
+): Badge {
   const { online, sw } = state;
   if (!online && sw === "active") {
     return {
@@ -34,8 +44,9 @@ export function networkBadge(state: NetworkState, packSource: PackSource | null)
         }
       : {
           label: "OFFLINE • brak Service Workera",
-          detail:
-            "Brak sieci; Service Worker nieaktywny (tryb dev?) — przeładowanie może się nie udać.",
+          detail: dev
+            ? "Brak sieci; Service Worker nieaktywny (tryb dev) — przeładowanie może się nie udać."
+            : "Brak sieci, a Service Worker nie zdążył zapisać aplikacji — przeładowanie może się nie udać.",
           tone: "warn",
         };
   }
@@ -54,10 +65,25 @@ export function networkBadge(state: NetworkState, packSource: PackSource | null)
       tone: "neutral",
     };
   }
+  if (sw === "unsupported") {
+    return {
+      label: "ONLINE • brak Service Workera",
+      detail: "Przeglądarka nie obsługuje Service Workera; paczki są cache'owane w IndexedDB.",
+      tone: "neutral",
+    };
+  }
+  if (dev) {
+    return {
+      label: "ONLINE • dev (bez SW)",
+      detail:
+        "Service Worker nieaktywny (dev server). Paczki są cache'owane w IndexedDB; pełny offline: `mise run preview`.",
+      tone: "neutral",
+    };
+  }
   return {
-    label: sw === "unsupported" ? "ONLINE • brak Service Workera" : "ONLINE • dev (bez SW)",
+    label: "ONLINE • SW: rejestracja…",
     detail:
-      "Service Worker nieaktywny (dev server). Paczki są cache'owane w IndexedDB; pełny offline: `mise run preview`.",
+      "Pierwsza wizyta: Service Worker się rejestruje. Po chwili aplikacja i paczki działają offline.",
     tone: "neutral",
   };
 }
