@@ -20,7 +20,12 @@ Confirm submission rules in [event.md](../prep/event.md#logistics) before submit
 - **Problem:** in the September 2024 flood the observed flood map (Copernicus EMS) arrived about 19 h after the satellite image, static hazard maps (ISOK) over-close roads, and the network fails exactly when fleets need to re-route.
 - **Solution:** a B2B2B SDK. Platforms (B2) embed it for logistics, courier and field-service fleets (B3). From a region pack (Copernicus DEM terrain → relative elevation + spill level, ISOK zones, OSM roads) and a gauge reading, it forecasts the flood field `P10/P50/P90` for `T+0…24 h` and routes each vehicle profile around water at its arrival time, with explicit `UNCERTAIN` and `NO_SAFE_ROUTE` states.
 - **Built during the hackathon:** data pipeline for 3 real regions, a Python reference engine, a pre-registered cross-validated backtest on EMSR756 (results: `solution/docs/data.md`), a TypeScript SDK checked against golden vectors, and an offline PWA map sandbox.
-- **Results:** TBD(data.md), copied only from the backtest output.
+- **Results** (pre-registered backtest, out-of-sample Nysa ↔ Krapkowice, EMSR756 2024; [data.md](../solution/docs/data.md)):
+  - 0/120 test trips routed through observed water (naive A\* 28/120, static ISOK 1/120).
+  - 72/120 needless cut-offs vs 98/120 for static ISOK.
+  - With only 05:01 data, flags 36/44 flooded road edges (gauge-only rule 0/44).
+  - Fails the map-accuracy and precision gates (cell CSI 0.025 vs 0.241 for ISOK) and over-closes 19 % of the network.
+  - RegionPacks are 0.81–2.27 MB. In the browser, offline, the flood field plus both A\* runs take at most about 10 ms (budget 20 ms). The TS SDK matches the Python reference on all golden vectors.
 - **Next steps:** hourly gauge feeds, more calibration events, a lidar DTM in towns, a native mobile SDK.
 
 ## Challenge fit

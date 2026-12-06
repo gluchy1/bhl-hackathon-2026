@@ -11,6 +11,7 @@ from urllib.parse import unquote, urlparse
 
 SKIP_DIRS = {
     ".git",
+    ".claude",
     ".venv",
     "node_modules",
     "data",
@@ -30,6 +31,7 @@ BENIGN_HOSTS = {
     "www.w3.org",
     "json-schema.org",
     "schemas.openxmlformats.org",
+    "git-lfs",
 }
 
 ROOT_AGENTS_MAX_LINES = 35
@@ -41,6 +43,8 @@ HEADING_RE = re.compile(r"^\s{0,3}#{1,6}\s+(.*?)\s*#*\s*$")
 LINK_RE = re.compile(r"(?<!!)\[[^\]]*\]\(([^)\s]+)(?:\s+\"[^\"]*\")?\)")
 URL_RE = re.compile(r"https?://[^\s'\"`<>)\]}]+")
 PLACEHOLDER_RE = re.compile(r"\[placeholder\]", re.IGNORECASE)
+
+LFS_POINTER_PREFIX = "version https://git-lfs.github.com/spec/"
 
 CODE_EXTENSIONS = {
     ".py",
@@ -237,9 +241,10 @@ def check_data_ledger(root: Path) -> list[str]:
             rel = file_path.relative_to(root)
             if is_solution_test_or_doc(rel):
                 continue
-            for lineno, line in enumerate(
-                file_path.read_text(encoding="utf-8", errors="ignore").splitlines(), start=1
-            ):
+            text = file_path.read_text(encoding="utf-8", errors="ignore")
+            if text.startswith(LFS_POINTER_PREFIX):
+                continue  # Git LFS pointer (LFS not pulled): scanned once the real file is present
+            for lineno, line in enumerate(text.splitlines(), start=1):
                 if "ledger-ignore" in line:
                     continue
                 for match in URL_RE.finditer(line):

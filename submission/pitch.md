@@ -10,7 +10,7 @@ Flagship narrative: **B2B2B Offline Flood Engine SDK + 3-zone A\*** ([decision](
 ### 1. Hook (`0:00–0:35`, Innovation / problem)
 
 - **Visual:** Nysa, 15.09.2024: the EMSR756 flood polygons over the road network.
-- **Script:** „15 września 2024, Nysa. Satelita widzi zalane ulice o 5:01, ale mapa Copernicus trafia do ludzi dopiero przed północą. W tym czasie flota kurierska, serwis energetyczny czy karetka jedzie według zwykłej nawigacji, a zasięg GSM pada razem z prądem. Statyczna mapa zagrożenia ISOK zamknęłaby z kolei połowę miasta.”
+- **Script:** „15 września 2024, Nysa. Satelita widzi zalane ulice o 5:01, ale mapa Copernicus trafia do ludzi dopiero przed północą. W tym czasie flota kurierska, serwis energetyczny czy karetka jedzie według zwykłej nawigacji, a zasięg GSM pada razem z prądem. Statyczna mapa zagrożenia ISOK odcięłaby z kolei 98 ze 120 testowych tras, które w rzeczywistości były przejezdne.”
 
 ### 2. Problem & kupujący (`0:35–1:10`, Practicality)
 
@@ -20,20 +20,20 @@ Flagship narrative: **B2B2B Offline Flood Engine SDK + 3-zone A\*** ([decision](
 ### 3. Rozwiązanie w 1 zdaniu (`1:10–1:40`, Resilience)
 
 - **Visual:** `RegionPack < 5 MB` → `predictFloodField` → `routeFloodAwareAStar`, z plakietką „0 B network”.
-- **Script:** „Offline Flood Engine SDK: paczka regionu poniżej 5 MB z terenem (Copernicus DEM), strefami ISOK i siecią dróg. Na urządzeniu, w trybie samolotowym, liczy prognozę zalania P10/P50/P90 na 24 godziny i trasę A\* świadomą czasu dojazdu, w TBD(data.md: ms) milisekund.”
+- **Script:** „Offline Flood Engine SDK: paczka regionu poniżej 5 MB z terenem (Copernicus DEM), strefami ISOK i siecią dróg. Na urządzeniu, w trybie samolotowym, liczy prognozę zalania P10/P50/P90 na 24 godziny i trasę A\* świadomą czasu dojazdu, w mniej niż 10 milisekund na laptopie (pomiar w przeglądarce, offline).”
 
 ### 4. Live demo, 90 s (`1:40–3:10`, UX + Practicality)
 
 - **Setup:** `mise run preview`, DevTools offline, twarde odświeżenie: aplikacja działa dalej.
-- **Krok 1:** Paczka `Nysa 2024`, preset korytarza flotowego. Czerwona przerywana linia to zwykłe najkrótsze A\*: wjeżdża w TBD(data.md) m zalanej drogi.
-- **Krok 2:** Suwak `+ΔH` i horyzont `T+6h`. Pole prognozy rośnie, a zielona trasa Flood-Aware A\* omija wodę kosztem +TBD(data.md) % czasu.
-- **Krok 3:** Zmiana profilu `Osobowy 15 cm → Ciężarowy 45 cm`: ciężarówka może pojechać krócej. Przełącznik `Przerwanie wału` → `NO_SAFE_ROUTE`, czyli jawna odmowa zamiast zgadywania.
+- **Krok 1:** Paczka `Nysa 2024`, preset korytarza flotowego. Czerwona przerywana linia to zwykłe najkrótsze A\*: w hipotetycznym scenariuszu demo (T+2 h, preset `p1`) przejeżdża ok. 9,4 km odcinków oznaczonych CAUTION lub BLOCKED (liczba z karty telemetrii, nie z backtestu).
+- **Krok 2:** Suwak `+ΔH` i horyzont `T+6h`. Pole prognozy rośnie, a zielona trasa Flood-Aware A\* omija wodę kosztem czasu pokazanego na karcie telemetrii (demo, nie wynik backtestu).
+- **Krok 3:** Przy `+ΔH 20 cm` zmiana profilu `Osobowy 15 cm → Ciężarowy 45 cm`: ta sama trasa, ale odcinków CAUTION ubywa z 1,48 km do 326 m. Przy `+ΔH 40 cm` → `NO_SAFE_ROUTE` (start lub cel odcięty), czyli jawna odmowa zamiast zgadywania (liczby z sandboxa, preset `p1`, T+0 h).
 - **Krok 4:** Warstwa porównawcza `Satelita EMSR756` (prawda z 2024) na prognozie SDK oraz `Warszawa Powiśle` bez historii powodzi, czyli ten sam silnik na nowym regionie.
 
 ### 5. Dowód (`3:10–3:50`, Innovation + Completeness)
 
 - **Visual:** tabela backtestu z `solution/docs/data.md`: B0 naiwne A\* / B1 statyczne ISOK / B2 sam wodowskaz / SDK (walidacja krzyżowa Nysa ↔ Krapkowice).
-- **Script:** „Progi zapisaliśmy przed pierwszym uruchomieniem. Statyczne ISOK niepotrzebnie odcina TBD(data.md) z TBD(data.md) par tras, a nasz silnik TBD(data.md). Wagi uczymy na Nysie i sprawdzamy na Krapkowicach, i odwrotnie. Pokazujemy też, gdzie przegrywamy: TBD(data.md: honest misses).”
+- **Script:** „Progi zapisaliśmy przed pierwszym uruchomieniem. Wagi uczymy na Nysie i sprawdzamy na Krapkowicach, i odwrotnie. Na 120 testowych trasach nasz silnik ani razu nie wysłał pojazdu w obserwowaną wodę; zwykłe A\* zrobiło to 28 razy. Statyczne ISOK niepotrzebnie odcina 98 tras, my 72. Mając tylko dane dostępne o 5:01, reguła progów wodowskazu nie widzi żadnego z 44 zalanych odcinków, a my oznaczamy 36. Gdzie przegrywamy: mapa komórkowa jest dużo słabsza od ISOK (CSI 0,025 wobec 0,241), zamykamy 19% sieci, a 7 z 8 przeoczonych odcinków to mosty.”
 
 ### 6. Model biznesowy (`3:50–4:25`, VC)
 
@@ -52,7 +52,7 @@ Flagship narrative: **B2B2B Offline Flood Engine SDK + 3-zone A\*** ([decision](
 1. **„Czym to się różni od FloodMapp / Google Flood Hub / mapy EMS?”** Those are online services or maps. We ship an offline, embeddable routing engine with explicit uncertainty and a refusal state, which runs on the device.
 2. **„Skąd wiecie, że prognoza działa?”** From the pre-registered backtest on real 2024 data with cross-validation between rivers. Numbers and misses: `solution/docs/data.md`. We never say "safe", only "no signal in our data".
 3. **„A jeśli wodowskaz padnie?”** Data age widens the uncertainty band; above the limit the status is `UNCERTAIN`, and the router treats the whole P90 band as CAUTION.
-4. **„DEM 30 m przy wałach?”** It is a surface model: levee crests act as barriers (spill level), and the breach scenario turns them off inside ISOK breach zones. In towns buildings raise the terrain, which is a known miss: TBD(data.md).
+4. **„DEM 30 m przy wałach?”** It is a surface model: levee crests act as barriers (spill level), and the breach scenario turns them off inside ISOK breach zones. In towns buildings raise the terrain, which is a known miss: in the primary regime the Nysa cell map has 609 hits vs 7,140 false wet cells, and 7 of the 8 missed flooded edges are bridges (`solution/docs/data.md`).
 5. **„Co powstało w 24 h?”** The whole `solution/`: data pipeline, Python engine, backtest, TS SDK, PWA and releases (git history).
 
 ## Traceability Checklist

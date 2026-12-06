@@ -1,0 +1,19 @@
+[project]
+name = "flood-engine"
+version = "0.1.0"
+description = "Offline flood-field prediction + flood-aware A* reference engine and RegionPack pipeline"
+requires-python = ">=3.12"
+dependencies = ["numpy>=2.3"]
+
+[dependency-groups]
+dev = ["pytest>=8.0", "ty==0.0.107"]
+pipeline = ["rasterio>=1.4", "scipy>=1.16"]
+
+[tool.uv]
+default-groups = ["dev"]
+package = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+markers = ["network: hits live external APIs (deselect with -m 'not network')"]

@@ -6,10 +6,10 @@ Claim disjoint files/directories before launching parallel human or agent work.
 
 | Area / Path | Owner | Branch / Worktree | Status | Next handoff |
 |---|---|---|---|---|
-| `prep/`, `submission/`, `AGENTS.md` (knowledge-base freeze) | @gluchy1 + agent | `feat/offline-flood-engine-sdk` | in progress | merge with the SDK PR |
-| `solution/data_pipeline/`, `solution/engine/`, `solution/tests/`, `solution/docs/` | @gluchy1 + agent | `feat/offline-flood-engine-sdk` | in progress | backtest table → `submission/` |
-| `solution/web/` (TS SDK + offline map sandbox) | @gluchy1 + agent | `feat/offline-flood-engine-sdk` | in progress | demo rehearsal before `Sun 09:30` |
-| `.github/workflows/release.yml` | @gluchy1 + agent | `feat/offline-flood-engine-sdk` | in progress | first prerelease `v0.1.0-rc.1` |
+| `prep/`, `submission/`, `AGENTS.md` (knowledge-base freeze) | @gluchy1 + agent | `feat/offline-flood-engine-sdk` | in review (SDK PR) | merge with the SDK PR |
+| `solution/data_pipeline/`, `solution/engine/`, `solution/tests/`, `solution/docs/` | @gluchy1 + agent | `feat/offline-flood-engine-sdk` | in review (SDK PR) | team sign-off of the backtest verdict |
+| `solution/web/` (TS SDK + offline map sandbox) | @gluchy1 + agent | `feat/offline-flood-engine-sdk` | in review (SDK PR) | demo rehearsal before `Sun 09:30` |
+| `.github/workflows/release.yml` | @gluchy1 + agent | `feat/offline-flood-engine-sdk` | in review (SDK PR) | `v0.1.0` from `main` after merge |
 
 ## Before the event
 

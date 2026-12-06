@@ -115,6 +115,11 @@ class CheckDocsTests(unittest.TestCase):
                 'IGNORED = "https://example.invalid/doc"  # ledger-ignore\n'
                 'MISSING = "https://unlisted.example.net/data"\n',
             )
+            self._write(
+                root,
+                "solution/demo-data/packs/region.json",
+                "version https://git-lfs.github.com/spec/v1\noid sha256:abc\nsize 1\n",
+            )
             errors = check_docs.run_checks(root)
             self.assertEqual(len(errors), 1)
             self.assertIn("unlisted.example.net", errors[0])

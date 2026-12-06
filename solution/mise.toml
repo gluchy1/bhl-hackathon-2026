@@ -1,0 +1,58 @@
+[tools]
+node = "26.13.1"
+pnpm = "12.22.0"
+"github:voidzero-dev/vite-plus" = "1.7.0"
+
+[tasks.install]
+description = "Install frontend packages"
+dir = "web"
+run = "vp install --frozen-lockfile"
+
+[tasks.dev]
+description = "Offline map sandbox dev server on http://localhost:$WEB_PORT (default 5173); no backend"
+depends = ["install"]
+dir = "web"
+run = "vp dev --open"
+
+[tasks.preview]
+description = "Production PWA build + preview with the Service Worker (airplane-mode / hard-reload test)"
+depends = ["install"]
+dir = "web"
+run = ["vp build", "vp preview --open"]
+
+[tasks.build-packs]
+description = "Network: fetch raw data, build and finalize the 3 RegionPacks (< 5 MB each), regenerate golden vectors"
+run = [
+  "uv run --locked --group pipeline python -m data_pipeline.fetch",
+  "uv run --locked --group pipeline python -m data_pipeline.build",
+  "uv run --locked python -m engine.finalize",
+  "uv run --locked python -m engine.golden",
+]
+
+[tasks.backtest]
+description = "Offline, deterministic pre-registered backtest (baselines vs engine + ablations) → docs/data.md"
+run = "uv run --locked python -m engine.backtest --write-docs"
+
+[tasks.golden]
+description = "Regenerate tests/fixtures/golden_vectors.json from the Python reference engine"
+run = "uv run --locked python -m engine.golden"
+
+[tasks.fmt]
+description = "Format and lint-fix frontend (root `mise run fmt` covers Python)"
+depends = ["install"]
+dir = "web"
+run = "vp check --fix"
+
+[tasks."check:web"]
+description = "Frontend format, lint, typecheck, unit + golden-parity tests, and production build"
+depends = ["install"]
+dir = "web"
+run = ["vp check", "vp test", "vp build"]
+
+[tasks."check:types"]
+description = "Python static type check"
+run = "uv run --locked ty check"
+
+[tasks.test]
+extends = "py:test"
+depends = ["check:web", "check:types"]
