@@ -407,7 +407,9 @@ async function fetchText(
   }
 }
 
-export const PACK_BASE = "/packs";
+/** Packs live next to the app: `<base>/packs`, so hosting under a subpath (e.g. GitHub Pages) works. */
+const APP_BASE = (import.meta as { env?: { BASE_URL?: string } }).env?.BASE_URL ?? "/";
+export const PACK_BASE = `${APP_BASE.replace(/\/$/, "")}/packs`;
 
 export async function listPacks(base = PACK_BASE): Promise<PackIndexEntry[]> {
   const { text } = await fetchText(`${base}/index.json`, "index");
