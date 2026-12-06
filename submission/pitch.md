@@ -1,7 +1,7 @@
 # Pitch Outline
 
-- **Deck link:** TBD (submit via email to `katarzyna.kowalska@best.pw.edu.pl` by `Sun 2026-12-06, 11:45`)
-- **Time limit:** **5 min presentation + 3 min Q&A** in Polish (preeliminations `Sun 12:00–13:00` on code + deck; finals `13:30`, see [event.md](../prep/event.md#judging))
+- **Deck link:** TBD (PDF or .pptx, not HTML; email to `katarzyna.kowalska@best.pw.edu.pl` by `Sun 2026-12-06, 12:00`, target 11:45, with the demo video also attached or linked; see [event.md](../prep/event.md#logistics))
+- **Time limit:** **5 min presentation + 3 min Q&A** in Polish (preeliminations `Sun 12:00–13:00` judge only the deck + repo, with no table visits; finals `13:30`, see [event.md](../prep/event.md#judging))
 
 Flagship narrative: **B2B2B Offline Flood Engine SDK + 3-zone A\*** ([decision](../prep/brief.md#decisions)). Every number traces to [approved claims](../prep/brief.md#approved-claims) or [data.md](../solution/docs/data.md).
 

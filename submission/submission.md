@@ -7,7 +7,7 @@ Confirm submission rules in [event.md](../prep/event.md#logistics) before submit
 - [x] GitHub repo link emailed to `katarzyna.kowalska@best.pw.edu.pl` with subject `[BHL][SW][Startup Tesla]` before **Sat 14:00** (sent 2026-12-05)
 - [ ] Project documentation describing used solutions & technologies complete in repo
 - [ ] All claims verified against [brief.md](../prep/brief.md#approved-claims) and external sources listed in [data-ledger.md](data-ledger.md)
-- [ ] Multimedia presentation emailed to `katarzyna.kowalska@best.pw.edu.pl` before **Sun 11:45**
+- [ ] Multimedia presentation emailed to `katarzyna.kowalska@best.pw.edu.pl` before **Sun 12:00** (our target 11:45): subject `[BHL][SW][Startup Tesla]`, deck as PDF or .pptx (no HTML), demo video attached or linked separately in the same email
 - [ ] Final code & docs pushed to `main` before **Sun 12:00**
 
 ## Project name / one-liner
