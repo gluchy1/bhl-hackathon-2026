@@ -134,10 +134,16 @@ table.bt tr.us td { font-weight: 700; background: #ededE6; border-bottom: none; 
 .proofhead { display: flex; gap: 40px; align-items: flex-end; }
 .proofhead .big { font-size: 80px; }
 
-/* 7 business */
+/* 7 comp */
+table.comp { width: 100%; border-collapse: collapse; font-size: 18px; background: var(--surface); border-radius: 16px; overflow: hidden; }
+table.comp th { text-align: left; font-weight: 500; font-size: 15px; color: var(--muted); padding: 12px 16px; border-bottom: 1.5px solid var(--ink); line-height: 1.25; }
+table.comp td { text-align: left; padding: 13px 16px; border-bottom: 1px solid var(--line); vertical-align: top; line-height: 1.32; }
+table.comp tr.us td { font-weight: 600; background: #edede6; border-bottom: none; }
+
+/* 8 business */
 .biz { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
-.biz .card h3 { font-size: 26px; font-weight: 500; margin-bottom: 10px; }
-.biz .card p { font-size: 21px; }
+.biz .card h3 { font-size: 24px; font-weight: 500; margin-bottom: 8px; }
+.biz .card p { font-size: 19px; line-height: 1.38; }
 
 /* 8 roadmap */
 .road { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
@@ -181,7 +187,7 @@ table.bt tr.us td { font-weight: 700; background: #ededE6; border-bottom: none; 
       <p class="small muted" style="margin-top:10px">testowych tras wewnątrz obszaru EMS odcięłaby statyczna mapa zagrożenia ISOK, choć w rzeczywistości były przejezdne.</p>
     </div>
   </div>
-  <div class="foot"><span>Offline Flood Engine SDK</span><span>1 / 9</span></div>
+  <div class="foot"><span>Offline Flood Engine SDK</span><span>1 / 10</span></div>
 </section>
 
 <!-- 2. PROBLEM & KUPUJĄCY -->
@@ -197,33 +203,33 @@ table.bt tr.us td { font-weight: 700; background: #ededE6; border-bottom: none; 
     <div class="arrow">→</div>
     <div class="card">
       <div class="lvl">B2 · klient</div>
-      <div class="name">Platformy nawigacyjne, TMS, telematyka</div>
-      <p class="small muted">wbudowują SDK we własny produkt</p>
+      <div class="name">Nawigacja, TMS, telematyka, SWD</div>
+      <p class="small muted">np. Sygic, HERE, NaviExpert, Inelo/FireTMS, Abakus</p>
     </div>
     <div class="arrow">→</div>
     <div class="card">
       <div class="lvl">B3 · użytkownik</div>
-      <div class="name">Floty logistyczne, kurierskie, serwis terenowy</div>
-      <p class="small muted">dyspozytor i kierowca</p>
+      <div class="name">Logistyka, energetyka OSD, służby</div>
+      <p class="small muted">kurierzy, brygady sieciowe, PSP/OSP, karetki</p>
     </div>
   </div>
   <div class="row" style="align-items:stretch">
     <div class="card grow" style="display:flex;flex-direction:column;justify-content:center;gap:10px">
       <p style="font-size:28px;font-weight:500">„Którą trasą wysłać ten konkretny pojazd w najbliższych godzinach?”</p>
-      <p class="muted small">Jedna odpowiedź dla dyspozytora floty, także wtedy, gdy nie ma sieci.</p>
+      <p class="muted small">Jedna odpowiedź dla dyspozytora floty lub służb, także wtedy, gdy nie ma sieci.</p>
     </div>
     <div class="profiles">
       <div class="card depth">
         <div class="gauge" aria-hidden="true"><i style="height:33%"></i></div>
-        <div><div style="font-size:36px;font-weight:500">15 cm</div><p class="small muted">osobówka</p></div>
+        <div><div style="font-size:36px;font-weight:500">15 cm</div><p class="small muted">osobówka / karetka</p></div>
       </div>
       <div class="card depth">
         <div class="gauge" aria-hidden="true"><i style="height:100%"></i></div>
-        <div><div style="font-size:36px;font-weight:500">45 cm</div><p class="small muted">ciężarówka</p></div>
+        <div><div style="font-size:36px;font-weight:500">45 cm</div><p class="small muted">ciężarówka / wóz</p></div>
       </div>
     </div>
   </div>
-  <div class="foot"><span>Offline Flood Engine SDK</span><span>2 / 9</span></div>
+  <div class="foot"><span>Offline Flood Engine SDK</span><span>2 / 10</span></div>
 </section>
 
 <!-- 3. ROZWIĄZANIE -->
@@ -258,7 +264,7 @@ table.bt tr.us td { font-weight: 700; background: #ededE6; border-bottom: none; 
     <div class="card"><div class="v">ok. 9,6 ms</div><p>najgorszy łączny czas: prognoza + oba A*, w przeglądarce, offline, na laptopie (budżet 20 ms)</p></div>
     <div class="card"><div class="v">Python ↔ TS</div><p>identyczne trasy, strefy i statusy na wszystkich wektorach golden (6 syntetycznych + 11 z realnych paczek)</p></div>
   </div>
-  <div class="foot"><span>Offline Flood Engine SDK</span><span>3 / 9</span></div>
+  <div class="foot"><span>Offline Flood Engine SDK</span><span>3 / 10</span></div>
 </section>
 
 <!-- 4. DEMO 1 -->
@@ -278,7 +284,7 @@ table.bt tr.us td { font-weight: 700; background: #ededE6; border-bottom: none; 
       <li><b>Warszawa Powiśle</b>: ten sam silnik na regionie bez historii powodzi.</li>
     </ul>
   </div>
-  <div class="foot"><span>Offline Flood Engine SDK</span><span>4 / 9</span></div>
+  <div class="foot"><span>Offline Flood Engine SDK</span><span>4 / 10</span></div>
 </section>
 
 <!-- 5. DEMO 2 -->
@@ -301,7 +307,7 @@ table.bt tr.us td { font-weight: 700; background: #ededE6; border-bottom: none; 
       <li>DevTools offline + twarde odświeżenie: działa dalej.</li>
     </ul>
   </div>
-  <div class="foot"><span>Offline Flood Engine SDK</span><span>5 / 9</span></div>
+  <div class="foot"><span>Offline Flood Engine SDK</span><span>5 / 10</span></div>
 </section>
 
 <!-- 6. DOWÓD -->
@@ -331,30 +337,79 @@ table.bt tr.us td { font-weight: 700; background: #ededE6; border-bottom: none; 
     </tbody>
   </table>
   <p class="small"><b>Uczciwe ograniczenia:</b> mapa komórkowa jest słabsza od ISOK (CSI 0,021 wobec 0,241), zamykamy 14,6% ocenianej sieci, a jedyny przeoczony odcinek to lokalne podtopienie poza strefami ISOK w Krapkowicach.</p>
-  <div class="foot"><span>Źródło: solution/docs/data.md, Run 1b (maska EMS_AOI, out-of-sample, oba foldy)</span><span>6 / 9</span></div>
+  <div class="foot"><span>Źródło: solution/docs/data.md, Run 1b (maska EMS_AOI, out-of-sample, oba foldy)</span><span>6 / 10</span></div>
 </section>
 
-<!-- 7. MODEL BIZNESOWY -->
+<!-- 7. KONKURENCJA I LUKA RYNKOWA -->
 <section class="slide" id="s7">
-  <div class="kicker">Model biznesowy · B2B2B</div>
-  <h2>Licencja SDK per pojazd lub per region dla platform B2</h2>
+  <div class="kicker">Konkurencja i pozycjonowanie</div>
+  <h2>Satelity widzą po fakcie. Chmura ginie z GSM.<br>Nawigacje offline nie widzą wody.</h2>
+  <table class="comp">
+    <thead>
+      <tr>
+        <th style="width:24%">Kategoria i gracze</th>
+        <th style="width:23%">Predykcja / obserwacja</th>
+        <th style="width:17%">Tryb pracy</th>
+        <th style="width:36%">Luka lub rola wobec nas</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><b>Satelita SAR (obserwacja)</b><br><span class="tiny">Copernicus GFM, ICEYE, Floodbase</span></td>
+        <td>Obserwacja zasięgu/szkód po przelocie (GFM ≤ 8 h; ICEYE: godziny po szczycie)</td>
+        <td>Online<br><span class="tiny">ubezpieczenia / GIS</span></td>
+        <td>Świetne do wyceny szkód po fakcie, za późno na bieżący routing floty.</td>
+      </tr>
+      <tr>
+        <td><b>Predykcja w chmurze</b><br><span class="tiny">FloodMapp + Waze, Previsico, Google Flood Hub</span></td>
+        <td>Nowcast / prognoza online (FloodMapp + Waze: alerty drogowe w USA)</td>
+        <td>100% online<br><span class="tiny">AWS / API / chmura</span></td>
+        <td>Przestaje działać przy awarii GSM; brak profili brodzenia offline w SDK.</td>
+      </tr>
+      <tr>
+        <td><b>Nawigacja offline SDK</b><br><span class="tiny">Sygic Emergency (3 000+ flot), HERE SDK, OsmAnd</span></td>
+        <td>Brak wbudowanego modelu hydrologicznego powodzi</td>
+        <td>Offline<br><span class="tiny">on-device</span></td>
+        <td><b>Nasz partner i kupujący B2</b> — mają dystrybucję, potrzebują warstwy powodzi.</td>
+      </tr>
+      <tr class="us">
+        <td><b>Offline Flood Engine SDK</b><br><span class="tiny">Startup Tesla (my)</span></td>
+        <td>Prognoza P10/P50/P90 (0–24 h) + A* per głębokość brodzenia</td>
+        <td>100% offline<br><span class="tiny">&lt; 5 MB · &lt; 10 ms</span></td>
+        <td>Gotowy moduł do wbudowania, z jawnym <code>UNCERTAIN</code> i odmową <code>NO_SAFE_ROUTE</code>.</td>
+      </tr>
+    </tbody>
+  </table>
+  <div class="foot"><span>Źródła: Copernicus GFM, ICEYE, Floodbase, FloodMapp, Previsico, Sygic, HERE (prep/brief.md#approved-claims)</span><span>7 / 10</span></div>
+</section>
+
+<!-- 8. MODEL BIZNESOWY & GTM -->
+<section class="slide" id="s8" style="gap:18px">
+  <div class="kicker">Model biznesowy i Go-to-Market · B2B2B</div>
+  <h2>Licencja SDK per pojazd lub region — dwutorowy GTM</h2>
   <div class="chain" style="grid-template-columns:1fr auto 1fr auto 1fr">
-    <div class="card us"><div class="lvl">My</div><div class="name">SDK + paczki regionów</div></div>
+    <div class="card us" style="padding:16px 20px"><div class="lvl">My</div><div class="name">SDK + RegionPacki</div></div>
     <div class="arrow">→</div>
-    <div class="card"><div class="lvl">B2 płaci licencję</div><div class="name">nawigacja, TMS, telematyka</div></div>
+    <div class="card" style="padding:16px 20px"><div class="lvl">B2 płaci licencję</div><div class="name">nawigacje, TMS, telematyka, SWD</div></div>
     <div class="arrow">→</div>
-    <div class="card"><div class="lvl">B3 korzysta</div><div class="name">floty logistyczne, kurierskie, serwis terenowy</div></div>
+    <div class="card" style="padding:16px 20px"><div class="lvl">B3 korzysta</div><div class="name">floty, energetyka OSD, służby</div></div>
   </div>
   <div class="biz">
-    <div class="card"><h3>Zwykły dzień</h3><p class="muted">Planowanie tras serwisowych w strefach zalewowych.</p></div>
-    <div class="card"><h3>Kryzys</h3><p class="muted">Działanie bez chmury: paczka regionu i obliczenia na urządzeniu.</p></div>
+    <div class="card" style="padding:18px 22px">
+      <h3>Faza 1 · Komercja B2 i OSD (0–6 mies.)</h3>
+      <p class="muted">Najszybszy cykl bez przetargów: integracja w platformach CEE (<b>Inelo / FireTMS</b> — 16 rynków, <b>NaviExpert SDK</b>, <b>Sygic Enterprise</b>) oraz piloci dla brygad energetyki OSD objętych wymogami <b>CER i KSC/NIS2</b>.</p>
+    </div>
+    <div class="card" style="padding:18px 22px">
+      <h3>Faza 2 · Służby i kryzys (6–18 mies.)</h3>
+      <p class="muted">Wpięcie jako moduł w istniejące systemy dyspozycji: <b>Abakus</b> (SWD-ST dla PSP / e-Remiza dla OSP), <b>Globema</b> (SWD PRM dla karetek) oraz plugin <b>ATAK</b> — z budżetów <b>Programu OLiOC (33,9 mld zł, 2025–2026)</b>.</p>
+    </div>
   </div>
-  <div class="card"><p>Paczki regionów aktualizowane po każdej zmianie map ISOK lub sieci dróg.</p></div>
-  <div class="foot"><span>Offline Flood Engine SDK</span><span>7 / 9</span></div>
+  <div class="card" style="padding:14px 20px"><p class="small"><b>Wartość w zwykły dzień:</b> dodatek <i>hazard resilience</i> w abonamencie B2 i planowanie tras w strefach zalewowych; <b>w kryzysie:</b> działanie bez chmury i GSM.</p></div>
+  <div class="foot"><span>Offline Flood Engine SDK · źródła: prep/brief.md#approved-claims</span><span>8 / 10</span></div>
 </section>
 
-<!-- 8. ROADMAPA -->
-<section class="slide" id="s8">
+<!-- 9. ROADMAPA -->
+<section class="slide" id="s9">
   <div class="kicker">Roadmapa</div>
   <h2>Co dalej</h2>
   <div class="road">
@@ -364,11 +419,11 @@ table.bt tr.us td { font-weight: 700; background: #ededE6; border-bottom: none; 
     <div class="card"><div class="n">4</div><p>Natywne SDK mobilne (WASM / Kotlin / Swift) współdzielące te same wektory golden</p></div>
   </div>
   <p class="muted small">Kroki 1–3 celują w ograniczenia z backtestu (kalibracja, teren w miastach, niezależna walidacja); krok 4 skraca drogę do wdrożenia u platform B2.</p>
-  <div class="foot"><span>Offline Flood Engine SDK</span><span>8 / 9</span></div>
+  <div class="foot"><span>Offline Flood Engine SDK</span><span>9 / 10</span></div>
 </section>
 
-<!-- 9. ZESPÓŁ -->
-<section class="slide" id="s9">
+<!-- 10. ZESPÓŁ -->
+<section class="slide" id="s10">
   <div class="kicker">Zespół</div>
   <h1>Startup Tesla</h1>
   <div class="team">
@@ -382,7 +437,7 @@ table.bt tr.us td { font-weight: 700; background: #ededE6; border-bottom: none; 
   </div>
   <p style="font-size:28px;font-weight:500">Dziękujemy. Pytania?</p>
   <p class="small">github.com/gluchy1/bhl-hackathon-2026</p>
-  <div class="foot"><span>Dane: Copernicus DEM GLO-30 · ISOK (Wody Polskie) · IMGW-PIB · © OpenStreetMap contributors · Copernicus EMS EMSR756 · Copernicus GFM</span><span>9 / 9</span></div>
+  <div class="foot"><span>Dane: Copernicus DEM GLO-30 · ISOK (Wody Polskie) · IMGW-PIB · © OpenStreetMap contributors · Copernicus EMS EMSR756 · Copernicus GFM</span><span>10 / 10</span></div>
 </section>
 
 </body>
