@@ -7,7 +7,9 @@ packs to `demo-data/packs/`. Raster sources are read as windows of cloud-optimis
 
 Terrain (see prep/methods.md#locked-architecture):
 1. DEM (Copernicus GLO-30 DSM) sampled bilinearly at 30 m cell centres.
-2. Drainage seeds = OSM river/canal centrelines (+ GFM permanent water where available).
+2. Drainage seeds = OSM river centrelines (+ GFM permanent water where available). Canals are
+   not seeds: their level is set by sluices and pumps (mill races, polder drainage behind levees),
+   not by the gauged river stage, so seeding them floods protected land at any stage rise.
 3. River surface = 20th percentile of seed DEM values within 300 m (drops bridge decks/trees),
    propagated to each land cell from its nearest seed whose surface is not above the cell DEM
    (hydrologically constrained REM >= 0 on land; perched canals/reservoirs cannot flood downhill).
@@ -56,6 +58,8 @@ from data_pipeline.regions import CELL_M, IMAGE_TIME, REGIONS, Region
 
 BUILD = RAW.parent / "build"
 CACHE = RAW.parent / "cache"
+# OSM waterways that follow the gauged river stage (canals are sluice/pump controlled; see docstring).
+SEED_WATERWAYS = ("river",)
 DEM_URL = "https://copernicus-dem-30m.s3.amazonaws.com/{stem}/{stem}.tif"
 GFM_ALLOWED_HOSTS = frozenset({"stac.eodc.eu", "data.eodc.eu"})
 EMS_LAYERS = {
@@ -611,7 +615,7 @@ def build_region(region: Region) -> dict[str, Any]:
     gfm = sample_gfm(region, grid)
     seeds = np.zeros(grid.width * grid.height, dtype=bool)
     for way in ways:
-        if way.get("tags", {}).get("waterway") in ("river", "canal"):
+        if way.get("tags", {}).get("waterway") in SEED_WATERWAYS:
             pts = [(p["lon"], p["lat"]) for p in way["geometry"]]
             seeds[line_cells(grid, pts)] = True
     if gfm is not None:
