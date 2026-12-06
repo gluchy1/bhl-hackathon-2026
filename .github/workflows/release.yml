@@ -53,7 +53,8 @@ jobs:
         run: python -c "import glob, shutil, subprocess, sys; roots = glob.glob('examples/*/mise.toml') + glob.glob('solution*/mise.toml'); mise = shutil.which('mise') or 'mise'; sys.exit(subprocess.call([mise, 'install', '--monorepo']) if roots else 0)"
       - run: git lfs pull --include "solution/**"
       - name: Verify RegionPacks are hydrated (not Git LFS pointers)
-        run: python -c "import glob, json; files = sorted(glob.glob('solution/demo-data/packs/*.json')); assert len(files) >= 4, f'missing packs: {files}'; [json.loads(open(f, encoding='utf-8').read()) for f in files]; print(f'verified {len(files)} hydrated pack JSON files')"
+        run: |
+          python -c "import glob, json; files = sorted(glob.glob('solution/demo-data/packs/*.json')); assert len(files) >= 4, f'missing packs: {files}'; [json.loads(open(f, encoding='utf-8').read()) for f in files]; print(f'verified {len(files)} hydrated pack JSON files')"
       - name: Verify package manifest versions match tag
         run: |
           python -c "import json, os, tomllib; tag = os.environ['TAG'].lstrip('v').split('-', 1)[0]; py_v = tomllib.loads(open('solution/pyproject.toml', encoding='utf-8').read())['project']['version']; web_v = json.loads(open('solution/web/package.json', encoding='utf-8').read())['version']; assert py_v == tag and web_v == tag, f'version mismatch: tag={tag}, pyproject={py_v}, package.json={web_v}'; print(f'manifests aligned at {tag}')"
