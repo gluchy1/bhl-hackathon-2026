@@ -2,7 +2,8 @@
  * Layer 4: 3-zone, time-aware A* with vehicle profiles (1:1 port of `solution/engine/router.py`).
  *
  * Each edge (u, v) is judged at the arrival time at u (decision horizon + travel so far):
- * - BLOCKED (2): depth_p50 >= d_crit, or p_flood >= p_block while water reaches the edge at P90.
+ * - BLOCKED (2): requires a positive P50 river rise (`stage_cm !== null && w50_m > 0`) and either
+ *   `depth_p50 >= d_crit` or `p_flood >= p_block` while water reaches the edge at P90.
  * - CAUTION (1): depth_p90 >= d_crit, or p_flood >= p_warn; travel time x `penalty`.
  * - CLEAR (0): plain travel time. CLEAR means "no signal in our data", never "safe".
  *
@@ -149,8 +150,11 @@ export class EdgeJudge {
   evaluate(e: number, st: Stage): [Zone, number, number, number] {
     const g = this.pack.graph;
     const req = this.req;
+    // Without a gauge reading or at/below reference river level (w50_m <= 0), never hard-block;
+    // plausible exposure stays CAUTION / CLEAR (with UNCERTAIN status when applicable).
+    const canBlock = this.inp.stage_cm !== null && st.w50_m > 0.0;
     if (g.bridge[e]) {
-      if (st.w50_m > req.bridge_reserve_m) return [BLOCKED, 0.0, 0.0, 1.0];
+      if (canBlock && st.w50_m > req.bridge_reserve_m) return [BLOCKED, 0.0, 0.0, 1.0];
       return [CLEAR, 0.0, 0.0, 0.0];
     }
     const { rem } = this.terrain;
@@ -158,6 +162,8 @@ export class EdgeJudge {
     const useTerrain = model.use_terrain;
     const dh = model.weights.dh;
     const { w50_m: w50, w90_m: w90 } = st;
+    const pos50 = w50 > 0.0;
+    const pos90 = w90 > 0.0;
     let d50 = 0.0;
     let d90 = 0.0;
     let p = 0.0;
@@ -169,15 +175,16 @@ export class EdgeJudge {
       if (useTerrain) {
         const sp = spillEff[c];
         z += dh * Math.min(DH_CLIP, Math.max(-DH_CLIP, w50 - sp));
-        c50 = w50 >= sp ? Math.max(0.0, w50 - rem[c]) : 0.0;
-        c90 = w90 >= sp ? Math.max(0.0, w90 - rem[c]) : 0.0;
+        c50 = pos50 && w50 >= sp ? Math.max(0.0, w50 - rem[c]) : 0.0;
+        c90 = pos90 && w90 >= sp ? Math.max(0.0, w90 - rem[c]) : 0.0;
       }
       const cp = 1.0 / (1.0 + Math.exp(-Math.min(Z_CLIP, Math.max(-Z_CLIP, z))));
       if (c50 > d50) d50 = c50;
       if (c90 > d90) d90 = c90;
       if (cp > p) p = cp;
     }
-    if (d50 >= req.d_crit_m || (p >= model.p_block && d90 > 0.0)) return [BLOCKED, d50, d90, p];
+    if (canBlock && (d50 >= req.d_crit_m || (p >= model.p_block && d90 > 0.0)))
+      return [BLOCKED, d50, d90, p];
     if (d90 >= req.d_crit_m || p >= model.p_warn) return [CAUTION, d50, d90, p];
     return [CLEAR, d50, d90, p];
   }

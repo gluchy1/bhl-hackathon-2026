@@ -2,8 +2,9 @@
 
 Each edge (u, v) is judged at the arrival time at u (decision horizon + travel so far):
 
-- BLOCKED (zone 3): depth_p50 >= d_crit, or p_flood >= p_block while terrain lets water reach the
-  edge at P90 (depth_p90 > 0). A static prior alone (ISOK) can therefore never cut a route off.
+- BLOCKED (zone 3): requires a positive P50 river rise (stage_cm is not None and w50_m > 0) and
+  either depth_p50 >= d_crit, or p_flood >= p_block while terrain lets water reach the edge at P90
+  (depth_p90 > 0). A static prior alone (ISOK) or missing/below-reference gauge can never block.
 - CAUTION (zone 2): depth_p90 >= d_crit, or p_flood >= p_warn; travel time x `penalty`.
 - CLEAR (zone 1): plain travel time. CLEAR means "no signal in our data", never "safe".
 
@@ -107,8 +108,11 @@ class EdgeJudge:
         """Return (zone, depth50, depth90, p) for edge e at time t_h."""
         g = self.pack.graph
         st = self.stage(t_h)
+        # Without a gauge reading or at/below reference river level (w50_m <= 0), never hard-block;
+        # plausible exposure stays CAUTION / CLEAR (with UNCERTAIN status when applicable).
+        can_block = self.inp.stage_cm is not None and st.w50_m > 0.0
         if g.bridge[e]:
-            if st.w50_m > req.bridge_reserve_m:
+            if can_block and st.w50_m > req.bridge_reserve_m:
                 return BLOCKED, 0.0, 0.0, 1.0
             return CLEAR, 0.0, 0.0, 0.0
         d50 = d90 = p = 0.0
@@ -117,7 +121,7 @@ class EdgeJudge:
             d50 = max(d50, c50)
             d90 = max(d90, c90)
             p = max(p, cp)
-        if d50 >= req.d_crit_m or (p >= self.model.p_block and d90 > 0.0):
+        if can_block and (d50 >= req.d_crit_m or (p >= self.model.p_block and d90 > 0.0)):
             return BLOCKED, d50, d90, p
         if d90 >= req.d_crit_m or p >= self.model.p_warn:
             return CAUTION, d50, d90, p

@@ -13,7 +13,7 @@ Stage at horizon t (hours after the decision time), with `s = data_age_h + t`:
 Cell c floods at quantile q only if the water reaches its spill level (hydraulic connectivity):
 
     spill_eff = rem if (levee_breach and c in ISOK breach zone) else spill
-    depth_q = h_q - rem   if h_q >= spill_eff   else 0
+    depth_q = max(0, h_q - rem)   if h_q > 0 and h_q >= spill_eff   else 0
     p_flood = sigmoid(b + w_dh * clip(h50 - spill_eff, -3, 3) + w_q10*Q10 + w_q1*Q1 + w_q02*Q02
                       + w_breach*BREACH*levee_breach + w_slope*slope_deg/10 + w_gfm*GFM_seen)
 
@@ -220,7 +220,9 @@ def predict_field(terrain: Terrain, model: Model, inp: FloodInput) -> Field:
     spill = spill_effective(terrain, model, inp.levee_breach)
     depths = []
     for w_m in (st.w10_m, st.w50_m, st.w90_m):
-        if model.use_terrain:
+        # At or below reference river stage (w_m <= 0), flood depth is strictly 0 even if a
+        # channel or legacy pack cell has negative REM and spill == 0.
+        if model.use_terrain and w_m > 0.0:
             d = np.where(w_m >= spill, w_m - terrain.rem, 0.0)
             depths.append(np.maximum(d, 0.0))
         else:
@@ -257,7 +259,10 @@ def cell_state(
             z += w.gfm
     if model.use_terrain:
         z += w.dh * min(DH_CLIP, max(-DH_CLIP, st.w50_m - spill))
-        d = [max(0.0, w_m - rem) if w_m >= spill else 0.0 for w_m in (st.w10_m, st.w50_m, st.w90_m)]
+        d = [
+            max(0.0, w_m - rem) if w_m > 0.0 and w_m >= spill else 0.0
+            for w_m in (st.w10_m, st.w50_m, st.w90_m)
+        ]
     else:
         d = [0.0, 0.0, 0.0]
     p = 1.0 / (1.0 + math.exp(-min(Z_CLIP, max(-Z_CLIP, z))))

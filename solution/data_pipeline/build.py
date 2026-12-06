@@ -9,7 +9,8 @@ Terrain (see prep/methods.md#locked-architecture):
 1. DEM (Copernicus GLO-30 DSM) sampled bilinearly at 30 m cell centres.
 2. Drainage seeds = OSM river/canal centrelines (+ GFM permanent water where available).
 3. River surface = 20th percentile of seed DEM values within 300 m (drops bridge decks/trees),
-   propagated to every cell from its nearest seed -> REM = DEM - surface.
+   propagated to each land cell from its nearest seed whose surface is not above the cell DEM
+   (hydrologically constrained REM >= 0 on land; perched canals/reservoirs cannot flood downhill).
 4. Spill level = priority-flood (4-connected min-max path) of REM from the seeds.
 """
 
@@ -70,6 +71,7 @@ SPEED_KMH = {
 }
 SAMPLE_STEP_M = 10.0
 SURFACE_RADIUS_M = 300.0
+SURFACE_BIN_M = 0.5
 
 
 class Grid:
@@ -332,13 +334,44 @@ def terrain(
         surface_at_seed[i] = np.percentile(elev[nb], 20)
     lookup = np.full(h * w, np.nan)
     lookup[seed_idx] = surface_at_seed
-    _, (ir, ic) = ndimage.distance_transform_edt(~seeds.reshape(h, w), return_indices=True)
-    surface = lookup.reshape(h, w)[ir, ic]
+    lookup2 = lookup.reshape(h, w)
+    seed_mask2 = seeds.reshape(h, w)
+
+    # Elevation-constrained nearest-seed surface: each land cell takes its nearest drainage seed
+    # with smoothed surface <= cell DEM (binned with ceil/floor so s_bin <= d_bin guarantees
+    # surface_at_seed <= DEM). Perched canals, hillside streams, and dammed reservoirs can never
+    # project negative REM downhill into lower valleys.
+    s_min = float(np.floor(surface_at_seed.min() / SURFACE_BIN_M) * SURFACE_BIN_M)
+    s_bins = np.ceil((surface_at_seed - s_min) / SURFACE_BIN_M).astype(np.int64)
+    d_bins = np.floor((dem2 - s_min) / SURFACE_BIN_M).astype(np.int64)
+    uniq_s_bins = np.unique(s_bins)
+
+    surface = np.full((h, w), np.nan)
+    active_seeds = np.zeros(h * w, dtype=bool)
+    for k_idx, b in enumerate(uniq_s_bins):
+        active_seeds[seed_idx[s_bins == b]] = True
+        next_b = uniq_s_bins[k_idx + 1] if k_idx + 1 < len(uniq_s_bins) else None
+        if k_idx == 0:
+            target = (d_bins < next_b) if next_b is not None else np.ones((h, w), dtype=bool)
+        elif next_b is not None:
+            target = (d_bins >= b) & (d_bins < next_b)
+        else:
+            target = d_bins >= b
+        if not target.any():
+            continue
+        _, (ir, ic) = ndimage.distance_transform_edt(
+            ~active_seeds.reshape(h, w), return_indices=True
+        )
+        surface[target] = lookup2[ir[target], ic[target]]
+
+    # Seeds keep their own smoothed river surface; clamp any land depression below the lowest seed.
+    surface[seed_mask2] = lookup2[seed_mask2]
     rem = dem2 - surface
+    remf = rem.ravel()
+    remf[~seeds] = np.maximum(remf[~seeds], 0.0)
 
     # Priority-flood: spill(c) = min over paths from a seed of the max REM along the path.
     spill = np.full(h * w, np.inf)
-    remf = rem.ravel()
     heap: list[tuple[float, int]] = []
     for i in seed_idx.tolist():
         spill[i] = max(remf[i], 0.0)
