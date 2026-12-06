@@ -20,6 +20,7 @@ import type {
 export const SCHEMA = "flood-region-pack/1";
 export const TERRAIN_OFFSET_CM = 2000;
 export const NODATA_U16 = 65535;
+export const MAX_INFLATE_BYTES = 64 * 1024 * 1024;
 
 // ISOK bits (cumulative: Q10 ⊂ Q1 ⊂ Q0.2)
 export const ISOK_Q10 = 1;
@@ -56,17 +57,34 @@ export function base64ToBytes(b64: string): Uint8Array<ArrayBuffer> {
 export async function inflate(bytes: Uint8Array<ArrayBuffer>): Promise<Uint8Array<ArrayBuffer>> {
   const ds = new DecompressionStream("deflate");
   const writer = ds.writable.getWriter();
-  const written = writer.write(bytes).then(() => writer.close());
   const reader = ds.readable.getReader();
+  const writePromise = (async () => {
+    try {
+      await writer.write(bytes);
+      await writer.close();
+    } catch {
+      // Errors surface through the readable side or are handled below.
+    }
+  })();
   const chunks: Uint8Array[] = [];
   let total = 0;
-  for (;;) {
-    const { done, value } = await reader.read();
-    if (done) break;
-    chunks.push(value);
-    total += value.byteLength;
+  try {
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      total += value.byteLength;
+      if (total > MAX_INFLATE_BYTES) {
+        await reader.cancel();
+        throw new Error(`compressed array exceeds ${MAX_INFLATE_BYTES} byte limit`);
+      }
+      chunks.push(value);
+    }
+    await writePromise;
+  } catch (err) {
+    await reader.cancel().catch(() => undefined);
+    await writePromise;
+    throw err;
   }
-  await written;
   if (chunks.length === 1 && chunks[0].byteOffset === 0) {
     return new Uint8Array(chunks[0].buffer as ArrayBuffer, 0, total);
   }
@@ -117,23 +135,24 @@ export async function decodeArray(obj: EncodedArray): Promise<IntArray> {
   return view(obj.dtype, await inflate(base64ToBytes(obj.data)));
 }
 
-/** CSR adjacency exactly like `build_adjacency`: edge ids appended for u then v, in edge order. */
+/** Outgoing CSR adjacency exactly like `build_adjacency`: u always, v when not one-way. */
 export function buildAdjacency(
   nNodes: number,
   u: ArrayLike<number>,
   v: ArrayLike<number>,
+  oneway?: ArrayLike<number>,
 ): { adjOff: Int32Array; adj: Int32Array } {
   const adjOff = new Int32Array(nNodes + 1);
   for (let e = 0; e < u.length; e++) {
     adjOff[u[e] + 1]++;
-    adjOff[v[e] + 1]++;
+    if (!oneway || !oneway[e]) adjOff[v[e] + 1]++;
   }
   for (let i = 0; i < nNodes; i++) adjOff[i + 1] += adjOff[i];
   const cursor = adjOff.slice(0, nNodes);
   const adj = new Int32Array(adjOff[nNodes]);
   for (let e = 0; e < u.length; e++) {
     adj[cursor[u[e]]++] = e;
-    adj[cursor[v[e]]++] = e;
+    if (!oneway || !oneway[e]) adj[cursor[v[e]]++] = e;
   }
   return { adjOff, adj };
 }
@@ -170,7 +189,19 @@ export async function parsePack(doc: PackDoc): Promise<RegionPack> {
   const ga: Record<string, IntArray> = {};
   graphNames.forEach((name, i) => (ga[name] = garrs[i]));
 
+  const width = Number(doc.width);
+  const height = Number(doc.height);
+  if (!(width > 0 && height > 0 && Number.isInteger(width) && Number.isInteger(height))) {
+    throw new Error(`invalid grid dimensions ${String(doc.width)}x${String(doc.height)}`);
+  }
+  const nCells = width * height;
+  for (const reqName of ["rem", "spill", "isok", "slope", "water"]) {
+    if (!arrays[reqName] || arrays[reqName].length !== nCells) {
+      throw new Error(`array ${reqName} missing or length != ${nCells}`);
+    }
+  }
   const nNodes = ga.lon_e6.length;
+  if (ga.lat_e6.length !== nNodes) throw new Error("graph lon_e6 / lat_e6 length mismatch");
   const lon = new Float64Array(nNodes);
   const lat = new Float64Array(nNodes);
   for (let i = 0; i < nNodes; i++) {
@@ -179,21 +210,54 @@ export async function parsePack(doc: PackDoc): Promise<RegionPack> {
   }
   const u = asType(ga.u, Uint32Array);
   const v = asType(ga.v, Uint32Array);
-  const lengthM = new Float64Array(u.length);
-  for (let e = 0; e < u.length; e++) lengthM[e] = ga.length_dm[e] / 10.0;
-  const { adjOff, adj } = buildAdjacency(nNodes, u, v);
+  const nEdges = u.length;
+  const speedKmh = asType(ga.speed_kmh, Uint8Array);
+  const bridge = asType(ga.bridge, Uint8Array);
+  const oneway = ga.oneway ? asType(ga.oneway, Uint8Array) : new Uint8Array(nEdges);
+  const sampleOff = asType(ga.sample_off, Uint32Array);
+  const samples = asType(ga.samples, Uint32Array);
+  if (
+    v.length !== nEdges ||
+    ga.length_dm.length !== nEdges ||
+    speedKmh.length !== nEdges ||
+    bridge.length !== nEdges ||
+    oneway.length !== nEdges
+  ) {
+    throw new Error("graph edge array length mismatch");
+  }
+  if (
+    sampleOff.length !== nEdges + 1 ||
+    sampleOff[0] !== 0 ||
+    sampleOff[nEdges] !== samples.length
+  ) {
+    throw new Error("graph sample_off CSR bounds mismatch");
+  }
+  const lengthM = new Float64Array(nEdges);
+  for (let e = 0; e < nEdges; e++) {
+    if (u[e] >= nNodes || v[e] >= nNodes) throw new Error("graph edge endpoint out of bounds");
+    if (ga.length_dm[e] <= 0 || speedKmh[e] <= 0) {
+      throw new Error("graph edges must have positive length and speed");
+    }
+    if (sampleOff[e] > sampleOff[e + 1]) throw new Error("graph sample_off must be non-decreasing");
+    lengthM[e] = ga.length_dm[e] / 10.0;
+  }
+  for (let k = 0; k < samples.length; k++) {
+    if (samples[k] >= nCells) throw new Error("graph sample cell index out of bounds");
+  }
+  const { adjOff, adj } = buildAdjacency(nNodes, u, v, oneway);
   const graph: Graph = {
     nNodes,
-    nEdges: u.length,
+    nEdges,
     lon,
     lat,
     u,
     v,
     lengthM,
-    speedKmh: asType(ga.speed_kmh, Uint8Array),
-    bridge: asType(ga.bridge, Uint8Array),
-    sampleOff: asType(ga.sample_off, Uint32Array),
-    samples: asType(ga.samples, Uint32Array),
+    speedKmh,
+    bridge,
+    oneway,
+    sampleOff,
+    samples,
     adjOff,
     adj,
   };
@@ -246,18 +310,38 @@ export interface LoadedPack {
 const DB_NAME = "flood-engine-packs";
 const STORE = "packs";
 
+let dbPromise: Promise<IDBDatabase | null> | null = null;
+
 function openDb(): Promise<IDBDatabase | null> {
   if (typeof indexedDB === "undefined") return Promise.resolve(null);
-  return new Promise((resolve) => {
+  if (dbPromise) return dbPromise;
+  dbPromise = new Promise((resolve) => {
     try {
       const req = indexedDB.open(DB_NAME, 1);
-      req.onupgradeneeded = () => req.result.createObjectStore(STORE);
-      req.onsuccess = () => resolve(req.result);
-      req.onerror = () => resolve(null);
+      req.onupgradeneeded = () => {
+        if (!req.result.objectStoreNames.contains(STORE)) req.result.createObjectStore(STORE);
+      };
+      req.onsuccess = () => {
+        const db = req.result;
+        db.onversionchange = () => {
+          db.close();
+          dbPromise = null;
+        };
+        db.onclose = () => {
+          dbPromise = null;
+        };
+        resolve(db);
+      };
+      req.onerror = () => {
+        dbPromise = null;
+        resolve(null);
+      };
     } catch {
+      dbPromise = null;
       resolve(null);
     }
   });
+  return dbPromise;
 }
 
 interface CachedText {
@@ -270,9 +354,14 @@ async function idbGet(key: string): Promise<CachedText | null> {
   const db = await openDb();
   if (!db) return null;
   return new Promise((resolve) => {
-    const req = db.transaction(STORE, "readonly").objectStore(STORE).get(key);
-    req.onsuccess = () => resolve((req.result as CachedText | undefined) ?? null);
-    req.onerror = () => resolve(null);
+    try {
+      const req = db.transaction(STORE, "readonly").objectStore(STORE).get(key);
+      req.onsuccess = () => resolve((req.result as CachedText | undefined) ?? null);
+      req.onerror = () => resolve(null);
+    } catch {
+      dbPromise = null;
+      resolve(null);
+    }
   });
 }
 
@@ -280,11 +369,16 @@ async function idbPut(key: string, value: CachedText): Promise<void> {
   const db = await openDb();
   if (!db) return;
   await new Promise<void>((resolve) => {
-    const tx = db.transaction(STORE, "readwrite");
-    tx.objectStore(STORE).put(value, key);
-    tx.oncomplete = () => resolve();
-    tx.onerror = () => resolve();
-    tx.onabort = () => resolve();
+    try {
+      const tx = db.transaction(STORE, "readwrite");
+      tx.objectStore(STORE).put(value, key);
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => resolve();
+      tx.onabort = () => resolve();
+    } catch {
+      dbPromise = null;
+      resolve();
+    }
   });
 }
 

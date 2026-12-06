@@ -11,15 +11,15 @@ const golden = JSON.parse(
   ),
 ) as { synthetic: { pack: PackDoc } };
 
-test("the engine API never reads truth layers (ems)", async () => {
+test("the engine API never reads truth layers (ems, ems_aoi)", async () => {
   const parsed = await parsePack(golden.synthetic.pack);
   const truth = new Uint8Array(parsed.width * parsed.height).fill(1);
   const read: string[] = [];
   const arrays = new Proxy<Record<string, IntArray>>(
-    { ...parsed.arrays, ems: truth },
+    { ...parsed.arrays, ems: truth, ems_aoi: truth },
     {
       get(target, key: string) {
-        if (key === "ems") read.push(key);
+        if (key === "ems" || key === "ems_aoi") read.push(key);
         return target[key];
       },
     },

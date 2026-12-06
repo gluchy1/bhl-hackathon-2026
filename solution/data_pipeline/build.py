@@ -29,6 +29,7 @@ import zipfile
 from collections import Counter
 from pathlib import Path
 from typing import Any
+from urllib.parse import urlparse
 
 import numpy as np
 from engine.pack import (
@@ -48,6 +49,7 @@ from engine.pack import (
     TERRAIN_OFFSET_CM,
     encode_array,
 )
+from engine.router import haversine
 
 from data_pipeline.fetch import RAW
 from data_pipeline.regions import CELL_M, IMAGE_TIME, REGIONS, Region
@@ -55,6 +57,7 @@ from data_pipeline.regions import CELL_M, IMAGE_TIME, REGIONS, Region
 BUILD = RAW.parent / "build"
 CACHE = RAW.parent / "cache"
 DEM_URL = "https://copernicus-dem-30m.s3.amazonaws.com/{stem}/{stem}.tif"
+GFM_ALLOWED_HOSTS = frozenset({"stac.eodc.eu", "data.eodc.eu"})
 EMS_LAYERS = {
     "observedEventA": "EMSR756_AOI03_DEL_PRODUCT_observedEventA_v1.json",
     "areaOfInterestA": "EMSR756_AOI03_DEL_PRODUCT_areaOfInterestA_v1.json",
@@ -245,7 +248,8 @@ def sample_dem(region: Region, grid: Grid) -> np.ndarray:
         row = (lat - tr.f) / tr.e - 0.5
         vals = ndimage.map_coordinates(arr, [row, col], order=1, mode="nearest")
         inside = (col >= 0) & (col <= arr.shape[1] - 1) & (row >= 0) & (row <= arr.shape[0] - 1)
-        out[inside] = vals[inside]
+        valid = inside & np.isfinite(vals)
+        out[valid] = vals[valid]
     np.save(cache, out)
     return out
 
@@ -277,6 +281,9 @@ def sample_gfm(region: Region, grid: Grid) -> np.ndarray | None:
     for it in items:
         for asset, bit in assets:
             href = it["assets"][asset]["href"]
+            parsed = urlparse(href)
+            if parsed.scheme != "https" or (parsed.hostname or "").lower() not in GFM_ALLOWED_HOSTS:
+                raise ValueError(f"disallowed GFM asset URL: {href!r}")
             with rasterio.open("/vsicurl/" + href) as src:
                 xs, ys = warp.transform("EPSG:4326", src.crs, lon.tolist(), lat.tolist())
                 xs, ys = np.asarray(xs), np.asarray(ys)
@@ -411,6 +418,22 @@ def road_class(tags: dict[str, str]) -> str:
     return tags.get("highway", "").removesuffix("_link")
 
 
+def way_direction(tags: dict[str, str]) -> int:
+    """Return 1 (forward one-way u->v), -1 (reverse one-way v->u), or 0 (bidirectional)."""
+    ow = tags.get("oneway", "").strip().lower()
+    if ow in ("-1", "reverse"):
+        return -1
+    if ow in ("yes", "true", "1"):
+        return 1
+    if ow in ("no", "false", "0"):
+        return 0
+    if tags.get("highway", "") in ("motorway", "motorway_link"):
+        return 1
+    if tags.get("junction", "").strip().lower() in ("roundabout", "circular"):
+        return 1
+    return 0
+
+
 def build_graph(grid: Grid, ways: list[dict[str, Any]]) -> dict[str, Any]:
     """Contract OSM highway ways into a junction graph; keep the largest connected component."""
     roads = [w for w in ways if road_class(w.get("tags", {})) in SPEED_KMH]
@@ -421,20 +444,28 @@ def build_graph(grid: Grid, ways: list[dict[str, Any]]) -> dict[str, Any]:
             coords[nid] = (pt["lon"], pt["lat"])
         for i, nid in enumerate(way["nodes"]):
             uses[nid] += 2 if i in (0, len(way["nodes"]) - 1) else 1
-    raw_edges: list[tuple[int, int, list[int], int, int]] = []  # u, v, osm path, speed, bridge
+    # u, v, osm path (oriented u->v), speed, bridge, oneway, sampled grid cells
+    raw_edges: list[tuple[int, int, list[int], int, int, int, list[int]]] = []
     for way in sorted(roads, key=lambda w: w["id"]):
         tags = way.get("tags", {})
         speed = SPEED_KMH[road_class(tags)]
         bridge = 1 if tags.get("bridge", "no") not in ("no", "") else 0
+        direction = way_direction(tags)
         ids = way["nodes"]
         start = 0
         for i in range(1, len(ids)):
             if uses[ids[i]] > 1 or i == len(ids) - 1:
                 path = ids[start : i + 1]
                 if path[0] != path[-1]:
-                    raw_edges.append((path[0], path[-1], path, speed, bridge))
+                    if direction == -1:
+                        path = path[::-1]
+                    oneway = 1 if direction != 0 else 0
+                    pts = [coords[n] for n in path]
+                    cells = line_cells(grid, pts, SAMPLE_STEP_M)
+                    if cells:
+                        raw_edges.append((path[0], path[-1], path, speed, bridge, oneway, cells))
                 start = i
-    # largest connected component (union-find)
+    # largest weakly connected component (union-find)
     parent: dict[int, int] = {}
 
     def find(x: int) -> int:
@@ -452,17 +483,25 @@ def build_graph(grid: Grid, ways: list[dict[str, Any]]) -> dict[str, Any]:
     raw_edges = [e for e in raw_edges if find(e[0]) == main]
     node_ids = sorted({n for e in raw_edges for n in (e[0], e[1])})
     index = {nid: i for i, nid in enumerate(node_ids)}
-    u_arr, v_arr, length_dm, speed, bridge = [], [], [], [], []
+    u_arr, v_arr, length_dm, speed, bridge, oneway_arr = [], [], [], [], [], []
     sample_off, samples, coord_off, coords_e6 = [0], [], [0], []
-    for u, v, path, spd, br in raw_edges:
+    for u, v, path, spd, br, ow, cells in raw_edges:
         pts = [coords[n] for n in path]
-        length = sum(grid.metres(a, b) for a, b in itertools.pairwise(pts))
+        # Spherical haversine rounded up to dm (>= quantized endpoint chord) so A*'s haversine
+        # heuristic stays strictly admissible (h(u, v) <= t(u, v)) on every edge.
+        seg_len = sum(haversine(a[0], a[1], b[0], b[1]) for a, b in itertools.pairwise(pts))
+        chord_len = haversine(
+            round(pts[0][0] * 1e6) / 1e6,
+            round(pts[0][1] * 1e6) / 1e6,
+            round(pts[-1][0] * 1e6) / 1e6,
+            round(pts[-1][1] * 1e6) / 1e6,
+        )
         u_arr.append(index[u])
         v_arr.append(index[v])
-        length_dm.append(max(1, round(length * 10)))
+        length_dm.append(max(1, math.ceil(max(seg_len, chord_len) * 10.0)))
         speed.append(spd)
         bridge.append(br)
-        cells = line_cells(grid, pts, SAMPLE_STEP_M)
+        oneway_arr.append(ow)
         seen: set[int] = set()
         for c in cells:
             if c not in seen:
@@ -483,6 +522,7 @@ def build_graph(grid: Grid, ways: list[dict[str, Any]]) -> dict[str, Any]:
             "length_dm": encode_array(np.array(length_dm), "u32"),
             "speed_kmh": encode_array(np.array(speed), "u8"),
             "bridge": encode_array(np.array(bridge), "u8"),
+            "oneway": encode_array(np.array(oneway_arr), "u8"),
             "sample_off": encode_array(np.array(sample_off), "u32"),
             "samples": encode_array(np.array(samples), "u32"),
         },
@@ -491,7 +531,12 @@ def build_graph(grid: Grid, ways: list[dict[str, Any]]) -> dict[str, Any]:
             "edge_coords_e6": encode_array(np.array(coords_e6), "i32"),
         },
         "osm_index": index,
-        "stats": {"nodes": len(node_ids), "edges": len(u_arr), "bridges": int(sum(bridge))},
+        "stats": {
+            "nodes": len(node_ids),
+            "edges": len(u_arr),
+            "bridges": int(sum(bridge)),
+            "oneway": int(sum(oneway_arr)),
+        },
     }
 
 

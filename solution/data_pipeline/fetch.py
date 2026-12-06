@@ -65,20 +65,44 @@ def ssl_context() -> ssl.SSLContext:
         return ssl.create_default_context()
 
 
+def _valid_payload(dest: Path, body: bytes) -> bool:
+    if len(body) < 16:
+        return False
+    suf = dest.suffix.lower()
+    if suf == ".json":
+        try:
+            json.loads(body.decode("utf-8"))
+        except (UnicodeDecodeError, json.JSONDecodeError):
+            return False
+        return True
+    if suf == ".zip":
+        return body[:2] == b"PK"
+    if suf in (".gml", ".xml"):
+        head = body[:512].lstrip().lower()
+        return head.startswith(b"<") and not head.startswith((b"<!doctype html", b"<html"))
+    return True
+
+
 def get(url: str, dest: Path, data: bytes | None = None, tries: int = 6) -> Path:
-    """Download once into `dest` (cached), retrying transient failures."""
-    if dest.exists() and dest.stat().st_size > 200:
+    """Download once into `dest` (cached), validating payloads and writing atomically."""
+    if dest.exists() and _valid_payload(dest, dest.read_bytes()):
         return dest
     dest.parent.mkdir(parents=True, exist_ok=True)
     for attempt in range(tries):
         req = urllib.request.Request(url, data=data, headers={"User-Agent": UA})
         try:
             with urllib.request.urlopen(req, timeout=400, context=ssl_context()) as resp:
+                status = getattr(resp, "status", 200)
                 body = resp.read()
-            if dest.suffix != ".json" or body[:1] in (b"{", b"["):
-                dest.write_bytes(body)
+            if status == 200 and _valid_payload(dest, body):
+                tmp = dest.with_suffix(dest.suffix + ".tmp")
+                tmp.write_bytes(body)
+                tmp.replace(dest)
                 return dest
-            print(f"  {dest.name}: non-JSON answer; retry {attempt + 1}/{tries}", file=sys.stderr)
+            print(
+                f"  {dest.name}: invalid payload (HTTP {status}, {len(body)} B); retry {attempt + 1}/{tries}",
+                file=sys.stderr,
+            )
         except OSError as exc:
             print(f"  {dest.name}: {exc}; retry {attempt + 1}/{tries}", file=sys.stderr)
         time.sleep(5 * 2**attempt)
