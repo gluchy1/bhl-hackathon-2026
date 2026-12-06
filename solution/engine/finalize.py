@@ -81,15 +81,20 @@ def presets(pack: Any, model: Model, inp: FloodInput, n: int = 3) -> list[dict[s
 
 def demo_scenario(pack: Any, model: Model, target: float = 0.06) -> FloodInput:
     """Hypothetical what-if for the sandbox: lowest stage (10 cm steps above the reference) at
-    which >= `target` of the grid is wet at P50, rising 5 cm/h, reading 30 min old."""
+    which >= `target` of elevated land (`spill > 0`) reaches car wading depth (>= 0.15 m) at P50,
+    rising 5 cm/h, reading 30 min old."""
     terrain = Terrain(pack)
-    land = pack.arrays["water"] == 0
+    # Exclude permanent-water seeds and flat channel-surface pixels (spill == 0, e.g. wide rivers
+    # in zero-shot packs without GFM permanent-water polygons) so demo picks a real flood stage.
+    land = (pack.arrays["water"] == 0) & (terrain.spill > 0.0)
+    if not land.any():
+        land = pack.arrays["water"] == 0
     ref = float(pack.meta["gauge"]["ref_cm"])
     stage = ref
     for step in range(1, 120):
         stage = ref + 10.0 * step
         fld = predict_field(terrain, model, FloodInput(stage_cm=stage))
-        if float((fld.depth50[land] > 0).mean()) >= target:
+        if float((fld.depth50[land] >= 0.15).mean()) >= target:
             break
     return FloodInput(stage_cm=stage, rate_cm_h=5.0, data_age_h=0.5)
 

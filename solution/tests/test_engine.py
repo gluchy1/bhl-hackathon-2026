@@ -12,7 +12,7 @@ import pytest
 from engine.flood import FloodInput, Model, Terrain, predict_field, stage_at
 from engine.golden import synthetic_doc
 from engine.pack import PACK_DIR, available_packs, decode_array, encode_array, load_pack, parse_pack
-from engine.router import BLOCKED, CAUTION, RouteRequest, compare_with_naive, route
+from engine.router import BLOCKED, CAUTION, EdgeJudge, RouteRequest, compare_with_naive, route
 
 ROOT = Path(__file__).resolve().parents[1]
 GOLDEN = ROOT / "tests" / "fixtures" / "golden_vectors.json"
@@ -150,6 +150,55 @@ def test_predictor_never_reads_truth():
     del pack.arrays["ems"]
     b = predict_field(Terrain(pack), model, FloodInput(stage_cm=300.0))
     assert np.array_equal(a.prob, b.prob)
+
+
+def test_zero_stage_and_missing_gauge_never_flood_or_block_negative_rem(syn):
+    """Regression (#35): w_m <= 0 or stage_cm=None gives depth 0 and never BLOCKED even on rem < 0."""
+    pack, model = syn
+    terrain = Terrain(pack)
+    terrain.rem[:] = -2.5
+    terrain.spill[:] = 0.0
+    req = RouteRequest(start=(0.0, 0.0), goal=(0.0, 0.0))
+    for inp in (
+        FloodInput(stage_cm=None),
+        FloodInput(stage_cm=None, levee_breach=True),
+        FloodInput(stage_cm=0.0),
+        FloodInput(stage_cm=terrain.gauge.ref_cm),
+        FloodInput(stage_cm=terrain.gauge.ref_cm, levee_breach=True),
+    ):
+        fld = predict_field(terrain, model, inp)
+        assert float(fld.depth10.max()) == 0.0
+        assert float(fld.depth50.max()) == 0.0
+        if inp.stage_cm is None:
+            assert fld.stage.status == "UNCERTAIN"
+        judge = EdgeJudge(pack, terrain, model, inp)
+        zones = [judge.edge(e, 0.0, req)[0] for e in range(pack.graph.n_edges)]
+        assert BLOCKED not in zones
+
+
+@pytest.mark.parametrize("pack_id", real_packs())
+def test_real_packs_zero_negative_land_rem_and_zero_blocked_at_null_or_zero_stage(pack_id):
+    """Regression (#35): shipped packs have rem >= 0 on land and 0 BLOCKED edges at None/0/ref."""
+    pack = load_pack(pack_id)
+    terrain = Terrain(pack)
+    model = Model.from_json(pack.meta["model"])
+    land = pack.arrays["water"] == 0
+    assert int((terrain.rem[land] < 0.0).sum()) == 0
+    req = RouteRequest(start=(0.0, 0.0), goal=(0.0, 0.0))
+    for inp in (
+        FloodInput(stage_cm=None),
+        FloodInput(stage_cm=None, levee_breach=True),
+        FloodInput(stage_cm=0.0),
+        FloodInput(stage_cm=terrain.gauge.ref_cm),
+    ):
+        fld = predict_field(terrain, model, inp)
+        assert float(fld.depth10.max()) == 0.0
+        assert float(fld.depth50.max()) == 0.0
+        if inp.stage_cm is None:
+            assert fld.stage.status == "UNCERTAIN"
+        judge = EdgeJudge(pack, terrain, model, inp)
+        blocked = sum(judge.edge(e, 0.0, req)[0] == BLOCKED for e in range(pack.graph.n_edges))
+        assert blocked == 0, f"{pack_id} had {blocked} BLOCKED edges for {inp}"
 
 
 @pytest.mark.parametrize("pack_id", real_packs())

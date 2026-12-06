@@ -271,12 +271,17 @@ export function predictFloodField(
   const { w10_m: w10, w50_m: w50, w90_m: w90 } = st;
   const dh = m.weights.dh;
   if (m.use_terrain) {
+    // At or below reference river stage (w_m <= 0), flood depth is strictly 0 even if a
+    // channel or legacy pack cell has negative REM and spill == 0.
+    const pos10 = w10 > 0.0;
+    const pos50 = w50 > 0.0;
+    const pos90 = w90 > 0.0;
     for (let i = 0; i < n; i++) {
       const sp = spillEff[i];
       const r = rem[i];
-      const d10 = w10 >= sp ? w10 - r : 0.0;
-      const d50 = w50 >= sp ? w50 - r : 0.0;
-      const d90 = w90 >= sp ? w90 - r : 0.0;
+      const d10 = pos10 && w10 >= sp ? w10 - r : 0.0;
+      const d50 = pos50 && w50 >= sp ? w50 - r : 0.0;
+      const d90 = pos90 && w90 >= sp ? w90 - r : 0.0;
       depthP10[i] = d10 > 0.0 ? d10 : 0.0;
       depthP50[i] = d50 > 0.0 ? d50 : 0.0;
       depthP90[i] = d90 > 0.0 ? d90 : 0.0;
@@ -326,7 +331,7 @@ export function cellState(
   if (model.use_terrain) {
     z += w.dh * Math.min(DH_CLIP, Math.max(-DH_CLIP, st.w50_m - spill));
     d = [st.w10_m, st.w50_m, st.w90_m].map((wm) =>
-      wm >= spill ? Math.max(0.0, wm - rem) : 0.0,
+      wm > 0.0 && wm >= spill ? Math.max(0.0, wm - rem) : 0.0,
     ) as [number, number, number];
   }
   return [d[0], d[1], d[2], sigmoid(z)];

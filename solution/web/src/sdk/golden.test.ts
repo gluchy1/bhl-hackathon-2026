@@ -8,7 +8,7 @@ import { fileURLToPath } from "node:url";
 import { beforeAll, describe, expect, it } from "vite-plus/test";
 import { Terrain, floodInput, modelFromJson, predictFloodField, stageAt } from "./flood";
 import { parsePack } from "./pack";
-import { compareWithNaiveAStar } from "./router";
+import { compareWithNaiveAStar, BLOCKED, EdgeJudge, routeRequest } from "./router";
 import type { FloodInput, Model, PackDoc, RegionPack, RouteResult } from "./types";
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -147,6 +147,30 @@ describe("golden parity: synthetic pack", () => {
     expect(golden.synthetic.cases.map((c) => c.stage.status)).toContain("UNCERTAIN");
     expect(pack.graph.bridge.some((b) => b === 1)).toBe(true);
   });
+
+  it("never floods at P50 or blocks edges on negative REM / spill===0 when stage is null or <= ref", () => {
+    const negTerrain = new Terrain(pack);
+    negTerrain.rem.fill(-2.5);
+    negTerrain.spill.fill(0.0);
+    const model = negTerrain.model;
+    const req = routeRequest({ start: [0, 0], goal: [0, 0] });
+    for (const raw of [
+      { stage_cm: null },
+      { stage_cm: null, levee_breach: true },
+      { stage_cm: 0 },
+      { stage_cm: negTerrain.gauge.ref_cm },
+    ]) {
+      const inp = floodInput(raw);
+      const fld = predictFloodField(negTerrain, inp, model);
+      expect(fld.depthP10.every((d) => d === 0)).toBe(true);
+      expect(fld.depthP50.every((d) => d === 0)).toBe(true);
+      if (raw.stage_cm === null) expect(fld.status).toBe("UNCERTAIN");
+      const judge = new EdgeJudge(pack, negTerrain, model, inp, req);
+      let blocked = 0;
+      for (let e = 0; e < pack.graph.nEdges; e++) if (judge.edge(e, 0) === BLOCKED) blocked++;
+      expect(blocked).toBe(0);
+    }
+  });
 });
 
 for (const entry of golden.packs) {
@@ -167,6 +191,31 @@ for (const entry of golden.packs) {
           `[timing] ${entry.pack}#${i} ${pack.width}x${pack.height}: field ${fieldMs.toFixed(2)} ms; naive+aware A* [${routes}] ms`,
         );
       });
+    });
+
+    it("has zero negative land REM and zero BLOCKED edges at stage_cm=null or 0", () => {
+      const water = pack.arrays.water;
+      let negLand = 0;
+      for (let i = 0; i < terrain.n; i++) if (water[i] === 0 && terrain.rem[i] < 0) negLand++;
+      expect(negLand).toBe(0);
+
+      const req = routeRequest({ start: [0, 0], goal: [0, 0] });
+      for (const raw of [
+        { stage_cm: null },
+        { stage_cm: null, levee_breach: true },
+        { stage_cm: 0 },
+        { stage_cm: terrain.gauge.ref_cm },
+      ]) {
+        const inp = floodInput(raw);
+        const fld = predictFloodField(terrain, inp, terrain.model);
+        expect(fld.depthP10.every((d) => d === 0)).toBe(true);
+        expect(fld.depthP50.every((d) => d === 0)).toBe(true);
+        if (raw.stage_cm === null) expect(fld.status).toBe("UNCERTAIN");
+        const judge = new EdgeJudge(pack, terrain, terrain.model, inp, req);
+        let blocked = 0;
+        for (let e = 0; e < pack.graph.nEdges; e++) if (judge.edge(e, 0) === BLOCKED) blocked++;
+        expect(blocked).toBe(0);
+      }
     });
   });
   if (text === null) {

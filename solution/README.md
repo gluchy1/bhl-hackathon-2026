@@ -10,7 +10,8 @@ An on-device flood prediction engine with a 3-zone, time-aware A\* router, for n
 cd solution
 mise run dev        # offline map sandbox on http://localhost:5173
 mise run preview    # production PWA + Service Worker (reload with the network off)
-mise run backtest   # offline, deterministic pre-registered backtest → docs/data.md
+mise run backtest      # offline, deterministic pre-registered backtest (read-only)
+mise run backtest:docs # run backtest and update the AOI-masked block in docs/data.md
 mise run test       # pytest + ty + web check/test/build (golden parity)
 mise run build-packs  # network: rebuild the 3 RegionPacks and golden vectors
 ```
