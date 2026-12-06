@@ -10,6 +10,12 @@ We built it in 24 hours at BHL Hackathon 2026 as team Startup Tesla (Software tr
 
 *Nysa, September 2024, car profile. The dotted grey line is the shortest route and the red crosses are road segments a car can't get through. The solid black line is Waterly's detour. This is a demo scenario, not a backtest result.*
 
+## The problem
+
+In the September 2024 flood, courier, logistics and service fleets still had to get vehicles through Lower Silesia and Opole. The tools they had didn't help much. Satellite flood maps show where the water already is, not where it will be in six hours, and they only arrive some time after the satellite pass. The static ISOK hazard maps close far more roads than actually go under. And mobile coverage tends to drop in exactly the places where crews need to re-route.
+
+Waterly works the other way round: the forecast and the routing run on the phone or laptop, from data downloaded before the flood, so there's still an answer when the network is gone.
+
 ## How it works
 
 Each area ships as one file, a `RegionPack` under 5 MB. It holds terrain from Copernicus DEM, the ISOK flood-hazard zones and the OSM road network. Give the engine a river gauge reading and it:
@@ -21,6 +27,14 @@ Each area ships as one file, a `RegionPack` under 5 MB. It holds terrain from Co
 When there's no dry way through, it returns `NO_SAFE_ROUTE` instead of a route through water. When the gauge data is stale, missing or out of range, it returns `UNCERTAIN` instead of guessing.
 
 Everything runs in the browser. After the first visit the app needs no network at all, even after a hard reload: no tile servers and no background requests.
+
+## Tech stack
+
+- **Engine (reference):** Python 3.14 with numpy. The pack pipeline also uses rasterio and scipy, but only at build time. uv manages the packages, and pytest and ty handle tests and type checks.
+- **SDK and app:** TypeScript and React 19 on Vite+ (Vite, Vitest), with Tailwind CSS. The map is drawn on a plain canvas, so there's no tile server.
+- **Offline:** a PWA with a Service Worker (vite-plugin-pwa) plus IndexedDB for the region packs.
+- **Data:** Copernicus DEM, ISOK flood-hazard zones, OpenStreetMap roads (via Overpass), IMGW-PIB river gauges, and Copernicus EMS EMSR756 as ground truth for the backtest. Sources and licences are in the [data ledger](submission/data-ledger.md).
+- **Tooling:** mise pins every tool version and runs every task. Ruff, lefthook and GitHub Actions run CI and the release builds.
 
 ## Does it work?
 
