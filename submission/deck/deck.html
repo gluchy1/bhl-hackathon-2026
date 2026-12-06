@@ -77,9 +77,26 @@ h3 { font-size: 26px; margin-bottom: 8px; }
 .lead { font-size: 32px; max-width: 930px; }
 .hero { justify-content: center; }
 .hero h1 img { display: block; width: 400px; height: auto; mix-blend-mode: multiply; }
+.team-list { list-style: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+.team-list li { font-size: 30px; font-weight: 700; }
+section.closing { align-items: center; justify-content: center; padding: 56px 72px; }
+.closing img { display: block; width: 560px; height: auto; mix-blend-mode: multiply; }
 .columns { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
-.demo { display: grid; grid-template-columns: 680px 1fr; gap: 28px; align-items: start; }
-.demo img { width: 100%; height: auto; border: 1px solid var(--line); border-radius: 12px; }
+.demo { display: grid; grid-template-columns: 780px 1fr; gap: 28px; align-items: start; }
+.demo-map {
+  position: relative; height: 444px; overflow: hidden;
+  border: 1px solid var(--line); border-radius: 12px;
+}
+.demo-map img { position: absolute; width: 202%; height: auto; left: -35.4%; top: -36%; }
+.route-label {
+  position: absolute; padding: 5px 10px; border: 1px solid currentColor;
+  border-radius: 6px; background: var(--surface); font-size: 16px; font-weight: 800;
+}
+.route-label-shortest { top: 30%; right: 76%; color: var(--blocked); }
+.route-label-waterly { top: 57%; left: 62%; }
+.demo figcaption { margin-top: 6px; }
+.deck-links { display: flex; gap: 24px; }
+.deck-links a { color: #123b52; font-weight: 800; }
 .demo aside { display: grid; gap: 20px; }
 .result { font-size: 72px; line-height: 1.1; color: #123b52; }
 .note { border-left: 5px solid #4292c6; padding-left: 20px; }
@@ -96,7 +113,7 @@ h3 { font-size: 26px; margin-bottom: 8px; }
   <p class="kicker">Startup Tesla · BHL 2026 · Cyfrowa Tarcza</p>
   <h1><img src="waterly-logo.png" width="1044" height="337" alt="Waterly"></h1>
   <h2>Którędy jechać, gdy woda rośnie?</h2>
-  <p class="lead">Waterly prognozuje zalanie dróg i pomaga flotom wybrać trasę także bez internetu.</p>
+  <p class="lead">Waterly wyznacza objazd bez internetu, uwzględniając prognozę zalania na godzinę dojazdu.</p>
 </section>
 
 <section class="slide">
@@ -104,7 +121,7 @@ h3 { font-size: 26px; margin-bottom: 8px; }
   <h2>Droga może być zalana, zanim dojedzie ekipa</h2>
   <p class="lead">Rzeka przybiera. Dyspozytor wysyła ekipę do naprawy awarii prądu. Musi zdecydować, którędy ją skierować i czy przejazd jest możliwy.</p>
   <div class="card note">
-    <h3>Co zyskują mieszkańcy?</h3>
+    <h3>Dlaczego liczy się wcześniejsza decyzja?</h3>
     <p>Wcześniejsza decyzja o objeździe może pomóc utrzymać dostawy i dojazd ekip naprawczych do miejsc dotkniętych powodzią.</p>
   </div>
 </section>
@@ -114,17 +131,21 @@ h3 { font-size: 26px; margin-bottom: 8px; }
   <h2>Waterly pokazuje objazd, zanim pojazd ruszy</h2>
   <div class="demo">
     <figure>
-      <img src="app-nysa-p1.png" width="736" height="460" alt="Mapa demonstratora w Nysie z dwiema trasami wokół prognozowanego zalania">
-      <figcaption class="small muted">Scenariusz demonstracyjny na mapie Nysy.</figcaption>
+      <div class="demo-map">
+        <img src="app-nysa-p1.png" width="2880" height="1800" alt="Mapa Nysy. Najkrótsza trasa przecina prognozowane zalanie, a objazd Waterly prowadzi od wschodu.">
+        <span class="route-label route-label-shortest">Najkrótsza trasa</span>
+        <span class="route-label route-label-waterly">Objazd Waterly</span>
+      </div>
+      <figcaption class="tiny">Mapa © OpenStreetMap contributors · dane prognozy: Copernicus DEM i IMGW-PIB</figcaption>
     </figure>
     <aside>
       <div>
         <h3>Trasa kropkowana</h3>
-        <p>Najkrótsza droga prowadzi przez odcinki zagrożone zalaniem.</p>
+        <p>Czerwone krzyżyki oznaczają odcinki, które prognoza wskazuje jako nieprzejezdne dla wybranego pojazdu.</p>
       </div>
       <div>
         <h3>Trasa ciągła</h3>
-        <p>Waterly proponuje objazd dla wybranego pojazdu i przewidywanej godziny dojazdu.</p>
+        <p>Waterly proponuje objazd od wschodu. Dyspozytor może skierować tam ekipę przed wyjazdem.</p>
       </div>
     </aside>
   </div>
@@ -153,7 +174,7 @@ h3 { font-size: 26px; margin-bottom: 8px; }
 
 <section class="slide">
   <p class="kicker">Model biznesowy</p>
-  <h2>Platforma flotowa kupuje moduł do swojej aplikacji</h2>
+  <h2>Licencja dla dostawców platform flotowych</h2>
   <div class="columns">
     <div class="card"><h3>Dostawca platformy</h3><p>Oferuje klientom planowanie tras podczas powodzi w aplikacji, z której już korzystają. Proponujemy licencję na pojazd lub region.</p></div>
     <div class="card"><h3>Flota</h3><p>Dyspozytor może zmienić plan przed wyjazdem, ograniczając ryzyko zawróceń i przerw w realizacji zleceń.</p></div>
@@ -162,13 +183,27 @@ h3 { font-size: 26px; margin-bottom: 8px; }
 
 <section class="slide">
   <p class="kicker">Proponowany pilotaż</p>
-  <h2>Jedna platforma, jedna flota, jeden region</h2>
+  <h2>Pilotaż z ekipą serwisową</h2>
   <p class="lead">Z dostawcą oprogramowania flotowego i ekipą serwisową sprawdzimy, kiedy prognoza zmienia decyzję o wyjeździe.</p>
   <div class="card">
     <h3>Co zmierzymy?</h3>
     <p>Zawrócenia, opóźnienia dojazdu i odsetek zleceń zrealizowanych podczas utrudnień.</p>
   </div>
-  <div class="foot"><span>Startup Tesla · Michał Słonowski · Jakub Polak · Mateusz Drabik</span><span>github.com/gluchy1/bhl-hackathon-2026</span></div>
+  <p class="deck-links"><a href="https://gluchy1.github.io/bhl-hackathon-2026/">Uruchom demo</a><a href="https://github.com/gluchy1/bhl-hackathon-2026">Zobacz repozytorium</a></p>
+</section>
+
+<section class="slide">
+  <p class="kicker">Zespół</p>
+  <h2>Startup Tesla</h2>
+  <ul class="team-list">
+    <li class="card">Michał Słonowski</li>
+    <li class="card">Jakub Polak</li>
+    <li class="card">Mateusz Drabik</li>
+  </ul>
+</section>
+
+<section class="slide closing" aria-label="Waterly">
+  <img src="waterly-logo.png" width="1044" height="337" alt="Waterly">
 </section>
 
 </body>
